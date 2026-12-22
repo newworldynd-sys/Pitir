@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## "Bul bakalım": Pıtır bir kelime söyler, çocuk kartlardan doğrusuna dokunur.
 ## Yanlışın cezası yoktur: kart sallanıp solar, Pıtır kelimeyi yineler; kalan kart zaten doğrudur.
-## Dört tür tur vardır: nesne (elma, ördek...), renk (aynı balon, başka renkler), sayı (kaç yıldız),
+## Beş tür tur vardır: nesne (elma, ördek...), renk (aynı balon, başka renkler), sayı (kaç yıldız),
+## duygu (Pıtır'ın yüzleri: mutlu, üzgün, şaşkın, uykulu, kızgın),
 ## harf (sesi üretilmiş harfler; doğru bilinince o harfle başlayan bir kelimenin resmi gösterilir).
 ## Beş tur bir settir; set bitince Pıtır alkışlar ve yeni set başlar. Yazı yoktur.
 
@@ -149,8 +150,13 @@ func _tur_basla() -> void:
 		tur = "renk"
 	if setler >= 2 and tur_no == 4:
 		tur = "sayi"
-	if setler >= 3 and tur_no == 2 and Kelimeler.harfler().size() >= adet:
-		tur = "harf"
+	if tur_no == 2:                      # ortadaki tur: duygu ve harf, setten sete dönüşümlü
+		var duygu_hazir: bool = setler >= 1 and _hazir_duygular().size() >= adet
+		var harf_hazir: bool = setler >= 3 and Kelimeler.harfler().size() >= adet
+		if harf_hazir and (setler % 2 == 1 or not duygu_hazir):
+			tur = "harf"
+		elif duygu_hazir:
+			tur = "duygu"
 	tur_turu = tur
 	var secenekler := _secenekler(tur, adet)
 	hedef = secenekler[0]
@@ -181,9 +187,13 @@ func _tur_basla() -> void:
 	kilitli = false
 
 
+func _hazir_duygular() -> Array:
+	return R.DUYGU.filter(func(a): return R.var_mi(a) and Kelimeler.sesi_var(a))
+
+
 ## İlk öğe hedeftir. Son sorulanlar bir süre yinelenmez.
 func _secenekler(tur: String, adet: int) -> Array:
-	var havuz: Array = (Kelimeler.harfler() if tur == "harf" else R.NESNE.keys() if tur == "nesne" else R.RENK.keys() if tur == "renk" else R.SAYI.duplicate())
+	var havuz: Array = (Kelimeler.harfler() if tur == "harf" else _hazir_duygular() if tur == "duygu" else R.NESNE.keys() if tur == "nesne" else R.RENK.keys() if tur == "renk" else R.SAYI.duplicate())
 	if tur != "harf":                 # resmi ve sesi hazır olanlar sorulur
 		havuz = havuz.filter(func(a): return R.var_mi(a) and Kelimeler.sesi_var(a))
 	var adaylar: Array = havuz.filter(func(a): return not son_hedefler.has(a))
@@ -226,6 +236,16 @@ func _kart(ad: String, gen: float) -> Button:
 		y.size = k.size
 		y.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		k.add_child(y)
+	elif tur_turu == "duygu":                # yüz okunsun diye karta yakından bakılır
+		var cerceve := Control.new()
+		cerceve.size = Vector2(ic, ic)
+		cerceve.position = orta - Vector2(ic, ic) / 2.0
+		cerceve.clip_contents = true
+		cerceve.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var r := R.yap(ad, ic * 1.5)
+		r.position = Vector2(-ic * 0.25, -ic * 0.02)
+		cerceve.add_child(r)
+		k.add_child(cerceve)
 	else:
 		var r := R.yap(ad, ic)
 		r.position = orta - Vector2(ic, ic) / 2.0

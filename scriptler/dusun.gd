@@ -3,6 +3,7 @@ extends CanvasLayer
 ## - farkli: dört karttan üçü aynıdır; çocuk farklı olana dokunur.
 ## - oruntu: bir sıra yinelenir (elma, muz, elma, muz, elma, ?); çocuk boşluğa geleni seçer.
 ## - kac: ekranda bir ile beş arası nesne durur; çocuk doğru rakama dokunur.
+## - boyut: aynı nesnenin üç boyu durur; Pıtır "büyük" ya da "küçük" der (sesleri hazırsa setin son sorusu).
 ## Doğru cevabın adı (ya da sayısı) söylenir. Yanlışta kart sallanıp solar; ceza, süre, puan yoktur.
 ## Bitirilen set arttıkça örüntüler uzar (AB, sonra AAB/ABB, sonra ABC) ve seçenek sayısı artar.
 
@@ -139,7 +140,10 @@ func _tur_basla() -> void:
 	kartlar.clear()
 	yuva = null
 	tur = SIRA[tur_no % SIRA.size()]
+	if tur_no == SET_TURU - 1 and Kelimeler.sesi_var("buyuk") and Kelimeler.sesi_var("kucuk"):
+		tur = "boyut"                  # son soru: sesleri hazırsa büyük–küçük
 	match tur:
+		"boyut": _boyut_kur()
 		"farkli": _farkli_kur()
 		"oruntu": _oruntu_kur()
 		"kac": _kac_kur()
@@ -154,7 +158,23 @@ func _tur_basla() -> void:
 	await get_tree().create_timer(0.55).timeout
 	if benim != sira:
 		return
+	if tur == "boyut":                 # bu soruda ne arandığını Pıtır söyler
+		await get_tree().create_timer(Kelimeler.hemen(soylenecek) + 0.1).timeout
+		if benim != sira:
+			return
 	kilitli = false
+
+
+## Aynı nesnenin üç boyu; Pıtır "büyük" ya da "küçük" der.
+func _boyut_kur() -> void:
+	var ad: String = _nesneler(1)[0]
+	cevap = ["buyuk", "kucuk"].pick_random()
+	soylenecek = cevap
+	var boylar := [["kucuk", 110.0], ["orta", 180.0], ["buyuk", 260.0]]
+	boylar.shuffle()
+	_secenekleri_diz(boylar.map(func(b): return [R.yap(ad, b[1]), b[0]]), 310.0)
+	for k in kartlar:
+		k.position.y = SORU_Y - 60.0
 
 
 func _farkli_kur() -> void:
@@ -279,6 +299,8 @@ func _secildi(k: Button) -> void:
 			tw.tween_property(k, "position:x", x - 16.0, 0.05)
 		tw.tween_property(k, "position:x", x, 0.05)
 		tw.parallel().tween_property(k, "modulate", Color(1, 1, 1, 0.35), 0.3)
+		if tur == "boyut":
+			Kelimeler.hemen(soylenecek)
 
 
 func _dogru(k: Button) -> void:

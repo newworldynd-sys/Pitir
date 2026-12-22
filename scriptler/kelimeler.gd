@@ -91,6 +91,14 @@ const KELIMELER := {
 	"kum_kalesi": {"en": "sandcastle", "tr": "kum kalesi"},
 	"marti": {"en": "seagull", "tr": "martı"},
 	"hediye": {"en": "gift", "tr": "hediye"},
+	# duygular ve boyut
+	"mutlu": {"en": "happy", "tr": "mutlu"},
+	"uzgun": {"en": "sad", "tr": "üzgün"},
+	"saskin": {"en": "surprised", "tr": "şaşkın"},
+	"uykulu": {"en": "sleepy", "tr": "uykulu"},
+	"kizgin": {"en": "angry", "tr": "kızgın"},
+	"buyuk": {"en": "big", "tr": "büyük"},
+	"kucuk": {"en": "small", "tr": "küçük"},
 	# sayılar (sesleri hazır dursun; sayarak oynama bağlanınca kullanılır)
 	"bir": {"en": "one", "tr": "bir"},
 	"iki": {"en": "two", "tr": "iki"},

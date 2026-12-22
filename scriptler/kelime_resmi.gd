@@ -21,6 +21,8 @@ const NESNE := {
 const ALBUM_EK := {
 	"tohum": "bahce/tohum", "kopuk": "efektler/kopuk", "ruzgar": "bahce/ruzgar_gulu", "su": "efektler/damla",
 	"can": "kozmetik/can_tasma", "oda_atolye": "ikonlar/oda_atolye", "oda_orman": "ikonlar/oda_orman", "oda_plaj": "ikonlar/oda_plaj",
+	"mutlu": "karakter/sevinc", "uzgun": "karakter/uzgun", "saskin": "karakter/sasirma", "uykulu": "karakter/uykulu",
+	"kizgin": "karakter/kizgin",
 	"oda_yatak": "ikonlar/oda_yatak", "oda_mutfak": "ikonlar/oda_mutfak", "oda_banyo": "ikonlar/oda_banyo",
 	"oda_bahce": "ikonlar/oda_bahce",
 }
@@ -30,6 +32,8 @@ const RENK := {
 	"pembe": Color(1.0, 0.56, 0.76),
 }
 const SAYI := ["bir", "iki", "uc", "dort", "bes"]
+## Duygular: Pıtır'ın yüzleri (resimleri ALBUM_EK'te). "Bul bakalım"ın duygu turunda sorulur.
+const DUYGU := ["mutlu", "uzgun", "saskin", "uykulu", "kizgin"]
 const YILDIZ_YERI := [
 	[Vector2(0, 0)],
 	[Vector2(-58, 0), Vector2(58, 0)],

@@ -278,6 +278,16 @@ Beach. [short pause] Sea. [short pause] Fish. [short pause] Crab. [short pause] 
 Plaj. [short pause] Deniz. [short pause] Balık. [short pause] Yengeç. [short pause] Deniz yıldızı. [short pause] Deniz kabuğu. [short pause] Kova. [short pause] Kum kalesi. [short pause] Martı. [short pause] Hediye.
 ```
 
+**Duygu ve boyut kelimeleri (7 yeni) — ÜRETİLECEK.** Sesler gelene kadar "Bul bakalım"ın duygu turu ve "Düşün"ün büyük–küçük sorusu oyunda hiç çıkmaz. Yöntem aynı (Bella, v4, `[short pause]`, tek mp3), sonra `python araclar/kelime_uret.py bol en duygu_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr duygu_tr.mp3 --eksik`.
+
+```
+Happy. [short pause] Sad. [short pause] Surprised. [short pause] Sleepy. [short pause] Angry. [short pause] Big. [short pause] Small.
+```
+
+```
+Mutlu. [short pause] Üzgün. [short pause] Şaşkın. [short pause] Uykulu. [short pause] Kızgın. [short pause] Büyük. [short pause] Küçük.
+```
+
 **Hayvan sesleri (Sound Effects, 6 yeni)** — 22.12'de üretildi ve oyunda. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.
 
 | Dosya | Prompt | Süre |
