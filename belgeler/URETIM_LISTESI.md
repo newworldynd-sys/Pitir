@@ -225,11 +225,11 @@ Mağaza metinleri ve görsellerde “eğitici”, “gelişimi destekler” gibi
 
 ## Sesler, müzik ve seslendirme
 
-Müzik `araclar/muzik_uret.py` ile kodla yazıldı, kelimeler ve efektler ElevenLabs ile üretildi. Eksik kalan yalnızca Pıtır’ın kendi sesidir. Müzik `ses/muzik/`, efektler `ses/efekt/` altına aynı adla OGG olarak konur; her kaynak ve ticari kullanım izni `ses/LISANS.md`’ye yazılır.
+Müzik `araclar/muzik_uret.py` ile kodla yazıldı, kelimeler ve efektler ElevenLabs ile üretildi. Pıtır’ın kelimesiz tepkileri de ElevenLabs ile üretildi (`ses/pitir/`). Müzik `ses/muzik/`, efektler `ses/efekt/` altına aynı adla OGG olarak konur; her kaynak ve ticari kullanım izni `ses/LISANS.md`’ye yazılır.
 
 ## ElevenLabs üretim listesi
 
-58 kelimenin hepsi iki dilde oyunda (Bella sesi, 58 İngilizce + 58 Türkçe). Eksik kalan yalnız Pıtır'ın kelimesiz tepkileri (3. madde). 26 efektin hepsi de oyunda. Ücretli planda üret: ücretsiz planın çıktısı ticari oyunda kullanılamaz.
+58 kelimenin hepsi iki dilde oyunda (Bella sesi, 58 İngilizce + 58 Türkçe). Pıtır'ın 10 kelimesiz tepkisi de oyunda (birer okunuş; ikinci okunuşlar `_2` adıyla eklenebilir). 26 efektin hepsi de oyunda. Ücretli planda üret: ücretsiz planın çıktısı ticari oyunda kullanılamaz.
 
 **1. Kelimeler (Text to Speech)**
 

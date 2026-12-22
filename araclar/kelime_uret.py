@@ -177,8 +177,8 @@ def efektler(klasor):
 
 
 # Pıtır'ın tepkileri: en uzun süre (sn), poz bitmeden ses bitsin diye. Perde hepsinde aynı olmalı ki tek karakter duyulsun.
-PITIR_SURE = {"selam": 0.9, "sevinc": 1.2, "saskin": 0.8, "merak": 0.8, "lezzet": 0.9, "ihh": 1.0, "ce": 1.0,
-              "hoop": 1.0, "esneme": 1.4, "ohh": 1.0}
+PITIR_SURE = {"selam": 1.1, "sevinc": 1.25, "saskin": 1.25, "merak": 0.8, "lezzet": 1.25, "ihh": 1.1, "ce": 1.0,
+              "hoop": 1.35, "esneme": 1.55, "ohh": 1.2}
 PITIR_HIZ = 1.0
 
 
