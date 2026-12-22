@@ -9,8 +9,8 @@ signal bitti
 @export var pitir_yolu: NodePath
 const VURUS := 60.0 / 124.0        # muzik_oyun.ogg temposu
 const TEKRAR := 4
-const AYAKTA := ["zipla", "yana_egil", "comel", "uzan", "don", "sallan"]
-const OTURARAK := ["yana_egil", "uzan", "sallan"]
+const AYAKTA := ["zipla", "yana_egil", "comel", "uzan", "don", "sallan", "dans", "el_salla"]
+const OTURARAK := ["yana_egil", "uzan", "sallan", "el_salla"]
 const HAREKET_SAYISI := 8
 
 var pitir

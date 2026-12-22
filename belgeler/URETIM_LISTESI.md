@@ -77,6 +77,9 @@ Bu tablodaki karelerin hepsi hazır ve oyunda. Poz satırları, bir kareyi yenid
 | Dosya | Poz satırı (Ortak baş A’dan sonra) | Öncelik | Durum | Oyunda |
 | --- | --- | --- | --- | --- |
 | normal … uyku (7 kare) | – | – | Hazır | Kullanılıyor |
+| dans\_1.png, dans\_2.png | `Pose: dancing, both arms swung up to one side, hips to the other, one foot slightly lifted, happy open mouth.` (iki kare, kollar karşı yönlerde) | P1 | Hazır (Codex) | Hareket oyununda "dans" |
+| el\_sallama\_1.png, el\_sallama\_2.png | `Pose: standing, one paw raised at head height waving, palm open, smiling.` (ikinci karede pati dışa eğik) | P1 | Hazır (Codex) | Açılış karşılaması, hareket oyununda "el salla" |
+| ziplama.png | `Pose: jumping in the air, both arms up, legs tucked and apart, tail up, very happy.` | P1 | Hazır (Codex) | Hareket oyununda zıplamanın havadaki karesi |
 | goz\_kapali.png | `Pose: same as standing relaxed, both eyes gently closed as curved lines, soft smile. Only the eyes differ.` | P1 | Hazır | Göz kırpma, okşama (şimdilik koddan üretildi) |
 | kasima.png | `Pose: scratching its nose with one paw, eyes squinting, funny face.` | P0 | Hazır | `kasima_tex`, burun tepkisine kendiliğinden katılır |
 | burun\_kapatma.png | `Pose: covering its nose with both paws, eyes wide and playful, giggling.` | P0 | Hazır | `burun_kapatma_tex`, kendiliğinden katılır |
@@ -255,7 +258,7 @@ Tek heceli kelimeler ("Su.", "Bir.", "Mor.", "Baş.") bazen yutuk ya da soru ton
 
 Oyunda dil seçeneği "Türkçe + İngilizce" iken Pıtır önce Türkçe, sonra İngilizce söyler; Türkçe sesler gelene kadar yalnız İngilizce duyulur. Sayıların (bir–beş) sesi üretilir ama oyunda henüz bir yere bağlı değil (sayarak oynama).
 
-**Atölye ve orman kelimeleri (11 yeni)**. Kelimelerle aynı ses (Bella). Tek harfli listelerde işe yarayan yöntem burada da geçerli: v4 modelinde kelimelerin arasına `[short pause]` yaz, tek mp3 indir. Sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`. Sesler gelene kadar bu kelimeler sessiz geçer ve "Bul bakalım"da sorulmaz.
+**Atölye ve orman kelimeleri (11 yeni)** — 22.12'de iki dilde üretildi ve oyunda (toplam 69 kelime). Aşağıdaki metin yeniden üretmek gerekirse diye duruyor. Kelimelerle aynı ses (Bella). Tek harfli listelerde işe yarayan yöntem burada da geçerli: v4 modelinde kelimelerin arasına `[short pause]` yaz, tek mp3 indir. Sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`. Sesler gelene kadar bu kelimeler sessiz geçer ve "Bul bakalım"da sorulmaz.
 
 ```
 Workshop. [short pause] Forest. [short pause] Square. [short pause] Triangle. [short pause] Rabbit. [short pause] Squirrel. [short pause] Bird. [short pause] Hedgehog. [short pause] Owl. [short pause] Leaf. [short pause] Mushroom.

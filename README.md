@@ -45,7 +45,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 | Leke | Sulama Pıtır'a çamur sıçratır, banyo temizler. Oturumla birlikte silinir |
 | Gardrop | Yatak odasında dolap düğmesi: dokun giy, tekrar dokun çıkar. 12 parça; kalanlar ilgili etkinlik bir kez yapılınca hediye gelir |
 | Balonlar | Balon düğmesine basılı tut, şişsin; bırak, tavana uçsun ve odada kalsın (en çok 10). Balona dokununca patlar. Açılan şeritten şekil ve renk seçilir |
-| Pıtır'la Hareket | Müzikle 8 hareket, çocuk karşısında eşlik eder; telefona dokunmak gerekmez. Ebeveyn ayarında "oturarak" seçeneği var |
+| Pıtır'la Hareket | Müzikle 8 hareket (zıplama, dans, el sallama, eğilme, çömelme, uzanma, dönme, sallanma arasından), çocuk karşısında eşlik eder; telefona dokunmak gerekmez. Ebeveyn ayarında "oturarak" seçeneği var |
 | Hatıra albümü | Sol üstteki defter: yapılan içecekler ve çiçekler. Boş yuva ya da sayaç yok |
 | Hafif ihtiyaçlar | Oturum içinde bir kez: açlıkta mutfak oku/tepsi parlar, uzun uyanıklıkta esner ve ay parlar. Kapalıyken hiçbir şey azalmaz |
 | Ebeveyn kapısı | Sağ üstteki dişliye 3 sn basılı tut → yazıyla verilen çarpımın sonucunu gir (3 yanlışta 30 sn kapanır) → müzik, efekt, mikrofon, az hareket, günlük süre sınırı, ilerlemeyi sıfırla |

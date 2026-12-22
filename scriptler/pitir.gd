@@ -66,6 +66,8 @@ const PARCACIK_OLCEK := 1.8
 ## Yeni bir poz karesi gelince buraya bir satır eklenir (önizleme: araclar/sapka_dene.py).
 const KOZMETIK_YERI := {
 	"sapka": {
+		"dans_1": [Vector2(507, 210), 0.0], "dans_2": [Vector2(517, 222), 0.0], "el_sallama_1": [Vector2(506, 254), 0.0],
+		"el_sallama_2": [Vector2(509, 236), 0.0], "ziplama": [Vector2(507, 264), 0.0],
 		"normal": [Vector2(506, 262), 0.0], "konusuyor": [Vector2(506, 262), 0.0], "dinliyor": [Vector2(470, 272), -0.28],
 		"gidiklanma": [Vector2(508, 255), 0.0], "hapsirma": [Vector2(508, 268), 0.0], "yemek": [Vector2(508, 252), 0.0],
 		"alkis": [Vector2(506, 262), 0.0], "brokoli_yuz": [Vector2(509, 261), 0.0], "burun_kapatma": [Vector2(508, 259), 0.0],
@@ -77,6 +79,8 @@ const KOZMETIK_YERI := {
 		"yan_bak": [Vector2(560, 262), 0.06], "yan_yuru_1": [Vector2(545, 262), 0.05], "yan_yuru_2": [Vector2(545, 265), 0.05], "uzanma": [Vector2(540, 268), 0.10], "tasima": [Vector2(508, 240), 0.00], "saklanma": [Vector2(508, 240), 0.00], "oturma": [Vector2(510, 250), 0.00],
 	},
 	"gozluk": {
+		"dans_1": [Vector2(515, 363), 0.0], "dans_2": [Vector2(523, 375), 0.0], "el_sallama_1": [Vector2(509, 425), 0.0],
+		"el_sallama_2": [Vector2(512, 420), 0.0], "ziplama": [Vector2(509, 422), 0.0],
 		"normal": [Vector2(509, 449), 0.0], "konusuyor": [Vector2(509, 449), 0.0], "dinliyor": [Vector2(521, 433), -0.26],
 		"gidiklanma": [Vector2(514, 441), 0.0], "hapsirma": [Vector2(517, 347), 0.0], "yemek": [Vector2(513, 430), 0.0],
 		"alkis": [Vector2(509, 449), 0.0], "brokoli_yuz": [Vector2(512, 448), 0.0], "gosterme": [Vector2(509, 448), 0.0],
@@ -87,6 +91,7 @@ const KOZMETIK_YERI := {
 		"yan_bak": [Vector2(622, 452), 0.00], "yan_yuru_1": [Vector2(615, 430), 0.00], "yan_yuru_2": [Vector2(602, 430), 0.00], "uzanma": [Vector2(632, 422), -0.18], "tasima": [Vector2(507, 425), 0.00], "oturma": [Vector2(510, 446), 0.00],
 	},
 	"boyun": {
+		"el_sallama_1": [Vector2(512, 630), 0.0], "el_sallama_2": [Vector2(514, 628), 0.0], "ziplama": [Vector2(512, 645), 0.0],
 		"normal": [Vector2(506, 640), 0.0], "konusuyor": [Vector2(506, 640), 0.0], "dinliyor": [Vector2(518, 640), -0.05],
 		"gidiklanma": [Vector2(513, 634), 0.0], "hapsirma": [Vector2(515, 620), 0.0], "uyku": [Vector2(498, 648), 0.0],
 		"goz_kapali": [Vector2(505, 639), 0.0], "merak_yana": [Vector2(605, 639), -0.05], "oksanma": [Vector2(496, 645), -0.05],
@@ -559,7 +564,7 @@ func _sonra_dinle(sure: float) -> void:
 ## Sıcak karşılama: her açılışta, ne kadar ara verilmiş olursa olsun aynı sevinç (GDD D02).
 func _selamla() -> void:
 	durum = Durum.TEPKI
-	_gorsel(konusuyor_tex)
+	_gorsel(kare("el_sallama_1", konusuyor_tex))       # el sallayarak karşılar
 	SesYoneticisi.efekt("yildiz", 0.0, -8.0 if SesYoneticisi.pitir_sesi("selam") else -4.0)
 	var tw := _yeni_hareket()
 	for i in 2:
@@ -1019,6 +1024,7 @@ func hareket_yap(ad: String, sure: float, tekrar: int) -> void:
 		"zipla":
 			_gorsel(kare("sevinc", konusuyor_tex))
 			tw.tween_property(govde, "scale", temel_olcek * Vector2(1.08, 0.88), sure * 0.25)
+			tw.tween_callback(_gorsel.bind(kare("ziplama", kare("sevinc", konusuyor_tex))))      # havadaki kare
 			tw.tween_property(govde, "position:y", -130.0 * g, sure * 0.25).set_ease(Tween.EASE_OUT)
 			tw.parallel().tween_property(govde, "scale", temel_olcek * Vector2(0.95, 1.08), sure * 0.2)
 			tw.tween_property(govde, "position:y", 0.0, sure * 0.25).set_ease(Tween.EASE_IN)
@@ -1035,6 +1041,17 @@ func hareket_yap(ad: String, sure: float, tekrar: int) -> void:
 			_gorsel(konusuyor_tex)
 			tw.tween_property(govde, "rotation", 0.24 * g * yon, sure * 0.45)
 			tw.tween_property(govde, "rotation", 0.0, sure * 0.45)
+		"dans":      # iki kare dönüşümlü, her karede küçük bir hoplama
+			var yedek := kare("alkis", gidiklanma_tex)
+			for i in 2:
+				tw.tween_callback(_gorsel.bind(kare("dans_%d" % ((tekrar + i) % 2 + 1), yedek)))
+				tw.tween_property(govde, "position:y", -45.0 * g, sure * 0.2).set_ease(Tween.EASE_OUT)
+				tw.tween_property(govde, "position:y", 0.0, sure * 0.25).set_ease(Tween.EASE_IN)
+		"el_salla":
+			for i in 4:
+				tw.tween_callback(_gorsel.bind(kare("el_sallama_%d" % (i % 2 + 1), konusuyor_tex)))
+				tw.tween_property(govde, "rotation", (0.05 if i % 2 == 0 else -0.05) * g, sure * 0.22)
+			tw.tween_property(govde, "rotation", 0.0, sure * 0.08)
 		"don":
 			_gorsel(konusuyor_tex)
 			for x in [0.05, -1.0, -0.05, 1.0]:
