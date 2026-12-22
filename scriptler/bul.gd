@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## "Bul bakalım": Pıtır bir kelime söyler, çocuk kartlardan doğrusuna dokunur.
 ## Yanlışın cezası yoktur: kart sallanıp solar, Pıtır kelimeyi yineler; kalan kart zaten doğrudur.
-## Üç tür tur vardır: nesne (elma, ördek...), renk (aynı balon, başka renkler), sayı (kaç yıldız).
+## Dört tür tur vardır: nesne (elma, ördek...), renk (aynı balon, başka renkler), sayı (kaç yıldız),
+## harf (sesi üretilmiş harfler; doğru bilinince o harfle başlayan bir kelimenin resmi gösterilir).
 ## Beş tur bir settir; set bitince Pıtır alkışlar ve yeni set başlar. Yazı yoktur.
 
 signal acildi
@@ -13,31 +14,9 @@ const ZEMIN := Color(1.0, 0.91, 0.8)
 const CIZGI := Color(0.31, 0.11, 0.02)
 const SET_TURU := 5
 const KART_Y := 1010.0
-const NESNE := {
-	"elma": "ikonlar/elma", "armut": "yiyecek/armut", "cilek": "yiyecek/cilek", "muz": "yiyecek/muz",
-	"havuc": "yiyecek/havuc", "sut": "yiyecek/sut", "brokoli": "yiyecek/brokoli", "top": "bahce/top",
-	"cicek": "bahce/cicek", "kelebek": "bahce/kelebek_1", "sepet": "bahce/sepet", "sabun": "banyo/sabun",
-	"ordek": "banyo/ordek", "havlu": "banyo/havlu", "dis_fircasi": "banyo/dis_fircasi",
-	"davul": "ikonlar/davul", "ay": "ikonlar/ay", "kalp": "efektler/kalp", "yildiz": "efektler/yildiz",
-	"kase": "mutfak/kase", "kasik": "mutfak/kasik", "bardak": "mutfak/bardak",
-	"gozluk": "kozmetik/gozluk_yuvarlak", "atki": "kozmetik/atki", "papyon": "kozmetik/papyon",
-	"tac": "kozmetik/tac", "sapka": "kozmetik/kasket",
-}
-const RENK := {
-	"kirmizi": Color(0.93, 0.24, 0.22), "mavi": Color(0.25, 0.56, 0.96), "sari": Color(1.0, 0.84, 0.2),
-	"yesil": Color(0.36, 0.76, 0.36), "mor": Color(0.62, 0.4, 0.86), "turuncu": Color(1.0, 0.58, 0.14),
-	"pembe": Color(1.0, 0.56, 0.76),
-}
+const R := preload("res://scriptler/kelime_resmi.gd")
 ## Yan yana konunca küçük çocuğun karıştıracağı renk çiftleri: aynı turda birlikte çıkmaz.
 const YAKIN_RENK := [["kirmizi", "turuncu"], ["kirmizi", "pembe"], ["mor", "mavi"], ["mor", "pembe"], ["sari", "turuncu"]]
-const SAYI := ["bir", "iki", "uc", "dort", "bes"]
-const YILDIZ_YERI := [
-	[Vector2(0, 0)],
-	[Vector2(-58, 0), Vector2(58, 0)],
-	[Vector2(0, -62), Vector2(-62, 48), Vector2(62, 48)],
-	[Vector2(-58, -58), Vector2(58, -58), Vector2(-58, 58), Vector2(58, 58)],
-	[Vector2(-66, -66), Vector2(66, -66), Vector2(0, 0), Vector2(-66, 66), Vector2(66, 66)],
-]
 
 var dugme: Button
 var kok: Control
@@ -46,6 +25,7 @@ var kart_kutusu: Control
 var yildizlar: Array[TextureRect] = []
 var kartlar: Array[Button] = []
 var hedef := ""
+var tur_turu := "nesne"
 var tur_no := 0
 var yanlis := 0
 var kilitli := true
@@ -166,6 +146,9 @@ func _tur_basla() -> void:
 		tur = "renk"
 	if setler >= 2 and tur_no == 4:
 		tur = "sayi"
+	if setler >= 3 and tur_no == 2 and Kelimeler.harfler().size() >= adet:
+		tur = "harf"
+	tur_turu = tur
 	var secenekler := _secenekler(tur, adet)
 	hedef = secenekler[0]
 	son_hedefler.append(hedef)
@@ -176,7 +159,7 @@ func _tur_basla() -> void:
 	var ara := 60.0 if adet == 2 else 25.0
 	var sol := (SAHNE.x - adet * gen - (adet - 1) * ara) / 2.0
 	for i in adet:
-		var k := _kart(tur, secenekler[i], gen)
+		var k := _kart(secenekler[i], gen)
 		k.position = Vector2(sol + i * (gen + ara), KART_Y)
 		k.scale = Vector2.ZERO
 		kart_kutusu.add_child(k)
@@ -197,7 +180,7 @@ func _tur_basla() -> void:
 
 ## İlk öğe hedeftir. Son sorulanlar bir süre yinelenmez.
 func _secenekler(tur: String, adet: int) -> Array:
-	var havuz: Array = (NESNE.keys() if tur == "nesne" else RENK.keys() if tur == "renk" else SAYI.duplicate())
+	var havuz: Array = (Kelimeler.harfler() if tur == "harf" else R.NESNE.keys() if tur == "nesne" else R.RENK.keys() if tur == "renk" else R.SAYI.duplicate())
 	var adaylar: Array = havuz.filter(func(a): return not son_hedefler.has(a))
 	if adaylar.is_empty():
 		adaylar = havuz
@@ -214,7 +197,7 @@ func _secenekler(tur: String, adet: int) -> Array:
 	return secilen
 
 
-func _kart(tur: String, ad: String, gen: float) -> Button:
+func _kart(ad: String, gen: float) -> Button:
 	var k := Button.new()
 	k.size = Vector2(gen, gen + 50.0)
 	k.pivot_offset = k.size / 2.0
@@ -223,24 +206,20 @@ func _kart(tur: String, ad: String, gen: float) -> Button:
 		k.add_theme_stylebox_override(a, st)
 	var orta := k.size / 2.0
 	var ic := gen - 70.0
-	match tur:
-		"nesne":
-			var r := _resim(NESNE[ad], ic)
-			r.position = orta - Vector2(ic, ic) / 2.0
-			k.add_child(r)
-		"renk":
-			for parca in ["dolgu", "cizgi"]:
-				var r := _resim("balon/yuvarlak_" + parca, ic)
-				r.position = orta - Vector2(ic, ic) / 2.0
-				if parca == "dolgu":
-					r.modulate = RENK[ad]
-				k.add_child(r)
-		"sayi":
-			var n := SAYI.find(ad) + 1
-			for yer in YILDIZ_YERI[n - 1]:
-				var r := _resim("efektler/yildiz", 104.0)
-				r.position = orta + yer * (gen / 310.0) - Vector2(52, 52)
-				k.add_child(r)
+	if tur_turu == "harf":
+		var y := Label.new()                 # büyük ve küçük harf yan yana: "Aa"
+		y.text = {"i": "İ", "ı": "I"}.get(ad, ad.to_upper()) + ad
+		y.add_theme_font_size_override("font_size", int(gen * 0.42))
+		y.add_theme_color_override("font_color", CIZGI)
+		y.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		y.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		y.size = k.size
+		y.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		k.add_child(y)
+	else:
+		var r := R.yap(ad, ic)
+		r.position = orta - Vector2(ic, ic) / 2.0
+		k.add_child(r)
 	k.pressed.connect(_secildi.bind(k, ad))
 	return k
 
@@ -278,6 +257,10 @@ func _dogru(k: Button) -> void:
 	await _soyle()          # doğru kartın adı bir kez daha: resim ile ses eşleşsin
 	if benim != sira:
 		return
+	if tur_turu == "harf":
+		await _ornek(k)
+		if benim != sira:
+			return
 	await get_tree().create_timer(0.35).timeout
 	if benim != sira:
 		return
@@ -346,11 +329,30 @@ func _yinele() -> void:
 
 ## Hedef kelimeyi söyler ve söyleyiş bitene kadar bekler (ses yoksa kısa bir an).
 func _soyle() -> void:
-	var sn: float = Kelimeler.hemen(hedef)
+	var sn: float = Kelimeler.harf_soyle(hedef) if tur_turu == "harf" else Kelimeler.hemen(hedef)
 	var tw := pitir_resmi.create_tween()
 	tw.tween_property(pitir_resmi, "scale", Vector2(1.04, 0.97), 0.12)
 	tw.tween_property(pitir_resmi, "scale", Vector2.ONE, 0.2)
 	await get_tree().create_timer(maxf(sn, 0.3) + 0.1).timeout
+
+
+## Harf doğru bilinince: o harfle başlayan, resmi olan bir kelime kartın altında belirir ve söylenir.
+func _ornek(k: Button) -> void:
+	var adaylar: Array = Kelimeler.harfle_baslayanlar(hedef).filter(func(a): return R.NESNE.has(a))
+	if adaylar.is_empty():
+		return
+	var ad: String = adaylar.pick_random()
+	var r := R.yap(ad, 230.0)
+	r.position = Vector2((SAHNE.x - 230.0) / 2.0, 1690.0)       # yıldız sırasının altı
+	r.pivot_offset = Vector2(115, 115)
+	r.scale = Vector2.ZERO
+	kart_kutusu.add_child(r)
+	k.tree_exited.connect(r.queue_free)
+	r.create_tween().tween_property(r, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	SesYoneticisi.efekt("pop", 0.1, -6.0)
+	await get_tree().create_timer(0.3).timeout
+	var sn: float = Kelimeler.hemen(ad)
+	await get_tree().create_timer(maxf(sn, 0.3) + 0.2).timeout
 
 
 func _poz(ad: String) -> void:

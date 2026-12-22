@@ -28,6 +28,10 @@ var elle_secildi := false                # çocuk seçtiyse sıra kendiliğinden
 var ses_sayac := 0.0
 
 
+var _pat_sayi := 0
+var _pat_an := -100.0
+
+
 func _ready() -> void:
 	pitir = get_node(pitir_yolu)
 	pitir.duraklatildi.connect(birak)
@@ -191,6 +195,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_konfeti(d.position + Vector2(0, -130) * b["boy"], RENKLER[b["renk"]])
 			d.queue_free()
 			SesYoneticisi.efekt("pop", 0.2)
+			var an := Time.get_ticks_msec() / 1000.0     # art arda patlatılanlar sayılır
+			_pat_sayi = _pat_sayi + 1 if an - _pat_an < 6.0 else 1
+			_pat_an = an
+			Kelimeler.say(_pat_sayi)
 			_kaydet()
 			if pitir.durum != pitir.Durum.UYKU and pitir.durum != pitir.Durum.OYUN:
 				pitir.sasir()

@@ -74,7 +74,12 @@ const KELIMELER := {
 	"dort": {"en": "four", "tr": "dört"},
 	"bes": {"en": "five", "tr": "beş"},
 }
+const SAYILAR := ["bir", "iki", "uc", "dort", "bes"]
 const YOL := "res://ses/kelime/%s/%s.ogg"
+## Harfler: ses/harf/<dil>/<ad>.ogg. Türkçeye özgü harflerin dosya adı: ç c2, ğ g2, ı i2, ö o2, ş s2, ü u2.
+const HARFLER := {"tr": "abcçdefgğhıijklmnoöprsştuüvyz", "en": "abcdefghijklmnopqrstuvwxyz"}
+const HARF_YOLU := "res://ses/harf/%s/%s.ogg"
+const HARF_ADI := {"ç": "c2", "ğ": "g2", "ı": "i2", "ö": "o2", "ş": "s2", "ü": "u2"}
 const ARA_SN := 2.0            # iki kelime arasında en az bu kadar sessizlik
 const DAKIKADA_EN_COK := 4     # üst sınır, hedef değil: gerisi sessizce atlanır
 const AYNI_SN := 12.0          # aynı kelime bu süre içinde yinelenmez: dırdır etmesin
@@ -90,6 +95,7 @@ var _son := {}                 # anahtar -> son söylendiği an
 var _okunus := {}              # anahtar -> sıradaki okunuş
 var _bekleyen := 0
 var _sirada := false            # söylenmek üzere bekleyen kelime var
+var _say_dil := 1              # sayarken sıradaki dil (iki dilde: her sayışta değişir)
 var _kuyruk: Array = []          # iki dilde: ikinci dilin sesi
 
 
@@ -187,6 +193,7 @@ func soyle(anahtar: String, gecikme: float = 0.35) -> void:
 	if pitir:
 		pitir.agiz_ac(true)
 	soylendi.emit(anahtar)
+	OyunDurumu.kelime_duyuldu(anahtar)
 
 
 ## Kelimeyi bekletmeden ve hız sınırlarına takılmadan söyler ("Bul bakalım" oyunu sorar).
@@ -214,7 +221,68 @@ func hemen(anahtar: String) -> float:
 	_son[anahtar] = _an()
 	_serbest_an = _an() + toplam + ARA_SN
 	SesYoneticisi.muzigi_kis(true)
+	OyunDurumu.kelime_duyuldu(anahtar)
 	return toplam
+
+
+## Harflerin öğretildiği dil: iki dilde Türkçe (harf adları dilden dile değiştiği için tek dil).
+func harf_dili() -> String:
+	var d := _diller()
+	if d.is_empty():
+		return "tr" if Ayarlar.cihaz_dili() == "iki" else "en"
+	return d[0]
+
+
+## Sesi hazır olan harfler (küçük harf). Ses üretilmediyse boş döner; harf turu o zaman hiç çıkmaz.
+func harfler() -> Array:
+	var dil := harf_dili()
+	var l := []
+	for h in HARFLER[dil]:
+		if ResourceLoader.exists(HARF_YOLU % [dil, HARF_ADI.get(h, h)]):
+			l.append(h)
+	return l
+
+
+## Harfi söyler, süresini döndürür.
+func harf_soyle(h: String) -> float:
+	sus()
+	var yol: String = HARF_YOLU % [harf_dili(), HARF_ADI.get(h, h)]
+	if not ResourceLoader.exists(yol):
+		return 0.0
+	oynatici.stream = load(yol)
+	oynatici.play()
+	_serbest_an = _an() + oynatici.stream.get_length() + ARA_SN
+	SesYoneticisi.muzigi_kis(true)
+	return oynatici.stream.get_length()
+
+
+## Bu harfle başlayan kelimeler (harfin öğretildiği dilde).
+func harfle_baslayanlar(h: String) -> Array:
+	var dil := harf_dili()
+	return KELIMELER.keys().filter(func(k): return KELIMELER[k][dil].begins_with(h))
+
+
+## Sayarak oynama: n. şeyi sayar (1-5). Hızlı gelen sayılar birbirini keser, hız sınırı yoktur.
+## İki dil seçiliyken sayı tek dilde söylenir; her yeni sayışta (n = 1) dil değişir.
+func say(n: int) -> void:
+	if n < 1 or n > SAYILAR.size() or Ayarlar.kelime_dili == "":
+		return
+	if pitir and (pitir.duraklatildi_mi or pitir.durum in [pitir.Durum.KAYDEDIYOR, pitir.Durum.BEKLIYOR, pitir.Durum.KONUSUYOR]):
+		return
+	var diller := _diller()
+	if n == 1:
+		_say_dil += 1
+	var l := _sesler(SAYILAR[n - 1], diller[_say_dil % diller.size()])
+	if l.is_empty():
+		return
+	sus()
+	oynatici.stream = load(l[0])
+	oynatici.play()
+	_serbest_an = _an() + oynatici.stream.get_length() + 0.8
+	SesYoneticisi.muzigi_kis(true)
+	if pitir:
+		pitir.agiz_ac(true)
+	OyunDurumu.kelime_duyuldu(SAYILAR[n - 1])
 
 
 func sus() -> void:

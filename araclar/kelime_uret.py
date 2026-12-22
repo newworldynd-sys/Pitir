@@ -11,6 +11,8 @@ Kelime listesi scriptler/kelimeler.gd içinden okunur. Proje klasöründe çalı
       ElevenLabs'ten indirilen efektleri (kikirdama.mp3, yaprak.mp3 ...) kırpıp dengeler ve ses/efekt/ içine koyar.
   python3 araclar/kelime_uret.py pitir klasor/
       Pıtır'ın kelimesiz tepkilerini (selam.mp3, selam_2.mp3, sevinc.mp3 ...) kırpar, dengeler, ses/pitir/ içine koyar.
+  python3 araclar/kelime_uret.py harf tr kayit.mp3
+      Harf adlarının tek kaydını böler, ses/harf/tr/ içine koyar (c2 = ç, g2 = ğ, i2 = ı, o2 = ö, s2 = ş, u2 = ü).
   ELEVENLABS_API_KEY=... python3 araclar/kelime_uret.py uret en VOICE_ID [model]
       Hepsini ElevenLabs API ile üretir. Anahtarı koda ya da repoya yazma.
   Sona --eksik eklenirse (metin, bol, isle, uret) yalnız sesi henüz olmayan kelimelerle çalışır:
@@ -199,10 +201,26 @@ def pitir(klasor):
     print("Eksik: " + (", ".join(a for a in PITIR_SURE if a not in gelen) or "yok"))
 
 
+# Harfler: tek kayıt (harf adları sırayla, aralarında boşluk) harf sayısı kadar parçaya bölünür.
+HARFLER = {"tr": "abcçdefgğhıijklmnoöprsştuüvyz", "en": "abcdefghijklmnopqrstuvwxyz"}
+HARF_ADI = {"ç": "c2", "ğ": "g2", "ı": "i2", "ö": "o2", "ş": "s2", "ü": "u2"}
+
+
+def harfler(dil, kayit):
+    parca = bol(oku(kayit), len(HARFLER[dil]))
+    if parca is None or len(parca) != len(HARFLER[dil]):
+        raise SystemExit("Kayıt %d harfe bölünemedi. Aralara daha uzun boşluk koyup yeniden üret." % len(HARFLER[dil]))
+    for h, p in zip(HARFLER[dil], parca):
+        yaz(p, dil, HARF_ADI.get(h, h), "ses/harf")
+    print("Bitti. Sırayla dinle: dosya adı ile harf tutuyor mu?")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")      # Windows konsolunda ş, ğ, ı yazılabilsin
     if len(sys.argv) == 3 and sys.argv[1] == "pitir":
         return pitir(sys.argv[2])
+    if len(sys.argv) == 4 and sys.argv[1] == "harf" and sys.argv[2] in HARFLER:
+        return harfler(sys.argv[2], sys.argv[3])
     if len(sys.argv) == 3 and sys.argv[1] == "efekt":
         return efektler(sys.argv[2])
     if len(sys.argv) < 3 or sys.argv[1] not in ("metin", "bol", "isle", "uret") or sys.argv[2] not in ("en", "tr"):

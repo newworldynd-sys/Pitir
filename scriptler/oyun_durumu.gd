@@ -40,6 +40,7 @@ func _varsayilan() -> Dictionary:
 		"esyalar": [],                 # odalarda duran ya da taşınan eşyalar (esyalar.gd)
 		"sepet": {"yer": "bahce", "icerik": []},   # meyve sepeti (bag.gd)
 		"cicekler": [],                # çimene ekilenler: [{"x", "y", "renk"}]
+		"kelimeler": [],               # duyulan kelimeler (albümdeki çıkartmalar)
 		"etkinlik": {},                # ör. {"ritim": 3}; yalnızca kişiselleştirme için, ebeveyn sıfırlayabilir
 	}
 
@@ -120,6 +121,16 @@ func uretim_ekle(kayit: Dictionary) -> void:
 	var u: Array = veri.get("uretimler", [])
 	u.append(kayit)                   # eskiler sessizce silinmez; yalnızca ebeveyn sıfırlar
 	veri["uretimler"] = u
+	kaydet()
+
+
+## Duyulan kelime albüme çıkartma olur (ilk duyuluş sırasıyla).
+func kelime_duyuldu(anahtar: String) -> void:
+	var l: Array = veri.get("kelimeler", [])
+	if l.has(anahtar):
+		return
+	l.append(anahtar)
+	veri["kelimeler"] = l
 	kaydet()
 
 

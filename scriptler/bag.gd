@@ -238,8 +238,10 @@ func _sepete(s: Sprite2D) -> bool:
 		return false
 	yerde.erase(s)
 	var ad: String = s.get_meta("ad")
-	Kelimeler.soyle(ad)
-	_durum()["icerik"].append(ad)              # kayda hemen girer; animasyon yarıda kalsa da kaybolmaz
+	_durum()["icerik"].append(ad)
+	var kac: int = _durum()["icerik"].size()
+	if kac > Kelimeler.SAYILAR.size():
+		Kelimeler.soyle(ad)              # kayda hemen girer; animasyon yarıda kalsa da kaybolmaz
 	OyunDurumu.etkinlik_say("meyve")
 	var bas := s.position
 	var hedef := sepet.position + Vector2(0, -100)
@@ -249,6 +251,7 @@ func _sepete(s: Sprite2D) -> bool:
 		s.queue_free()
 		_sepeti_ciz()
 		_sepet_salla()
+		Kelimeler.say(kac)                 # sepettekiler sayılır: bir, iki, üç...
 		SesYoneticisi.efekt("pop", 0.15))
 	return true
 
