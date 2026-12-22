@@ -148,6 +148,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _kasede_mi(to_local(dunya)) and malzemeler.size() > 0 and not mesgul:
 		get_viewport().set_input_as_handled()
 		karistir()
+	elif _kasede_mi(to_local(dunya)) and not mesgul:
+		get_viewport().set_input_as_handled()
+		_kase_sallan(0.04)
+		SesYoneticisi.efekt("tik", 0.1, -6.0)
+		Kelimeler.soyle("kase")
+		pitir.ilgilen()
 
 
 # ---------------------------------------------------------------------
@@ -161,6 +167,7 @@ func karistir() -> void:
 	var renk := _karisim_rengi()
 	pitir.karistirmayi_izle()
 	SesYoneticisi.efekt_ya("karistirma", "kopuk", 0.05)
+	Kelimeler.soyle("kasik", 0.5)
 	# kaşık kasede döner, kase sallanır, kabarcıklar çıkar
 	kasik.visible = true
 	kasik.position = kase_on.position + Vector2(10, -120)
@@ -184,6 +191,8 @@ func karistir() -> void:
 	bardak.scale = Vector2.ZERO
 	add_child(bardak)
 	SesYoneticisi.efekt("ding", 0.0, -4.0)
+	# aralık kısa: her tarifte ikisinden biri söylenir
+	Kelimeler.soyle(["meyve_suyu", "bardak"][_raftaki_icecek_sayisi() % 2], 0.3)
 	var b := bardak.create_tween()
 	b.tween_property(bardak, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await b.finished

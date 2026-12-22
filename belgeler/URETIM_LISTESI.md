@@ -229,7 +229,7 @@ Müzik `araclar/muzik_uret.py` ile kodla yazıldı, kelimeler ve efektler Eleven
 
 ## ElevenLabs üretim listesi
 
-20 İngilizce kelime geldi ve oyunda (Bella sesi). 26 efektin hepsi de oyunda. Ücretli planda üret: ücretsiz planın çıktısı ticari oyunda kullanılamaz.
+İlk 20 İngilizce kelime geldi ve oyunda (Bella sesi); kelime listesi 58'e çıktı, yeni 38 İngilizce ve bütün Türkçe kelimeler üretilecek. 26 efektin hepsi de oyunda. Ücretli planda üret: ücretsiz planın çıktısı ticari oyunda kullanılamaz.
 
 **1. Kelimeler (Text to Speech)**
 
@@ -239,11 +239,21 @@ Model Multilingual v2, ana dili İngilizce olan sıcak ve sakin bir ses, Stabili
 Apple. <break time="1.5s" /> Pear. <break time="1.5s" /> Strawberry. <break time="1.5s" /> Banana. <break time="1.5s" /> Carrot. <break time="1.5s" /> Milk. <break time="1.5s" /> Broccoli. <break time="1.5s" /> Ball. <break time="1.5s" /> Flower. <break time="1.5s" /> Butterfly. <break time="1.5s" /> Tree. <break time="1.5s" /> Basket. <break time="1.5s" /> Soap. <break time="1.5s" /> Duck. <break time="1.5s" /> Towel. <break time="1.5s" /> Toothbrush. <break time="1.5s" /> Hat. <break time="1.5s" /> Balloon. <break time="1.5s" /> Drum. <break time="1.5s" /> Moon.
 ```
 
-Türkçe seçeneği için (isteğe bağlı, ana dili Türkçe bir sesle):
+**Yeni 38 İngilizce kelime** (renkler, şekiller, beden, oda adları, sayılar...). Aynı ses (Bella) ve aynı ayarlarla üret, yoksa eski 20 kelimeyle ton tutmaz. İndirince: `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik`
 
 ```
-Elma. <break time="1.5s" /> Armut. <break time="1.5s" /> Çilek. <break time="1.5s" /> Muz. <break time="1.5s" /> Havuç. <break time="1.5s" /> Süt. <break time="1.5s" /> Brokoli. <break time="1.5s" /> Top. <break time="1.5s" /> Çiçek. <break time="1.5s" /> Kelebek. <break time="1.5s" /> Ağaç. <break time="1.5s" /> Sepet. <break time="1.5s" /> Sabun. <break time="1.5s" /> Ördek. <break time="1.5s" /> Havlu. <break time="1.5s" /> Diş fırçası. <break time="1.5s" /> Şapka. <break time="1.5s" /> Balon. <break time="1.5s" /> Davul. <break time="1.5s" /> Ay.
+Red. <break time="1.5s" /> Blue. <break time="1.5s" /> Yellow. <break time="1.5s" /> Green. <break time="1.5s" /> Purple. <break time="1.5s" /> Orange. <break time="1.5s" /> Pink. <break time="1.5s" /> Heart. <break time="1.5s" /> Star. <break time="1.5s" /> Circle. <break time="1.5s" /> Nose. <break time="1.5s" /> Tummy. <break time="1.5s" /> Head. <break time="1.5s" /> Tooth. <break time="1.5s" /> Water. <break time="1.5s" /> Bubble. <break time="1.5s" /> Seed. <break time="1.5s" /> Pot. <break time="1.5s" /> Wind. <break time="1.5s" /> Bowl. <break time="1.5s" /> Spoon. <break time="1.5s" /> Glass. <break time="1.5s" /> Juice. <break time="1.5s" /> Glasses. <break time="1.5s" /> Scarf. <break time="1.5s" /> Bow tie. <break time="1.5s" /> Crown. <break time="1.5s" /> Frog. <break time="1.5s" /> Bell. <break time="1.5s" /> Bedroom. <break time="1.5s" /> Kitchen. <break time="1.5s" /> Bathroom. <break time="1.5s" /> Garden. <break time="1.5s" /> One. <break time="1.5s" /> Two. <break time="1.5s" /> Three. <break time="1.5s" /> Four. <break time="1.5s" /> Five.
 ```
+
+**Türkçe 58 kelime** (hepsi). Ana dili Türkçe, sıcak ve sakin bir ses; İngilizce sesle aynı kişi gibi duyulması gerekmez ama yaş ve sıcaklık yakın olsun. Model Multilingual v2, Stability 0.60, Speed 0.90. İndirince: `python araclar/kelime_uret.py bol tr kelimeler_tr.mp3`
+
+```
+Elma. <break time="1.5s" /> Armut. <break time="1.5s" /> Çilek. <break time="1.5s" /> Muz. <break time="1.5s" /> Havuç. <break time="1.5s" /> Süt. <break time="1.5s" /> Brokoli. <break time="1.5s" /> Top. <break time="1.5s" /> Çiçek. <break time="1.5s" /> Kelebek. <break time="1.5s" /> Ağaç. <break time="1.5s" /> Sepet. <break time="1.5s" /> Sabun. <break time="1.5s" /> Ördek. <break time="1.5s" /> Havlu. <break time="1.5s" /> Diş fırçası. <break time="1.5s" /> Şapka. <break time="1.5s" /> Balon. <break time="1.5s" /> Davul. <break time="1.5s" /> Ay. <break time="1.5s" /> Kırmızı. <break time="1.5s" /> Mavi. <break time="1.5s" /> Sarı. <break time="1.5s" /> Yeşil. <break time="1.5s" /> Mor. <break time="1.5s" /> Turuncu. <break time="1.5s" /> Pembe. <break time="1.5s" /> Kalp. <break time="1.5s" /> Yıldız. <break time="1.5s" /> Daire. <break time="1.5s" /> Burun. <break time="1.5s" /> Göbek. <break time="1.5s" /> Baş. <break time="1.5s" /> Diş. <break time="1.5s" /> Su. <break time="1.5s" /> Köpük. <break time="1.5s" /> Tohum. <break time="1.5s" /> Saksı. <break time="1.5s" /> Rüzgâr. <break time="1.5s" /> Kase. <break time="1.5s" /> Kaşık. <break time="1.5s" /> Bardak. <break time="1.5s" /> Meyve suyu. <break time="1.5s" /> Gözlük. <break time="1.5s" /> Atkı. <break time="1.5s" /> Papyon. <break time="1.5s" /> Taç. <break time="1.5s" /> Kurbağa. <break time="1.5s" /> Çan. <break time="1.5s" /> Yatak odası. <break time="1.5s" /> Mutfak. <break time="1.5s" /> Banyo. <break time="1.5s" /> Bahçe. <break time="1.5s" /> Bir. <break time="1.5s" /> İki. <break time="1.5s" /> Üç. <break time="1.5s" /> Dört. <break time="1.5s" /> Beş.
+```
+
+Tek heceli kelimeler ("Su.", "Bir.", "Mor.", "Baş.") bazen yutuk ya da soru tonunda çıkar; `bol` sonrası hepsini bir kez dinle, bozuk olanı tek başına yeniden üretip `isle` ile koy. Kayıt kelime sayısı kadar parçaya bölünemezse araç durur: iki sözcüklü olanlar ("Bow tie", "Meyve suyu", "Diş fırçası", "Yatak odası") ortadan bölünmüşse boşluk ayarını artırmak yerine o kelimeleri ayrı üret.
+
+Oyunda dil seçeneği "Türkçe + İngilizce" iken Pıtır önce Türkçe, sonra İngilizce söyler; Türkçe sesler gelene kadar yalnız İngilizce duyulur. Sayıların (bir–beş) sesi üretilir ama oyunda henüz bir yere bağlı değil (sayarak oynama).
 
 **2. Efektler (Sound Effects)**
 

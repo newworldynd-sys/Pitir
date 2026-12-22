@@ -163,6 +163,7 @@ func _saklambac_bitir(bulundu: bool) -> void:
 func _kopugu_patlat(s: Sprite2D) -> void:
 	yuzen.erase(s)
 	SesYoneticisi.efekt("pop", 0.2)
+	Kelimeler.soyle("kopuk")
 	for i in 5:
 		_damla(to_global(s.position) + Vector2(randf_range(-50, 50), randf_range(-40, 20)))
 	var tw := s.create_tween()
@@ -233,6 +234,7 @@ func arac_tut(ad: String, dunya: Vector2, delta: float, mesafe: float) -> void:
 			if ses_sayac <= 0.0:
 				ses_sayac = 0.9
 				SesYoneticisi.efekt("dus", 0.03)
+				Kelimeler.soyle("su", 0.6)
 			damla_sayac -= delta
 			if damla_sayac <= 0.0:
 				damla_sayac = 0.04

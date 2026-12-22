@@ -240,6 +240,7 @@ func oda_degistir(yeni: int) -> void:
 		odalar[oda].cikildi()
 	var sure := _gecis_suresi(absi(yeni - oda))
 	oda = yeni
+	Kelimeler.soyle("oda_" + ODA_RESMI[oda], sure * 0.6)
 	sag_ok.visible = false
 	sol_ok.visible = false
 	yatak_butonlari.visible = false

@@ -8,6 +8,8 @@ signal balon_uctu
 
 @export var pitir_yolu: NodePath
 const SEKILLER := ["yuvarlak", "kalp", "yildiz"]
+const SEKIL_ADI := ["daire", "kalp", "yildiz"]                                # kelimeler.gd anahtarları
+const RENK_ADI := ["kirmizi", "mavi", "sari", "yesil", "mor", "turuncu"]       # RENKLER ile aynı sırada
 const RENKLER := [Color("#ff8f8f"), Color("#8fc4f5"), Color("#ffd95a"), Color("#8fd9b6"), Color("#c9a4f0"), Color("#ffb37a")]
 const EN_COK := 10
 const EN_KUCUK := 0.45

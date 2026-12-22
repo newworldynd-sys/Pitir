@@ -54,6 +54,10 @@ func goster() -> void:
 func _sec(sekil: int, renk: int) -> void:
 	kalan = GORUNME_SN
 	SesYoneticisi.efekt("pop", 0.15)
+	if renk != balonlar.renk:
+		Kelimeler.soyle(balonlar.RENK_ADI[renk])
+	elif sekil != balonlar.sekil:
+		Kelimeler.soyle(balonlar.SEKIL_ADI[sekil])
 	balonlar.sec(sekil, renk)
 	_ciz()
 	secildi.emit()

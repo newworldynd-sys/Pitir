@@ -105,6 +105,7 @@ const KOZMETIK := {
 }
 const KOZMETIK_CAPA := {"sapka": 0.85, "gozluk": 0.5, "boyun": 0.25}   # tuval yüksekliğinin oranı
 const KARE_YOLU := "res://gorseller/karakter/%s.png"
+const BOLGE_KELIME := {"burun": "burun", "gobek": "gobek", "kafa": "bas"}   # dokunulan yer -> kelimeler.gd
 const MASKE_YOLU := "res://gorseller/karakter/maske/%s.png"
 const ZEMIN_Y := 1610.0
 const SAPKA_YER_KONUMU := Vector2(250, -20)   # Pitir'e göre yerdeki konum
@@ -1390,6 +1391,8 @@ func _bas(p: Vector2) -> void:
 	if saklaniyor and bolge != "uyku":
 		_ce()
 		return
+	if BOLGE_KELIME.has(bolge):
+		Kelimeler.soyle(BOLGE_KELIME[bolge], 0.9)     # önce tepkinin kendi sesi
 	match bolge:
 		"uyku": uyan()
 		"burun": burun()

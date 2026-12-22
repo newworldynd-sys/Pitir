@@ -9,6 +9,7 @@ const ARACLAR := {
 	"boya": "res://gorseller/ikonlar/boya.png",
 }
 const YERLER := [Vector2(130, 1240), Vector2(860, 1240), Vector2(1000, 1240)]   # saksının tabanı
+const RENK_ADI := ["turuncu", "mavi", "sari", "yesil", "mor", "pembe"]     # RENKLER ile aynı sırada (kelimeler.gd)
 const RENKLER := [Color("#f2a076"), Color("#8fc4f5"), Color("#ffe07a"), Color("#8fd9b6"), Color("#c9a4f0"), Color("#ff9fb2")]
 const BITKI := ["", "ekili", "filiz_1", "filiz_2", "cicek"]
 const CICEK := 4
@@ -243,6 +244,7 @@ func _ek(i: int) -> void:
 	_saksi_ciz(i)
 	_saksi_zipla(i)
 	SesYoneticisi.efekt("pop", 0.1)
+	Kelimeler.soyle("tohum")
 	pitir.ilgilen()
 	_kaydet()
 
@@ -255,6 +257,7 @@ func _boya(i: int) -> void:
 	tw.tween_property(kok, "scale", Vector2(1.12, 0.9) * SAKSI_OLCEK, 0.08)
 	tw.tween_property(kok, "scale", Vector2.ONE * SAKSI_OLCEK, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	SesYoneticisi.efekt("pop", 0.15)
+	Kelimeler.soyle(RENK_ADI[saksilar[i]["renk"]])
 	pitir.ilgilen()
 	_kaydet()
 
@@ -538,10 +541,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		gul_hiz = 14.0
 		SesYoneticisi.efekt("ruzgar", 0.1)
+		Kelimeler.soyle("ruzgar", 0.7)
 		_yanina_git(GUL_YERI.x)
 	else:
 		var i := _yakin_saksi(y)
 		if i >= 0 and saksilar[i]["asama"] > 0:
 			get_viewport().set_input_as_handled()
 			_saksi_zipla(i)            # çiçek açmış saksıya dokunuşu esyalar.gd alır
+			Kelimeler.soyle("saksi")
 			_yanina_git(YERLER[i].x)

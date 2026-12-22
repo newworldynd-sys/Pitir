@@ -13,6 +13,8 @@ Kelime listesi scriptler/kelimeler.gd içinden okunur. Proje klasöründe çalı
       Pıtır'ın kelimesiz tepkilerini (selam.mp3, selam_2.mp3, sevinc.mp3 ...) kırpar, dengeler, ses/pitir/ içine koyar.
   ELEVENLABS_API_KEY=... python3 araclar/kelime_uret.py uret en VOICE_ID [model]
       Hepsini ElevenLabs API ile üretir. Anahtarı koda ya da repoya yazma.
+  Sona --eksik eklenirse (metin, bol, isle, uret) yalnız sesi henüz olmayan kelimelerle çalışır:
+      python3 araclar/kelime_uret.py metin en --eksik   ->   python3 araclar/kelime_uret.py bol en yeni.mp3 --eksik
 
 Her ses: baştaki ve sondaki sessizlik kırpılır, ses yüksekliği eşitlenir, tek kanal ogg olarak ses/kelime/<dil>/ içine yazılır.
 """
@@ -33,6 +35,13 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def liste(dil):
     gd = open(os.path.join(KOK, "scriptler/kelimeler.gd"), encoding="utf-8").read()
     return re.findall(r'^\t"\w+": \{.*?"%s": "([^"]+)"' % dil, gd, re.M)
+
+
+def buyut(k, dil):
+    """İlk harfi büyütür; Türkçede i -> İ, ı -> I (yoksa "iki" "Iki" olur ve yanlış okunur)."""
+    if dil == "tr" and k[0] in "iı":
+        return {"i": "İ", "ı": "I"}[k[0]] + k[1:]
+    return k[0].upper() + k[1:]
 
 
 def dosya_adi(k):
@@ -191,16 +200,24 @@ def pitir(klasor):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")      # Windows konsolunda ş, ğ, ı yazılabilsin
     if len(sys.argv) == 3 and sys.argv[1] == "pitir":
         return pitir(sys.argv[2])
     if len(sys.argv) == 3 and sys.argv[1] == "efekt":
         return efektler(sys.argv[2])
     if len(sys.argv) < 3 or sys.argv[1] not in ("metin", "bol", "isle", "uret") or sys.argv[2] not in ("en", "tr"):
         raise SystemExit(__doc__)
+    eksik_mi = "--eksik" in sys.argv
+    if eksik_mi:
+        sys.argv.remove("--eksik")
     is_, dil = sys.argv[1:3]
     kelimeler = liste(dil)
+    if eksik_mi:      # yalnız sesi henüz olmayan kelimeler: yeni eklenenleri eskileri bozmadan üretmek için
+        kelimeler = [k for k in kelimeler if not os.path.exists(os.path.join(KOK, "ses/kelime", dil, dosya_adi(k) + ".ogg"))]
+        if not kelimeler:
+            raise SystemExit("Eksik kelime yok.")
     if is_ == "metin":
-        print("\n".join('%s.\n<break time="1.5s" />' % k.capitalize() for k in kelimeler))
+        print("\n".join('%s.\n<break time="1.5s" />' % buyut(k, dil) for k in kelimeler))
     elif is_ == "bol":
         parca = bol(oku(sys.argv[3]), len(kelimeler))
         if parca is None:
@@ -230,7 +247,7 @@ def main():
         import tempfile
         for k in kelimeler:
             with tempfile.NamedTemporaryFile(suffix=".mp3") as g:
-                g.write(uret(k.capitalize() + ".", sys.argv[3], model, dil))
+                g.write(uret(buyut(k, dil) + ".", sys.argv[3], model, dil))
                 g.flush()
                 yaz(oku(g.name), dil, dosya_adi(k))
         print("Bitti. Hepsini bir kez dinle; beğenmediğini tek tek yeniden üret.")

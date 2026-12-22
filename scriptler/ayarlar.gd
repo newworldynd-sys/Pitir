@@ -8,7 +8,7 @@ const YOL := "user://ayarlar.cfg"
 
 var muzik := true
 var efekt := true
-var kelime_dili := "en"       # Pıtır nesne adlarını bu dilde söyler: "en", "tr", "" = kapalı
+var kelime_dili := "en"       # Pıtır nesne adlarını bu dilde söyler: "iki" (önce tr, sonra en), "en", "tr", "" = kapalı
 var dil_secildi := false      # ebeveyn elle seçti; seçmediyse dil cihazdan gelir
 var mikrofon := true          # ses taklidi
 var az_hareket := false       # sallanma/titreme yumuşar, parçacıklar azalır
@@ -33,7 +33,7 @@ func yukle() -> void:
 	dil_secildi = c.has_section_key("ses", "kelime_dili")
 	if dil_secildi:
 		kelime_dili = str(c.get_value("ses", "kelime_dili", "en"))
-		if kelime_dili not in ["en", "tr", ""]:
+		if kelime_dili not in ["iki", "en", "tr", ""]:
 			kelime_dili = ""
 	az_hareket = c.get_value("erisim", "az_hareket", false)
 	oturarak = c.get_value("erisim", "oturarak", false)
@@ -54,11 +54,10 @@ func kaydet() -> void:
 	uygula()
 
 
-## Cihaz Türkçe ise ve Türkçe kelime sesleri pakette varsa "tr", yoksa "en".
+## Cihaz Türkçe ise iki dil (önce Türkçe, sonra İngilizce), değilse İngilizce.
+## Türkçe sesler pakette yokken "iki" kendiliğinden yalnız İngilizce söyler.
 func cihaz_dili() -> String:
-	if OS.get_locale_language() == "tr" and ResourceLoader.exists("res://ses/kelime/tr/elma.ogg"):
-		return "tr"
-	return "en"
+	return "iki" if OS.get_locale_language() == "tr" else "en"
 
 
 ## Ebeveyn panelinden dil seçimi.

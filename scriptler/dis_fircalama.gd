@@ -166,6 +166,7 @@ func _parla(d: Dictionary) -> void:
 		d["leke"].queue_free()
 		d["leke"] = null
 	var temiz := disler.filter(func(x): return x["kir"] <= 0.0).size()
+	Kelimeler.soyle("dis", 0.4)
 	var o := SesYoneticisi.efekt("ding", 0.0, -7.0)
 	if o:
 		o.pitch_scale = 0.8 + temiz * 0.05                 # her dişte biraz daha tiz: küçük bir ezgi

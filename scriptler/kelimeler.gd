@@ -1,6 +1,7 @@
 extends Node
 ## Pıtır, çocuğun o an dokunduğu nesnenin adını bir kez söyler. Autoload adı: Kelimeler
-## Soru, tekrar isteği, puan yoktur. Dil ebeveyn ayarındadır (Ayarlar.kelime_dili: "en", "tr" ya da "" = kapalı).
+## Soru, tekrar isteği, puan yoktur. Dil ebeveyn ayarındadır (Ayarlar.kelime_dili: "iki", "en", "tr" ya da "" = kapalı).
+## "iki": önce Türkçe, kısa bir aradan sonra İngilizce ("elma ... apple"). Bir dilin sesi yoksa yalnız öbürü söylenir.
 ## Ses: res://ses/kelime/<dil>/<kelime>.ogg (ikinci okunuş varsa <kelime>_2.ogg). Dosya yoksa sessiz geçer.
 ## Yeni kelime: buraya satır ekle, olduğu yerde Kelimeler.soyle("anahtar") çağır, sesi araclar/kelime_uret.py ile hazırla.
 
@@ -25,11 +26,59 @@ const KELIMELER := {
 	"balon": {"en": "balloon", "tr": "balon"},
 	"davul": {"en": "drum", "tr": "davul"},
 	"ay": {"en": "moon", "tr": "ay"},
+	# renkler (saksı boyama, balon seçimi)
+	"kirmizi": {"en": "red", "tr": "kırmızı"},
+	"mavi": {"en": "blue", "tr": "mavi"},
+	"sari": {"en": "yellow", "tr": "sarı"},
+	"yesil": {"en": "green", "tr": "yeşil"},
+	"mor": {"en": "purple", "tr": "mor"},
+	"turuncu": {"en": "orange", "tr": "turuncu"},
+	"pembe": {"en": "pink", "tr": "pembe"},
+	# şekiller (balon seçimi)
+	"kalp": {"en": "heart", "tr": "kalp"},
+	"yildiz": {"en": "star", "tr": "yıldız"},
+	"daire": {"en": "circle", "tr": "daire"},
+	# Pıtır'ın bedeni
+	"burun": {"en": "nose", "tr": "burun"},
+	"gobek": {"en": "tummy", "tr": "göbek"},
+	"bas": {"en": "head", "tr": "baş"},
+	"dis": {"en": "tooth", "tr": "diş"},
+	# banyo
+	"su": {"en": "water", "tr": "su"},
+	"kopuk": {"en": "bubble", "tr": "köpük"},
+	# bahçe
+	"tohum": {"en": "seed", "tr": "tohum"},
+	"saksi": {"en": "pot", "tr": "saksı"},
+	"ruzgar": {"en": "wind", "tr": "rüzgâr"},
+	# mutfak
+	"kase": {"en": "bowl", "tr": "kase"},
+	"kasik": {"en": "spoon", "tr": "kaşık"},
+	"bardak": {"en": "glass", "tr": "bardak"},
+	"meyve_suyu": {"en": "juice", "tr": "meyve suyu"},
+	# gardrop
+	"gozluk": {"en": "glasses", "tr": "gözlük"},
+	"atki": {"en": "scarf", "tr": "atkı"},
+	"papyon": {"en": "bow tie", "tr": "papyon"},
+	"tac": {"en": "crown", "tr": "taç"},
+	"kurbaga": {"en": "frog", "tr": "kurbağa"},
+	"can": {"en": "bell", "tr": "çan"},
+	# odalar (oda değişince)
+	"oda_yatak": {"en": "bedroom", "tr": "yatak odası"},
+	"oda_mutfak": {"en": "kitchen", "tr": "mutfak"},
+	"oda_banyo": {"en": "bathroom", "tr": "banyo"},
+	"oda_bahce": {"en": "garden", "tr": "bahçe"},
+	# sayılar (sesleri hazır dursun; sayarak oynama bağlanınca kullanılır)
+	"bir": {"en": "one", "tr": "bir"},
+	"iki": {"en": "two", "tr": "iki"},
+	"uc": {"en": "three", "tr": "üç"},
+	"dort": {"en": "four", "tr": "dört"},
+	"bes": {"en": "five", "tr": "beş"},
 }
 const YOL := "res://ses/kelime/%s/%s.ogg"
 const ARA_SN := 2.0            # iki kelime arasında en az bu kadar sessizlik
 const DAKIKADA_EN_COK := 4     # üst sınır, hedef değil: gerisi sessizce atlanır
 const AYNI_SN := 12.0          # aynı kelime bu süre içinde yinelenmez: dırdır etmesin
+const DIL_ARASI_SN := 0.45     # iki dilde söylerken aradaki nefes
 
 signal soylendi(anahtar: String)
 
@@ -41,6 +90,7 @@ var _son := {}                 # anahtar -> son söylendiği an
 var _okunus := {}              # anahtar -> sıradaki okunuş
 var _bekleyen := 0
 var _sirada := false            # söylenmek üzere bekleyen kelime var
+var _kuyruk: Array = []          # iki dilde: ikinci dilin sesi
 
 
 func _ready() -> void:
@@ -59,11 +109,19 @@ static func dosya_adi(kelime: String) -> String:
 	return s
 
 
-func _sesler(anahtar: String) -> Array:
-	var ad := dosya_adi(KELIMELER[anahtar][Ayarlar.kelime_dili])
+## Ayara göre söylenecek diller, sırayla.
+func _diller() -> Array:
+	match Ayarlar.kelime_dili:
+		"iki": return ["tr", "en"]
+		"": return []
+	return [Ayarlar.kelime_dili]
+
+
+func _sesler(anahtar: String, dil: String) -> Array:
+	var ad := dosya_adi(KELIMELER[anahtar][dil])
 	var l := []
 	for ek in ["", "_2", "_3"]:
-		var y := YOL % [Ayarlar.kelime_dili, ad + ek]
+		var y := YOL % [dil, ad + ek]
 		if ResourceLoader.exists(y):
 			l.append(y)
 	return l
@@ -75,7 +133,7 @@ func konusuyor() -> bool:
 
 ## Kelime söyleniyor ya da birazdan söylenecek: Pıtır'ın tepki sesi araya girmez.
 func mesgul() -> bool:
-	return _sirada or oynatici.playing
+	return _sirada or oynatici.playing or not _kuyruk.is_empty()
 
 
 ## Kelimeyi küçük bir gecikmeyle söyler (önce nesnenin kendi sesi duyulsun). Uygun an değilse sessizce vazgeçer.
@@ -88,8 +146,12 @@ func soyle(anahtar: String, gecikme: float = 0.35) -> void:
 	_anlar = _anlar.filter(func(a): return an - a < 60.0)
 	if _anlar.size() >= DAKIKADA_EN_COK:
 		return
-	var sesler := _sesler(anahtar)
-	if sesler.is_empty():
+	var diller := []                # sesi olan diller: [[dil, okunuşlar], ...]
+	for d in _diller():
+		var l := _sesler(anahtar, d)
+		if not l.is_empty():
+			diller.append(l)
+	if diller.is_empty():
 		return
 	_serbest_an = an + gecikme + ARA_SN
 	_bekleyen += 1
@@ -111,11 +173,16 @@ func soyle(anahtar: String, gecikme: float = 0.35) -> void:
 		return
 	var no: int = _okunus.get(anahtar, 0)
 	_okunus[anahtar] = no + 1
-	oynatici.stream = load(sesler[no % sesler.size()])
+	var akislar: Array = diller.map(func(l: Array): return load(l[no % l.size()]))
+	oynatici.stream = akislar.pop_front()
 	oynatici.play()
+	_kuyruk = akislar
 	_son[anahtar] = _an()
 	_anlar.append(_an())
-	_serbest_an = _an() + oynatici.stream.get_length() + ARA_SN
+	var toplam: float = oynatici.stream.get_length()
+	for a in akislar:
+		toplam += DIL_ARASI_SN + a.get_length()
+	_serbest_an = _an() + toplam + ARA_SN
 	SesYoneticisi.muzigi_kis(true)
 	if pitir:
 		pitir.agiz_ac(true)
@@ -125,12 +192,26 @@ func soyle(anahtar: String, gecikme: float = 0.35) -> void:
 func sus() -> void:
 	_bekleyen += 1
 	_sirada = false
+	_kuyruk.clear()
 	if oynatici.playing:
 		oynatici.stop()
 		_bitti()
 
 
 func _bitti() -> void:
+	if not _kuyruk.is_empty():       # ikinci dil: kısa bir nefesten sonra
+		var benim := _bekleyen
+		if pitir:
+			pitir.agiz_ac(false)
+		await get_tree().create_timer(DIL_ARASI_SN).timeout
+		if benim == _bekleyen and not _kuyruk.is_empty() and not oynatici.playing:
+			oynatici.stream = _kuyruk.pop_front()
+			oynatici.play()
+			if pitir:
+				pitir.agiz_ac(true)
+			return
+		if benim != _bekleyen:
+			return
 	SesYoneticisi.muzigi_kis(false)
 	if pitir:
 		pitir.agiz_ac(false)

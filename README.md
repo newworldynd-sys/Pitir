@@ -35,7 +35,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 | Meyve Bağı | Bahçedeki ağaca dokun: elma ve armut düşer; çileği çimenden kopar. Dokun ya da sürükle, sepete girsin. Dolu sepete dokun: Pıtır mutfağa taşır, meyveleri oradan kaseye ya da Pıtır'a ver |
 | Uçan şapka | Bahçede sakin bir anda rüzgâr şapkayı uçurur; dokun, geri gelsin. Dokunmazsan Pıtır kendisi alır |
 | Saklanan ördek | Ördek küvetteyken Pıtır'ı köpürt ve bekle: ördek bir köpüğün arkasına saklanır, köpükleri patlatıp bul |
-| Kelimeler | Pıtır, dokunulan nesnenin adını bir kez söyler (20 kelime, dakikada en çok 4). Ebeveyn ayarı: İngilizce, Türkçe, kapalı. Ses dosyası yoksa sessiz geçer |
+| Kelimeler | Pıtır, dokunulan nesnenin adını bir kez söyler (58 kelime: yiyecek, renk, şekil, beden, eşya, oda adı; dakikada en çok 4). Ebeveyn ayarı: Türkçe + İngilizce (önce Türkçe, sonra İngilizce), İngilizce, Türkçe, kapalı; seçilmediyse cihaz diline göre. Ses dosyası yoksa sessiz geçer |
 | Yürüme | Zemine dokun: Pıtır oraya yürür; saksıya ve rüzgâr gülüne uzanır |
 | Leke | Sulama Pıtır'a çamur sıçratır, banyo temizler. Oturumla birlikte silinir |
 | Gardrop | Yatak odasında dolap düğmesi: dokun giy, tekrar dokun çıkar. 12 parça; kalanlar ilgili etkinlik bir kez yapılınca hediye gelir |

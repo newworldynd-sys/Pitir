@@ -20,6 +20,13 @@ var hediye_kuyrugu: Array[String] = []
 var hediye_oynuyor := false
 
 
+## Giyilince söylenen kelime (kelimeler.gd anahtarı). Listede olmayan şapkalar "şapka" olarak söylenir.
+const KELIME := {
+	"gozluk_yuvarlak": "gozluk", "gozluk_yildiz": "gozluk", "atki": "atki", "papyon": "papyon",
+	"tac": "tac", "kurbaga_sapka": "kurbaga", "can_tasma": "can",
+}
+
+
 func _ready() -> void:
 	layer = 18
 	pitir = get_node(pitir_yolu)
@@ -102,6 +109,8 @@ func _dokunuldu(ad: String, yuva: String) -> void:
 	var cikar := OyunDurumu.giyilen(yuva) == ad
 	OyunDurumu.giy(yuva, "" if cikar else ad)
 	SesYoneticisi.efekt("pop", 0.12)
+	if not cikar and KELIME.has(ad):
+		Kelimeler.soyle(KELIME[ad])      # şapkalarda bu yoksa pitir.gd "şapka" der
 	pitir.kozmetik_degisti(yuva, not cikar)
 	_doldur()
 
