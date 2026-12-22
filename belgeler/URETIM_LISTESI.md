@@ -257,7 +257,7 @@ Oyunda dil seçeneği "Türkçe + İngilizce" iken Pıtır önce Türkçe, sonra
 
 **Harfler (Bul bakalım'ın harf turu)**. Harf **adları** okunur. Kelimelerle aynı ses (Bella) ve aynı ayarlar. Tek mp3 indir, sonra `python araclar/kelime_uret.py harf tr harf_tr.mp3` (İngilizce için `harf en harf_en.mp3`). Sesler gelene kadar harf turu oyunda hiç çıkmaz. Harfler İngilizce öğretilir (Türkçe telefonda da): önce İngilizce 26 harfi üret. Türkçe harfler yalnız ebeveyn dili "Türkçe" seçtiyse kullanılır, sonraya kalabilir.
 
-Durum (22.12): Türkçe 29 harf oyunda. İngilizcede 14 harf oyunda (a d e f g h j l m n p q r x); kalan 12 harf (b c i k o s t u v w y z) kayıt hızlı okunduğu için ortasından kesik çıktı ve alınmadı. Yeniden üretirken `break` etiketinin çalıştığı Multilingual v2 kullan (v3 ve v4 etiketi okumaz, harfleri bitişik söyler) ve tek mp3'ü kesmeden ver.
+Durum (22.12): Türkçe 29 ve İngilizce 26 harfin hepsi oyunda. Tek harfli listede `break` etiketi güvenilir çıkmadı (v4 okumadı, v2 harf atladı); işe yarayan yol v4 modelinde harflerin arasına `[short pause]` yazmak oldu: tek kayıt, 26 temiz parça.
 
 İngilizce 26 harf:
 
