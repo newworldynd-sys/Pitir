@@ -56,6 +56,13 @@ var tepsi: HBoxContainer     # mutfak tepsisi
 var balon_secim
 var bul                      # "Bul bakalım" oyunu
 var esle                     # "Eşini bul" oyunu
+var resim                    # "Resim yap" tuvali
+var golge                    # "Gölgesini bul" oyunu
+var muzik                    # ksilofon
+var oyunlar: Array = []      # menüdeki sırayla
+var gun_dugumu               # gün ışığı ve günün sürprizi
+var menu_dugme: Button       # oyun düğmelerini açıp kapatan tek düğme
+var menu_acik := false
 var oturum_sn := 0.0
 var gunluk_sn := 0.0         # bugün oyunun açık kaldığı süre; kapatıp açınca sürer, gece yarısı sıfırlanır
 var gun := ""
@@ -134,11 +141,22 @@ func _ready() -> void:
 	add_child(bul)
 	esle = preload("res://scriptler/esle.gd").new()
 	add_child(esle)
+	resim = preload("res://scriptler/resim.gd").new()
+	add_child(resim)
+	golge = preload("res://scriptler/golge.gd").new()
+	add_child(golge)
+	muzik = preload("res://scriptler/muzik.gd").new()
+	add_child(muzik)
+	oyunlar = [bul, esle, golge, resim, muzik]
+	gun_dugumu = preload("res://scriptler/gun.gd").new()
+	gun_dugumu.ana = self
+	add_child(gun_dugumu)
+	_menu_kur()
 	var canlilik := preload("res://scriptler/canlilik.gd").new()
 	canlilik.ana = self
 	add_child(canlilik)
 	dis.kok.visibility_changed.connect(_oyun_dugmeleri)
-	for panel in [ebeveyn, album, gardrop, bul, esle]:
+	for panel in [ebeveyn, album, gardrop] + oyunlar:
 		panel.acildi.connect(_panel_degisti)
 		panel.kapandi.connect(_panel_degisti)
 	Ayarlar.degisti.connect(_ayarlar_degisti)
@@ -162,7 +180,7 @@ func _ready() -> void:
 func _yerlesim() -> void:
 	var g: Vector2 = get_viewport().get_visible_rect().size
 	kayma = ((g - SAHNE) / 2.0).max(Vector2.ZERO)
-	for k in [ui, gardrop, dis, album, ebeveyn, bul, esle]:
+	for k in [ui, gardrop, dis, album, ebeveyn] + oyunlar:
 		k.offset = kayma
 	yan_perde[0].size = Vector2(kayma.x, g.y)
 	yan_perde[1].position.x = kayma.x + SAHNE.x
@@ -219,7 +237,7 @@ func _dunya_ui(p: Vector2) -> Vector2:
 
 
 func _panel_degisti() -> void:
-	pitir.dinleme_engeli = ebeveyn.acik_mi() or album.acik_mi() or gardrop.acik_mi() or bul.acik_mi() or esle.acik_mi()
+	pitir.dinleme_engeli = ebeveyn.acik_mi() or album.acik_mi() or gardrop.acik_mi() or _oyun_acik()
 	if not gecis:
 		_oda_arayuzu()
 
@@ -274,8 +292,10 @@ func oda_degistir(yeni: int) -> void:
 	sag_ok.visible = false
 	sol_ok.visible = false
 	yatak_butonlari.visible = false
-	bul.dugme.visible = false
-	esle.dugme.visible = false
+	menu_acik = false
+	menu_dugme.visible = false
+	for o in oyunlar:
+		o.dugme.visible = false
 	for t in tepsiler.values():
 		t.visible = false
 	var hedef_x := 540.0 + ODA_GENISLIK * yeni
@@ -313,12 +333,66 @@ func _gecis_suresi(oda_farki: int) -> float:
 	return GECIS_SURE + 0.45 * (oda_farki - 1)
 
 
-## "Bul bakalım" ve "Eşini bul" düğmeleri: uyku, geçiş ve açık panel sırasında görünmez.
+func _oyun_acik() -> bool:
+	return oyunlar.any(func(o): return o.acik_mi())
+
+
+## Sol üstteki menü düğmesi: dört renkli kare. Dokununca oyun düğmeleri altına dizilir.
+func _menu_kur() -> void:
+	menu_dugme = Button.new()
+	menu_dugme.position = Vector2(24, 158)
+	menu_dugme.size = Vector2(124, 124)
+	menu_dugme.pivot_offset = menu_dugme.size / 2.0
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(1, 0.96, 0.88, 0.95)
+	st.border_color = Color(0.31, 0.11, 0.02)
+	st.set_border_width_all(6)
+	st.set_corner_radius_all(62)
+	st.shadow_color = Color(0, 0, 0, 0.14)
+	st.shadow_size = 6
+	for ad in ["normal", "hover", "pressed", "focus"]:
+		menu_dugme.add_theme_stylebox_override(ad, st)
+	var renkler := [Color(0.93, 0.24, 0.22), Color(1.0, 0.84, 0.2), Color(0.25, 0.56, 0.96), Color(0.36, 0.76, 0.36)]
+	for i in 4:
+		var k := Panel.new()
+		k.position = Vector2(32 + (i % 2) * 33, 32 + (i / 2) * 33)
+		k.size = Vector2(27, 27)
+		k.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ks := StyleBoxFlat.new()
+		ks.bg_color = renkler[i]
+		ks.border_color = st.border_color
+		ks.set_border_width_all(3)
+		ks.set_corner_radius_all(8)
+		k.add_theme_stylebox_override("panel", ks)
+		menu_dugme.add_child(k)
+	menu_dugme.pressed.connect(_menu_degistir)
+	ui.add_child(menu_dugme)
+	for i in oyunlar.size():
+		oyunlar[i].dugme.position = Vector2(24, 158 + 138 * (i + 1))
+		oyunlar[i].dugme.pivot_offset = Vector2(62, 62)
+
+
+func _menu_degistir() -> void:
+	SesYoneticisi.efekt("tik", 0.05)
+	_bas_animasyonu(menu_dugme)
+	menu_acik = not menu_acik
+	_oyun_dugmeleri()
+	if menu_acik:
+		for i in oyunlar.size():
+			var d: Button = oyunlar[i].dugme
+			d.scale = Vector2.ZERO
+			var tw := d.create_tween()
+			tw.tween_interval(0.04 * i)
+			tw.tween_property(d, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Menü ve oyun düğmeleri: uyku, geçiş ve açık panel sırasında görünmez.
 func _oyun_dugmeleri() -> void:
-	var g: bool = pitir.durum != pitir.Durum.UYKU and not gecis and not bul.acik_mi() and not esle.acik_mi() \
+	var g: bool = pitir.durum != pitir.Durum.UYKU and not gecis and not _oyun_acik() \
 		and not album.acik_mi() and not ebeveyn.acik_mi() and not dis.acik_mi()
-	bul.dugme.visible = g
-	esle.dugme.visible = g
+	menu_dugme.visible = g
+	for o in oyunlar:
+		o.dugme.visible = g and menu_acik
 
 
 func _oda_arayuzu() -> void:
@@ -391,8 +465,8 @@ func _beslendi(_ad: String) -> void:
 
 func _sure_doldu() -> void:
 	sinir_doldu = true
-	bul.kapat()
-	esle.kapat()
+	for o in oyunlar:
+		o.kapat()
 	if oda != 0:
 		while gecis:
 			await get_tree().process_frame

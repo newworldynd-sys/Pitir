@@ -54,8 +54,7 @@ func _process(delta: float) -> void:
 	davet += delta
 	if davet >= DAVET_SN:
 		davet = 0.0
-		var d: Array = [ana.bul.dugme, ana.esle.dugme]
-		var b: Button = d[davet_sira % d.size()]
+		var b: Button = ana.oyunlar[davet_sira % ana.oyunlar.size()].dugme if ana.menu_acik else ana.menu_dugme
 		davet_sira += 1
 		if b.visible:
 			b.pivot_offset = b.size / 2.0
@@ -70,7 +69,7 @@ func _input(event: InputEvent) -> void:
 		if event.pressed:
 			son_iz = event.position
 			_sacil(event.position, 6, 340.0, 0.32)
-	elif event is InputEventMouseMotion and basili and event.position.distance_to(son_iz) > IZ_ARALIGI:
+	elif event is InputEventMouseMotion and basili and not (ana and ana.resim.acik_mi()) and event.position.distance_to(son_iz) > IZ_ARALIGI:
 		son_iz = event.position
 		_sacil(event.position, 2, 120.0, 0.2)
 

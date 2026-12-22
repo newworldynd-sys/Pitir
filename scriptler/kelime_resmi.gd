@@ -13,7 +13,7 @@ const NESNE := {
 	"tac": "kozmetik/tac", "sapka": "kozmetik/kasket",
 	"daire": "atolye/daire", "kare": "atolye/kare", "ucgen": "atolye/ucgen", "yaprak": "efektler/yaprak",
 	"tavsan": "orman/tavsan", "sincap": "orman/sincap", "kus": "orman/kus", "kirpi": "orman/kirpi",
-	"baykus": "orman/baykus", "kurbaga": "orman/kurbaga",
+	"baykus": "orman/baykus", "kurbaga": "orman/kurbaga", "agac": "agac/agac_5",
 }
 ## Yalnız albümde: tek başına sorulunca karışır ama duyulduğu yerin hatırası olarak yeterlidir.
 const ALBUM_EK := {

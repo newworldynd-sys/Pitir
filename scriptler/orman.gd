@@ -18,6 +18,7 @@ const YAPRAK_ARA := Vector2(2.2, 4.5)
 var ana
 var pitir
 var acik := false
+var agac                     # gün gün büyüyen elma ağacı (agac.gd)
 var hayvanlar := []          # {"ad", "dugum": Sprite2D, "disarida": bool, "kalan": float}
 var yapraklar: Array[Sprite2D] = []
 var cikis_sayac := 1.5
@@ -38,16 +39,22 @@ func _ready() -> void:
 		s.set_meta("olcek", h[2])
 		add_child(s)
 		hayvanlar.append({"ad": h[0], "dugum": s, "disarida": false, "kalan": 0.0})
+	agac = preload("res://scriptler/agac.gd").new()
+	agac.ana = ana
+	agac.pitir = pitir
+	add_child(agac)
 
 
 func girildi() -> void:
 	acik = true
+	agac.girildi()
 	cikis_sayac = 1.2
 	yaprak_sayac = 2.5
 
 
 func cikildi() -> void:
 	acik = false
+	agac.cikildi()
 	for h in hayvanlar:
 		if h["disarida"]:
 			_sakla(h)
