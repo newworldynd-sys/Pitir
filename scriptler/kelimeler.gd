@@ -104,8 +104,8 @@ func _ready() -> void:
 ## Dosya adı: ş, ğ, ı ve boşluk içermez. "diş fırçası" -> "dis_fircasi"
 static func dosya_adi(kelime: String) -> String:
 	var s := kelime.to_lower().replace(" ", "_")
-	for c in {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}:
-		s = s.replace(c, {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u"}[c])
+	for c in {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u"}:
+		s = s.replace(c, {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u"}[c])
 	return s
 
 

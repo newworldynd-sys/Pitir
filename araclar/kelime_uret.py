@@ -45,7 +45,7 @@ def buyut(k, dil):
 
 
 def dosya_adi(k):
-    return k.lower().replace(" ", "_").translate(str.maketrans("çğıöşü", "cgiosu"))
+    return k.lower().replace(" ", "_").translate(str.maketrans("çğıöşüâîû", "cgiosuaiu"))
 
 
 def oku(yol):

@@ -229,7 +229,7 @@ Müzik `araclar/muzik_uret.py` ile kodla yazıldı, kelimeler ve efektler Eleven
 
 ## ElevenLabs üretim listesi
 
-İlk 20 İngilizce kelime geldi ve oyunda (Bella sesi); kelime listesi 58'e çıktı, yeni 38 İngilizce ve bütün Türkçe kelimeler üretilecek. 26 efektin hepsi de oyunda. Ücretli planda üret: ücretsiz planın çıktısı ticari oyunda kullanılamaz.
+58 kelimenin hepsi iki dilde oyunda (Bella sesi, 58 İngilizce + 58 Türkçe). Eksik kalan yalnız Pıtır'ın kelimesiz tepkileri (3. madde). 26 efektin hepsi de oyunda. Ücretli planda üret: ücretsiz planın çıktısı ticari oyunda kullanılamaz.
 
 **1. Kelimeler (Text to Speech)**
 
