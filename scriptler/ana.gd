@@ -52,6 +52,7 @@ var arka_planlar := []
 var tepsiler := {}           # oda numarası -> HBoxContainer
 var tepsi: HBoxContainer     # mutfak tepsisi
 var balon_secim
+var bul                      # "Bul bakalım" oyunu
 var oturum_sn := 0.0
 var gunluk_sn := 0.0         # bugün oyunun açık kaldığı süre; kapatıp açınca sürer, gece yarısı sıfırlanır
 var gun := ""
@@ -111,7 +112,10 @@ func _ready() -> void:
 	balon_buton.button_down.connect(balon_secim.goster)
 	_balon_ikonu()
 	ebeveyn.bugun_dk = func() -> int: return int(gunluk_sn / 60.0)
-	for panel in [ebeveyn, album, gardrop]:
+	bul = preload("res://scriptler/bul.gd").new()
+	add_child(bul)
+	dis.kok.visibility_changed.connect(func(): bul.dugme.visible = not dis.kok.visible)
+	for panel in [ebeveyn, album, gardrop, bul]:
 		panel.acildi.connect(_panel_degisti)
 		panel.kapandi.connect(_panel_degisti)
 	Ayarlar.degisti.connect(_ayarlar_degisti)
@@ -132,7 +136,7 @@ func _ready() -> void:
 func _yerlesim() -> void:
 	var g: Vector2 = get_viewport().get_visible_rect().size
 	kayma = ((g - SAHNE) / 2.0).max(Vector2.ZERO)
-	for k in [ui, gardrop, dis, album, ebeveyn]:
+	for k in [ui, gardrop, dis, album, ebeveyn, bul]:
 		k.offset = kayma
 	yan_perde[0].size = Vector2(kayma.x, g.y)
 	yan_perde[1].position.x = kayma.x + SAHNE.x
@@ -189,7 +193,7 @@ func _dunya_ui(p: Vector2) -> Vector2:
 
 
 func _panel_degisti() -> void:
-	pitir.dinleme_engeli = ebeveyn.acik_mi() or album.acik_mi() or gardrop.acik_mi()
+	pitir.dinleme_engeli = ebeveyn.acik_mi() or album.acik_mi() or gardrop.acik_mi() or bul.acik_mi()
 	if not gecis:
 		_oda_arayuzu()
 
@@ -244,6 +248,7 @@ func oda_degistir(yeni: int) -> void:
 	sag_ok.visible = false
 	sol_ok.visible = false
 	yatak_butonlari.visible = false
+	bul.dugme.visible = false
 	for t in tepsiler.values():
 		t.visible = false
 	var hedef_x := 540.0 + ODA_GENISLIK * yeni
@@ -288,6 +293,7 @@ func _oda_arayuzu() -> void:
 		tepsiler[n].visible = n == oda
 	sag_ok.visible = oda < odalar.size() - 1 and not uyuyor and not gardrop.acik_mi()
 	sol_ok.visible = oda > 0 and not uyuyor
+	bul.dugme.visible = not uyuyor and not gecis and not bul.acik_mi() and not album.acik_mi() and not ebeveyn.acik_mi() and not dis.acik_mi()
 	pitir.oda = arka_planlar[oda]
 	for y in [[sag_ok, oda + 1], [sol_ok, oda - 1]]:
 		if y[1] >= 0 and y[1] < ODA_RESMI.size():
@@ -349,6 +355,7 @@ func _beslendi(_ad: String) -> void:
 
 func _sure_doldu() -> void:
 	sinir_doldu = true
+	bul.kapat()
 	if oda != 0:
 		while gecis:
 			await get_tree().process_frame

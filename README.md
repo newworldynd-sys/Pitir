@@ -36,6 +36,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 | Uçan şapka | Bahçede sakin bir anda rüzgâr şapkayı uçurur; dokun, geri gelsin. Dokunmazsan Pıtır kendisi alır |
 | Saklanan ördek | Ördek küvetteyken Pıtır'ı köpürt ve bekle: ördek bir köpüğün arkasına saklanır, köpükleri patlatıp bul |
 | Kelimeler | Pıtır, dokunulan nesnenin adını bir kez söyler (58 kelime: yiyecek, renk, şekil, beden, eşya, oda adı; dakikada en çok 4). Ebeveyn ayarı: Türkçe + İngilizce (önce Türkçe, sonra İngilizce), İngilizce, Türkçe, kapalı; seçilmediyse cihaz diline göre. Ses dosyası yoksa sessiz geçer |
+| Bul bakalım | Sol üstteki düğme (her odada). Pıtır bir kelime söyler, çocuk kartlardan doğrusuna dokunur; yanlışta ceza yok, kart solar ve kelime yinelenir. Beş tur bir set; ilk set iki kartla ve yalnız nesnelerle, sonra üç kart, renkler (balon) ve sayılar (bir–beş yıldız) eklenir. Pıtır'a dokununca kelime yeniden söylenir |
 | Yürüme | Zemine dokun: Pıtır oraya yürür; saksıya ve rüzgâr gülüne uzanır |
 | Leke | Sulama Pıtır'a çamur sıçratır, banyo temizler. Oturumla birlikte silinir |
 | Gardrop | Yatak odasında dolap düğmesi: dokun giy, tekrar dokun çıkar. 12 parça; kalanlar ilgili etkinlik bir kez yapılınca hediye gelir |
@@ -50,7 +51,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 ```
 sahneler/   ana.tscn, pitir.tscn
 scriptler/  pitir.gd (karakter), ritim_oyunu.gd, mutfak.gd, banyo.gd, bahce.gd, esyalar.gd (odalar arası eşya), bag.gd (meyve bağı ve sepet), album.gd, gardrop.gd,
-            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, ebeveyn_kapisi.gd, ana.gd,
+            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, bul.gd (Bul bakalım), ebeveyn_kapisi.gd, ana.gd,
             oyun_durumu.gd + ayarlar.gd + ses_yoneticisi.gd + kelimeler.gd (autoload)
 gorseller/  karakter/, odalar/, efektler/, ikonlar/, kozmetik/, yiyecek/, mutfak/, banyo/, bahce/, balon/, dis/
 ses/        muzik/, efekt/, LISANS.md

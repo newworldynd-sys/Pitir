@@ -189,6 +189,34 @@ func soyle(anahtar: String, gecikme: float = 0.35) -> void:
 	soylendi.emit(anahtar)
 
 
+## Kelimeyi bekletmeden ve hız sınırlarına takılmadan söyler ("Bul bakalım" oyunu sorar).
+## Ebeveyn kelimeleri kapattıysa cihazın diliyle söylenir. Toplam süreyi döndürür (ses yoksa 0).
+func hemen(anahtar: String) -> float:
+	sus()
+	if not KELIMELER.has(anahtar):
+		return 0.0
+	var diller := _diller()
+	if diller.is_empty():
+		diller = ["tr", "en"] if Ayarlar.cihaz_dili() == "iki" else ["en"]
+	var akislar := []
+	for d in diller:
+		var l := _sesler(anahtar, d)
+		if not l.is_empty():
+			akislar.append(load(l[0]))
+	if akislar.is_empty():
+		return 0.0
+	var toplam := -DIL_ARASI_SN
+	for a in akislar:
+		toplam += DIL_ARASI_SN + a.get_length()
+	oynatici.stream = akislar.pop_front()
+	oynatici.play()
+	_kuyruk = akislar
+	_son[anahtar] = _an()
+	_serbest_an = _an() + toplam + ARA_SN
+	SesYoneticisi.muzigi_kis(true)
+	return toplam
+
+
 func sus() -> void:
 	_bekleyen += 1
 	_sirada = false
