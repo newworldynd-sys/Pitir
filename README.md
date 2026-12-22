@@ -65,6 +65,7 @@ Eşyalar `OyunDurumu.veri["esyalar"]` içinde tek listede durur: `{"tur", "renk"
 ## Araçlar
 - `python3 araclar/paket_isle.py <paket>/gorseller gorseller` – Codex'ten gelen ham görsel paketini oyunun boyut, hiza ve katmanlarına çevirir. Karakter kareleri, küvet, saksı, rüzgâr gülü ve bardak burada işlenir; ham dosyaları elle kopyalamak yerine bunu kullan. `paket2_isle.py` aynı işi ikinci (21'lik) paket için yapar.
 - `python3 araclar/hizala.py yeni_kare.png --cikis gorseller/karakter` – Codex'ten gelen yeni karakter karesini ayak tabanına göre hizalar (şeffaf arka plan gerekir). Gerekenler: `pip install pillow opencv-python numpy`
+- `python araclar/maske_uret.py gorseller/karakter` – karakter karelerinin dokunma maskelerini üretir (`gorseller/karakter/maske/`, 128x128). Yeni kare ekleyince ya da kareyi değiştirince yeniden çalıştır; maskesi olmayan karede dokunuş karenin tamamında sayılır.
 - `python3 araclar/muzik_uret.py ses/muzik` – oyunun üç müziğini üretir: ana tema, aynı ezgiden ninni ve hareket oyunu sürümü (ffmpeg, numpy, scipy). Ezgi ve akorlar dosyada düz yazıyla durur, değiştirip yeniden çalıştırılabilir. `muzik_oyun` 124 vuruşta kalmalı.
 - `python3 araclar/ses_uret.py ses` – prototip efektleri yeniden üretir; ElevenLabs efektlerini koyduktan sonra çalıştırma, üstüne yazar.
 - `python3 araclar/efekt_ciz.py gorseller` – parçacık, ikon ve kozmetik dokularını yeniden çizer (cairocffi).
@@ -90,6 +91,12 @@ Uyarı: `araclar/*_ciz.py` betikleri yer tutucuları yeniden çizer. Gerçek gö
 
 ## Görsel ve ses üretimi
 Üretilecek her görsel ve ses, hazır promptu, boyutu ve önceliğiyle `belgeler/URETIM_LISTESI.md` içinde. Önce P0 satırlarından başla.
+
+## Ekran oranı ve dokular
+- Sahne 1080x1920 olarak ortada durur (`stretch/aspect = expand`). Daha uzun ekranda üst ve alt boşluğu odanın kendi kenar satırı doldurur, daha geniş ekranda yanlar perdeyle kapanır (`ana.gd` → `_yerlesim`, `_bantlari_kur`). Arayüz katmanları aynı miktarda kaydırılır; arayüz noktasını odaya çevirirken `_ui_dunya` kullan.
+- Karakter kareleri, oda görselleri ve `dis/agiz.png` VRAM sıkıştırmalı içe aktarılır (`compress/mode=2`, yüksek kalite): bellekte dörtte bir yer tutar. Yeni kare ya da oda eklerken `.import` dosyasında aynı ayarı ver.
+- `gorseller/_bekleyen/` henüz oyunda kullanılmayan görselleri tutar (atölye, orman, yoğurt, tabak, pasta). İçindeki `.gdignore` yüzünden pakete girmez; kullanılacağı zaman asıl klasörüne taşı.
+- Kelime dili ebeveyn seçmediyse cihazdan gelir: cihaz Türkçe ve `ses/kelime/tr/` doluysa Türkçe, yoksa İngilizce (`ayarlar.gd` → `cihaz_dili`).
 
 ## Oda yerleşimi
 Oda görseli değişirse etkileşim noktaları da taşınmalı (hepsi odanın 1080x1920 koordinatında):

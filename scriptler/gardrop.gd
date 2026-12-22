@@ -148,7 +148,7 @@ func _hediye_oynat() -> void:
 		tw.tween_property(kok, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_interval(1.0)
 		# Pıtır'a doğru süzülüp kaybolur: "artık onun"
-		var hedef: Vector2 = pitir.get_viewport().get_canvas_transform() * pitir.agiz_global()
+		var hedef: Vector2 = pitir.get_viewport().get_canvas_transform() * pitir.agiz_global() - offset
 		tw.tween_property(kok, "position", hedef, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(kok, "scale", Vector2(0.1, 0.1), 0.5)
 		await tw.finished

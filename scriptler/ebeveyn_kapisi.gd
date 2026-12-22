@@ -188,8 +188,7 @@ func _ayar_kur() -> void:
 	dil.selected = maxi(0, DILLER.find(Ayarlar.kelime_dili))
 	dil.item_selected.connect(func(i: int):
 		Kelimeler.sus()
-		Ayarlar.kelime_dili = DILLER[i]
-		Ayarlar.kaydet())
+		Ayarlar.dil_sec(DILLER[i]))
 	v.add_child(dil)
 	v.add_child(_etiket("Günlük süre sınırı", 40))
 	var secim := OptionButton.new()

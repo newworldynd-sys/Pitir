@@ -5,6 +5,10 @@ extends Node2D
 ## girildi, cikildi. Yeni oda eklemek için aynı arayüzü sunup ODALAR'a eklemek yeterlidir.
 
 const ODA_GENISLIK := 1080.0
+const SAHNE := Vector2(1080, 1920)
+const BANT := 480.0            # oda görselinin üstüne ve altına uzatılan kenar (1080x2880'e kadar yeter)
+const TASMA := Vector2(900, 900)
+const PERDE_RENGI := Color(1, 0.803, 0.706)
 const GECIS_SURE := 0.9
 const SURE_YOLU := "user://sure.cfg"
 const ZEMIN_UST := 1290.0      # bunun altı zemin: dokununca Pıtır yürür
@@ -58,6 +62,8 @@ var aclik_ipucu := false
 var uyku_ipucu := false
 var sinir_doldu := false
 var parilti := {}
+var kayma := Vector2.ZERO    # sahnenin ekrandaki kayması (uzun ya da geniş ekranda)
+var yan_perde: Array[ColorRect] = []
 
 var suruklenen: TextureRect
 var surukle_bas := Vector2.ZERO
@@ -112,6 +118,74 @@ func _ready() -> void:
 	tepsi = _tepsi_kur(YIYECEK_DOKU, _yiyecek_girdi)
 	tepsiler = {1: tepsi, 2: _tepsi_kur(banyo.ARACLAR, _arac_girdi), 3: _tepsi_kur(bahce.ARACLAR, _arac_girdi)}
 	_oda_arayuzu()
+	_bantlari_kur()
+	get_viewport().size_changed.connect(_yerlesim)
+	_yerlesim()
+
+
+# ---------------------------------------------------------------------
+# Ekran oranı: sahne 1080x1920 olarak ortada durur; daha uzun ekranda üstte ve altta kalan
+# boşluğu odanın kendi kenarı doldurur, daha geniş ekranda (tablet) yanlar perdeyle kapanır.
+# Arayüz katmanları sahneyle aynı miktarda kaydırılır: katman koordinatı = oda koordinatı.
+# ---------------------------------------------------------------------
+
+func _yerlesim() -> void:
+	var g: Vector2 = get_viewport().get_visible_rect().size
+	kayma = ((g - SAHNE) / 2.0).max(Vector2.ZERO)
+	for k in [ui, gardrop, dis, album, ebeveyn]:
+		k.offset = kayma
+	yan_perde[0].size = Vector2(kayma.x, g.y)
+	yan_perde[1].position.x = kayma.x + SAHNE.x
+	yan_perde[1].size = Vector2(kayma.x + 2.0, g.y)
+
+
+func _bantlari_kur() -> void:
+	# her oda görselinin en üst ve en alt satırı, görselin dışına doğru uzatılır
+	for a in arka_planlar:
+		var doku: Texture2D = a.texture
+		for ust in [true, false]:
+			var b := Sprite2D.new()
+			b.texture = doku
+			b.region_enabled = true
+			b.region_rect = Rect2(0, 1 if ust else doku.get_height() - 2, doku.get_width(), 1)
+			b.scale.y = BANT
+			b.position.y = (-1.0 if ust else 1.0) * (doku.get_height() + BANT) / 2.0
+			b.z_index = -1
+			a.add_child(b)
+	var katman := CanvasLayer.new()
+	katman.layer = 30
+	add_child(katman)
+	for i in 2:
+		var p := ColorRect.new()
+		p.color = PERDE_RENGI
+		p.mouse_filter = Control.MOUSE_FILTER_STOP
+		katman.add_child(p)
+		yan_perde.append(p)
+	# tam ekran paneller sahnenin dışını da kapatsın
+	ebeveyn.perde.position = -TASMA
+	ebeveyn.perde.size = SAHNE + TASMA * 2.0
+	_dolgu(album, album.perde, album.perde.color)
+	_dolgu(dis, dis.kok, Color(0.99, 0.61, 0.34))
+
+
+func _dolgu(katman: CanvasLayer, perde: Control, renk: Color) -> void:
+	var d := ColorRect.new()
+	d.color = renk
+	d.position = -TASMA
+	d.size = SAHNE + TASMA * 2.0
+	d.visible = perde.visible
+	perde.visibility_changed.connect(func(): d.visible = perde.visible)
+	katman.add_child(d)
+	katman.move_child(d, 0)
+
+
+## Arayüz katmanındaki bir noktanın oda (dünya) karşılığı ve tersi.
+func _ui_dunya(p: Vector2) -> Vector2:
+	return get_viewport().get_canvas_transform().affine_inverse() * (p + kayma)
+
+
+func _dunya_ui(p: Vector2) -> Vector2:
+	return get_viewport().get_canvas_transform() * p - kayma
 
 
 func _panel_degisti() -> void:
@@ -124,7 +198,7 @@ func _process(delta: float) -> void:
 	if pitir.duraklatildi_mi or ebeveyn.acik_mi():
 		return
 	if arac != "" and suruklenen:
-		var dunya: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * arac_ekran
+		var dunya: Vector2 = _ui_dunya(arac_ekran)
 		odalar[oda].arac_tut(arac, dunya, delta, (arac_ekran - arac_onceki).length())
 		arac_onceki = arac_ekran
 	oturum_sn += delta
@@ -414,7 +488,7 @@ func _arac_girdi(event: InputEvent, ad: String, kaynak: TextureRect) -> void:
 			if _kisa_dokunus(ekran):
 				odalar[oda].arac_dokun(oge)
 			else:
-				yerine_kondu = odalar[oda].arac_birak(oge, get_viewport().get_canvas_transform().affine_inverse() * ekran)
+				yerine_kondu = odalar[oda].arac_birak(oge, _ui_dunya(ekran))
 			_araci_birak(yerine_kondu)
 	elif event is InputEventMouseMotion and arac != "" and suruklenen:
 		arac_ekran = kaynak.global_position + event.position
@@ -453,7 +527,7 @@ func _yiyecek_girdi(event: InputEvent, ad: String, kaynak: TextureRect) -> void:
 			if _kisa_dokunus(ekran):
 				_yedir(ad, s)
 				return
-			var dunya: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * ekran
+			var dunya: Vector2 = _ui_dunya(ekran)
 			if mutfak.birak(ad, dunya):
 				s.queue_free()
 			else:
@@ -464,7 +538,7 @@ func _yiyecek_girdi(event: InputEvent, ad: String, kaynak: TextureRect) -> void:
 
 ## Dokunulan yiyecek Pıtır'ın ağzına uçar ve yenir.
 func _yedir(ad: String, s: TextureRect) -> void:
-	var agiz_ekran: Vector2 = get_viewport().get_canvas_transform() * pitir.agiz_global()
+	var agiz_ekran: Vector2 = _dunya_ui(pitir.agiz_global())
 	var tw := s.create_tween().set_parallel()
 	tw.tween_property(s, "position", agiz_ekran - s.size / 2, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(s, "scale", Vector2(0.5, 0.5), 0.35)

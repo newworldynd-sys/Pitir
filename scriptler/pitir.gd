@@ -105,6 +105,7 @@ const KOZMETIK := {
 }
 const KOZMETIK_CAPA := {"sapka": 0.85, "gozluk": 0.5, "boyun": 0.25}   # tuval yüksekliğinin oranı
 const KARE_YOLU := "res://gorseller/karakter/%s.png"
+const MASKE_YOLU := "res://gorseller/karakter/maske/%s.png"
 const ZEMIN_Y := 1610.0
 const SAPKA_YER_KONUMU := Vector2(250, -20)   # Pitir'e göre yerdeki konum
 
@@ -1406,12 +1407,34 @@ func _dokunulan_piksel(ekran: Vector2) -> Vector2:
 	var piksel := yerel - govde.offset + govde.texture.get_size() / 2.0
 	if govde.flip_h:
 		piksel.x = govde.texture.get_width() - piksel.x
-	var img := govde.texture.get_image()
-	if img:
-		var ip := Vector2i(piksel.clamp(Vector2.ZERO, Vector2(img.get_size()) - Vector2.ONE))
-		if img.get_pixelv(ip).a < 0.3:
+	var m: Array = _maske(govde.texture)
+	if not m.is_empty():
+		var img: Image = m[0]
+		var oran := Vector2(img.get_size()) / govde.texture.get_size()
+		var ip := Vector2i((piksel * oran).clamp(Vector2.ZERO, Vector2(img.get_size()) - Vector2.ONE))
+		var c := img.get_pixelv(ip)
+		if (c.a if m[1] else c.r) < 0.3:
 			return Vector2(-1, -1)
 	return piksel
+
+
+## Karenin dokunma maskesi: [Image, alfa_kanalinda_mi]. Bir kez yüklenir, sonra bellekten okunur.
+## Önce gorseller/karakter/maske/<ad>.png (araclar/maske_uret.py, 128x128 gri) aranır; yoksa karenin
+## kendisi bir kez okunur (sıkıştırılmış dokuda okunamazsa maske boş kalır: karenin tamamı dokunulur sayılır).
+func _maske(tex: Texture2D) -> Array:
+	var anahtar := "maske:" + tex.resource_path
+	if _dokular.has(anahtar):
+		return _dokular[anahtar]
+	var sonuc: Array = []
+	var yol := MASKE_YOLU % tex.resource_path.get_file().get_basename()
+	if ResourceLoader.exists(yol):
+		sonuc = [(load(yol) as Texture2D).get_image(), false]
+	else:
+		var img := tex.get_image()
+		if img and (not img.is_compressed() or img.decompress() == OK):
+			sonuc = [img, true]
+	_dokular[anahtar] = sonuc
+	return sonuc
 
 
 # =====================================================================

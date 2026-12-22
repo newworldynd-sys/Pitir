@@ -9,6 +9,7 @@ const YOL := "user://ayarlar.cfg"
 var muzik := true
 var efekt := true
 var kelime_dili := "en"       # Pıtır nesne adlarını bu dilde söyler: "en", "tr", "" = kapalı
+var dil_secildi := false      # ebeveyn elle seçti; seçmediyse dil cihazdan gelir
 var mikrofon := true          # ses taklidi
 var az_hareket := false       # sallanma/titreme yumuşar, parçacıklar azalır
 var oturarak := false         # hareket oyunu oturarak yapılabilen hareketlerle
@@ -16,6 +17,7 @@ var sure_siniri := 0          # dakika; 0 = sınırsız. Dolunca Pıtır esneyip
 
 
 func _ready() -> void:
+	kelime_dili = cihaz_dili()
 	yukle()
 	# SesYoneticisi kendi bus'larını _ready'de kurar; uygulamayı bir kare sonra yap
 	uygula.call_deferred()
@@ -28,9 +30,11 @@ func yukle() -> void:
 	muzik = c.get_value("ses", "muzik", true)
 	efekt = c.get_value("ses", "efekt", true)
 	mikrofon = c.get_value("ses", "mikrofon", true)
-	kelime_dili = str(c.get_value("ses", "kelime_dili", "en"))
-	if kelime_dili not in ["en", "tr", ""]:
-		kelime_dili = ""
+	dil_secildi = c.has_section_key("ses", "kelime_dili")
+	if dil_secildi:
+		kelime_dili = str(c.get_value("ses", "kelime_dili", "en"))
+		if kelime_dili not in ["en", "tr", ""]:
+			kelime_dili = ""
 	az_hareket = c.get_value("erisim", "az_hareket", false)
 	oturarak = c.get_value("erisim", "oturarak", false)
 	sure_siniri = int(c.get_value("sure", "sinir_dk", 0))
@@ -41,12 +45,27 @@ func kaydet() -> void:
 	c.set_value("ses", "muzik", muzik)
 	c.set_value("ses", "efekt", efekt)
 	c.set_value("ses", "mikrofon", mikrofon)
-	c.set_value("ses", "kelime_dili", kelime_dili)
+	if dil_secildi:               # seçilmediyse yazılmaz: cihaz dili değişirse ya da yeni sesler gelirse ona uyar
+		c.set_value("ses", "kelime_dili", kelime_dili)
 	c.set_value("erisim", "az_hareket", az_hareket)
 	c.set_value("erisim", "oturarak", oturarak)
 	c.set_value("sure", "sinir_dk", sure_siniri)
 	c.save(YOL)
 	uygula()
+
+
+## Cihaz Türkçe ise ve Türkçe kelime sesleri pakette varsa "tr", yoksa "en".
+func cihaz_dili() -> String:
+	if OS.get_locale_language() == "tr" and ResourceLoader.exists("res://ses/kelime/tr/elma.ogg"):
+		return "tr"
+	return "en"
+
+
+## Ebeveyn panelinden dil seçimi.
+func dil_sec(dil: String) -> void:
+	kelime_dili = dil
+	dil_secildi = true
+	kaydet()
 
 
 func uygula() -> void:
