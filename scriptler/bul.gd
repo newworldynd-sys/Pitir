@@ -182,6 +182,8 @@ func _tur_basla() -> void:
 ## İlk öğe hedeftir. Son sorulanlar bir süre yinelenmez.
 func _secenekler(tur: String, adet: int) -> Array:
 	var havuz: Array = (Kelimeler.harfler() if tur == "harf" else R.NESNE.keys() if tur == "nesne" else R.RENK.keys() if tur == "renk" else R.SAYI.duplicate())
+	if tur != "harf":                 # resmi ve sesi hazır olanlar sorulur
+		havuz = havuz.filter(func(a): return R.var_mi(a) and Kelimeler.sesi_var(a))
 	var adaylar: Array = havuz.filter(func(a): return not son_hedefler.has(a))
 	if adaylar.is_empty():
 		adaylar = havuz

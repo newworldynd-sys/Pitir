@@ -1,6 +1,6 @@
 extends Node2D
 ## Ana sahne: odalar (yatak odası ↔ mutfak ↔ banyo ↔ bahçe), odaya özel alt tepsiler (sürükle-bırak),
-## hatıra albümü, oturum içi hafif ihtiyaç ipuçları, ebeveyn süre sınırı.
+## atölye ve orman (kodla kurulur), hatıra albümü, oturum içi hafif ihtiyaç ipuçları, ebeveyn süre sınırı.
 ## Banyo ve bahçe betikleri ortak bir araç arayüzü sunar: ARACLAR, arac_tut, arac_dokun, arac_birak,
 ## girildi, cikildi. Yeni oda eklemek için aynı arayüzü sunup ODALAR'a eklemek yeterlidir.
 
@@ -14,7 +14,9 @@ const SURE_YOLU := "user://sure.cfg"
 const ZEMIN_UST := 1290.0      # bunun altı zemin: dokununca Pıtır yürür
 const YURU_SOL := 380.0
 const YURU_SAG := 700.0
-const ODA_RESMI := ["yatak", "mutfak", "banyo", "bahce"]
+const ODA_RESMI := ["yatak", "mutfak", "banyo", "bahce", "atolye", "orman"]
+## Sahne dosyasında olmayan, kodla kurulan odalar: [ad, betik]. Sıra ODA_RESMI ile aynıdır.
+const EK_ODALAR := [["atolye", "res://scriptler/atolye.gd"], ["orman", "res://scriptler/orman.gd"]]
 const ACLIK_SN := 240.0       # bu kadar süre yemeden oynanınca tek bir açlık ipucu (oturum içi)
 const UYKU_SN := 480.0        # bu kadar uyanık kalınca tek bir esneme ipucu
 const YIYECEK_DOKU := {
@@ -81,6 +83,21 @@ func _ready() -> void:
 	uyku_buton.button_down.connect(_uyku)
 	odalar = [yatak_odasi, mutfak, banyo, bahce]
 	arka_planlar = [yatak_odasi, mutfak.get_node("Arkaplan"), banyo.get_node("Arkaplan"), bahce.get_node("Arkaplan")]
+	for e in EK_ODALAR:
+		var d := Node2D.new()
+		d.name = e[0].capitalize()
+		d.position = Vector2(ODA_GENISLIK * odalar.size(), 0)
+		d.set_script(load(e[1]))
+		d.ana = self
+		d.pitir = pitir
+		var a := Sprite2D.new()
+		a.name = "Arkaplan"
+		a.texture = load("res://gorseller/odalar/%s.png" % e[0])
+		a.position = SAHNE / 2.0
+		d.add_child(a)
+		$Odalar.add_child(d)
+		odalar.append(d)
+		arka_planlar.append(a)
 	sag_ok.pressed.connect(func(): oda_degistir(oda + 1))
 	sol_ok.pressed.connect(func(): oda_degistir(oda - 1))
 	for ok in [sag_ok, sol_ok]:             # okun üstünde gidilecek odanın resmi
@@ -121,6 +138,9 @@ func _ready() -> void:
 	Ayarlar.degisti.connect(_ayarlar_degisti)
 	tepsi = _tepsi_kur(YIYECEK_DOKU, _yiyecek_girdi)
 	tepsiler = {1: tepsi, 2: _tepsi_kur(banyo.ARACLAR, _arac_girdi), 3: _tepsi_kur(bahce.ARACLAR, _arac_girdi)}
+	for i in odalar.size():                   # kodla kurulan odaların tepsisi (araç arayüzü sunuyorsa)
+		if i > 3 and odalar[i].get_script().get_script_constant_map().has("ARACLAR"):
+			tepsiler[i] = _tepsi_kur(odalar[i].ARACLAR, _arac_girdi)
 	_oda_arayuzu()
 	_bantlari_kur()
 	get_viewport().size_changed.connect(_yerlesim)
@@ -297,7 +317,8 @@ func _oda_arayuzu() -> void:
 	pitir.oda = arka_planlar[oda]
 	for y in [[sag_ok, oda + 1], [sol_ok, oda - 1]]:
 		if y[1] >= 0 and y[1] < ODA_RESMI.size():
-			y[0].get_node("OdaResmi").texture_normal = load("res://gorseller/ikonlar/oda_%s.png" % ODA_RESMI[y[1]])
+			var ikon := "res://gorseller/ikonlar/oda_%s.png" % ODA_RESMI[y[1]]
+			y[0].get_node("OdaResmi").texture_normal = load(ikon) if ResourceLoader.exists(ikon) else null
 
 
 func _uyku() -> void:

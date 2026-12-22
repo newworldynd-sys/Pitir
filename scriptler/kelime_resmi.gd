@@ -11,11 +11,14 @@ const NESNE := {
 	"kase": "mutfak/kase", "kasik": "mutfak/kasik", "bardak": "mutfak/bardak",
 	"gozluk": "kozmetik/gozluk_yuvarlak", "atki": "kozmetik/atki", "papyon": "kozmetik/papyon",
 	"tac": "kozmetik/tac", "sapka": "kozmetik/kasket",
+	"daire": "atolye/daire", "kare": "atolye/kare", "ucgen": "atolye/ucgen", "yaprak": "efektler/yaprak",
+	"tavsan": "orman/tavsan", "sincap": "orman/sincap", "kus": "orman/kus", "kirpi": "orman/kirpi",
+	"baykus": "orman/baykus", "kurbaga": "orman/kurbaga",
 }
 ## Yalnız albümde: tek başına sorulunca karışır ama duyulduğu yerin hatırası olarak yeterlidir.
 const ALBUM_EK := {
 	"tohum": "bahce/tohum", "kopuk": "efektler/kopuk", "ruzgar": "bahce/ruzgar_gulu", "su": "efektler/damla",
-	"kurbaga": "kozmetik/kurbaga_sapka", "can": "kozmetik/can_tasma",
+	"can": "kozmetik/can_tasma", "oda_atolye": "ikonlar/oda_atolye", "oda_orman": "ikonlar/oda_orman",
 	"oda_yatak": "ikonlar/oda_yatak", "oda_mutfak": "ikonlar/oda_mutfak", "oda_banyo": "ikonlar/oda_banyo",
 	"oda_bahce": "ikonlar/oda_bahce",
 }
@@ -41,6 +44,9 @@ const KATMANLI := {
 
 
 static func var_mi(anahtar: String) -> bool:
+	for sozluk in [NESNE, ALBUM_EK]:           # görseli henüz üretilmemiş olabilir
+		if sozluk.has(anahtar):
+			return ResourceLoader.exists("res://gorseller/%s.png" % sozluk[anahtar])
 	return NESNE.has(anahtar) or ALBUM_EK.has(anahtar) or RENK.has(anahtar) or SAYI.has(anahtar) or KATMANLI.has(anahtar)
 
 

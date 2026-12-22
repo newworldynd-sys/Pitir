@@ -37,6 +37,8 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 | Saklanan ördek | Ördek küvetteyken Pıtır'ı köpürt ve bekle: ördek bir köpüğün arkasına saklanır, köpükleri patlatıp bul |
 | Kelimeler | Pıtır, dokunulan nesnenin adını bir kez söyler (58 kelime: yiyecek, renk, şekil, beden, eşya, oda adı; dakikada en çok 4). Ebeveyn ayarı: Türkçe + İngilizce (önce Türkçe, sonra İngilizce), İngilizce, Türkçe, kapalı; seçilmediyse cihaz diline göre. Ses dosyası yoksa sessiz geçer |
 | Bul bakalım | Sol üstteki düğme (her odada). Pıtır bir kelime söyler, çocuk kartlardan doğrusuna dokunur; yanlışta ceza yok, kart solar ve kelime yinelenir. Beş tur bir set; ilk set iki kartla ve yalnız nesnelerle, sonra üç kart, renkler (balon) ve sayılar (bir–beş yıldız) eklenir; harf sesleri üretilince dördüncü setten itibaren harf turu da çıkar (harfler İngilizce öğretilir, Türkçe telefonda da; ebeveyn dili "Türkçe" seçtiyse Türkçe) (doğru harfin ardından o harfle başlayan bir kelime gösterilir). Pıtır'a dokununca kelime yeniden söylenir |
+| Atölye | Beşinci oda. Tepsideki şekil (daire, kare, üçgen, yıldız, kalp) tahtadaki kendi boşluğuna sürüklenir, oturunca adı söylenir; yanlış boşluk sallanır, ceza yok. Beşi de oturunca tahta yeni sırayla boşalır. Raftaki boya kavanozuna dokununca rengi söylenir |
+| Orman | Altıncı oda. Hayvanlar (tavşan, sincap, kuş, kirpi, baykuş, kurbağa) saklandıkları yerden sırayla çıkar; dokununca sesi ve adı duyulur. Düşen yapraklar yakalanınca sayılır. Dere ve mantarlar dokununca ses verir |
 | Kelime albümü | Albümün ikinci sekmesi (elma). Duyulan her kelime çıkartma olur; dokununca Pıtır yeniden söyler. Boş yuva ya da sayaç yoktur |
 | Sayarak oynama | Sepete giren meyveler ve art arda patlatılan balonlar sayılır (bir–beş). İki dilde her sayış tek dildedir, diller sırayla değişir |
 | Yürüme | Zemine dokun: Pıtır oraya yürür; saksıya ve rüzgâr gülüne uzanır |
@@ -53,7 +55,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 ```
 sahneler/   ana.tscn, pitir.tscn
 scriptler/  pitir.gd (karakter), ritim_oyunu.gd, mutfak.gd, banyo.gd, bahce.gd, esyalar.gd (odalar arası eşya), bag.gd (meyve bağı ve sepet), album.gd, gardrop.gd,
-            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, bul.gd (Bul bakalım), kelime_resmi.gd (kelimelerin resimleri), ebeveyn_kapisi.gd, ana.gd,
+            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, bul.gd (Bul bakalım), atolye.gd, orman.gd (kodla kurulan odalar), kelime_resmi.gd (kelimelerin resimleri), ebeveyn_kapisi.gd, ana.gd,
             oyun_durumu.gd + ayarlar.gd + ses_yoneticisi.gd + kelimeler.gd (autoload)
 gorseller/  karakter/, odalar/, efektler/, ikonlar/, kozmetik/, yiyecek/, mutfak/, banyo/, bahce/, balon/, dis/
 ses/        muzik/, efekt/, LISANS.md
@@ -69,6 +71,7 @@ Eşyalar `OyunDurumu.veri["esyalar"]` içinde tek listede durur: `{"tur", "renk"
 - `python3 araclar/paket_isle.py <paket>/gorseller gorseller` – Codex'ten gelen ham görsel paketini oyunun boyut, hiza ve katmanlarına çevirir. Karakter kareleri, küvet, saksı, rüzgâr gülü ve bardak burada işlenir; ham dosyaları elle kopyalamak yerine bunu kullan. `paket2_isle.py` aynı işi ikinci (21'lik) paket için yapar.
 - `python3 araclar/hizala.py yeni_kare.png --cikis gorseller/karakter` – Codex'ten gelen yeni karakter karesini ayak tabanına göre hizalar (şeffaf arka plan gerekir). Gerekenler: `pip install pillow opencv-python numpy`
 - `python araclar/maske_uret.py gorseller/karakter` – karakter karelerinin dokunma maskelerini üretir (`gorseller/karakter/maske/`, 128x128). Yeni kare ekleyince ya da kareyi değiştirince yeniden çalıştır; maskesi olmayan karede dokunuş karenin tamamında sayılır.
+- `python araclar/sekil_uret.py` – atölyedeki beş şeklin görsellerini çizer (`gorseller/atolye/`).
 - `python3 araclar/muzik_uret.py ses/muzik` – oyunun üç müziğini üretir: ana tema, aynı ezgiden ninni ve hareket oyunu sürümü (ffmpeg, numpy, scipy). Ezgi ve akorlar dosyada düz yazıyla durur, değiştirip yeniden çalıştırılabilir. `muzik_oyun` 124 vuruşta kalmalı.
 - `python3 araclar/ses_uret.py ses` – prototip efektleri yeniden üretir; ElevenLabs efektlerini koyduktan sonra çalıştırma, üstüne yazar.
 - `python3 araclar/efekt_ciz.py gorseller` – parçacık, ikon ve kozmetik dokularını yeniden çizer (cairocffi).
@@ -98,7 +101,7 @@ Uyarı: `araclar/*_ciz.py` betikleri yer tutucuları yeniden çizer. Gerçek gö
 ## Ekran oranı ve dokular
 - Sahne 1080x1920 olarak ortada durur (`stretch/aspect = expand`). Daha uzun ekranda üst ve alt boşluğu odanın kendi kenar satırı doldurur, daha geniş ekranda yanlar perdeyle kapanır (`ana.gd` → `_yerlesim`, `_bantlari_kur`). Arayüz katmanları aynı miktarda kaydırılır; arayüz noktasını odaya çevirirken `_ui_dunya` kullan.
 - Karakter kareleri, oda görselleri ve `dis/agiz.png` VRAM sıkıştırmalı içe aktarılır (`compress/mode=2`, yüksek kalite): bellekte dörtte bir yer tutar. Yeni kare ya da oda eklerken `.import` dosyasında aynı ayarı ver.
-- `gorseller/_bekleyen/` henüz oyunda kullanılmayan görselleri tutar (atölye, orman, yoğurt, tabak, pasta). İçindeki `.gdignore` yüzünden pakete girmez; kullanılacağı zaman asıl klasörüne taşı.
+- `gorseller/_bekleyen/` henüz oyunda kullanılmayan görselleri tutar (yoğurt, tabak, pasta). İçindeki `.gdignore` yüzünden pakete girmez; kullanılacağı zaman asıl klasörüne taşı.
 - Kelime dili ebeveyn seçmediyse cihazdan gelir: cihaz Türkçe ve `ses/kelime/tr/` doluysa Türkçe, yoksa İngilizce (`ayarlar.gd` → `cihaz_dili`).
 
 ## Oda yerleşimi

@@ -255,6 +255,27 @@ Tek heceli kelimeler ("Su.", "Bir.", "Mor.", "Baş.") bazen yutuk ya da soru ton
 
 Oyunda dil seçeneği "Türkçe + İngilizce" iken Pıtır önce Türkçe, sonra İngilizce söyler; Türkçe sesler gelene kadar yalnız İngilizce duyulur. Sayıların (bir–beş) sesi üretilir ama oyunda henüz bir yere bağlı değil (sayarak oynama).
 
+**Atölye ve orman kelimeleri (11 yeni)**. Kelimelerle aynı ses (Bella). Tek harfli listelerde işe yarayan yöntem burada da geçerli: v4 modelinde kelimelerin arasına `[short pause]` yaz, tek mp3 indir. Sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`. Sesler gelene kadar bu kelimeler sessiz geçer ve "Bul bakalım"da sorulmaz.
+
+```
+Workshop. [short pause] Forest. [short pause] Square. [short pause] Triangle. [short pause] Rabbit. [short pause] Squirrel. [short pause] Bird. [short pause] Hedgehog. [short pause] Owl. [short pause] Leaf. [short pause] Mushroom.
+```
+
+```
+Atölye. [short pause] Orman. [short pause] Kare. [short pause] Üçgen. [short pause] Tavşan. [short pause] Sincap. [short pause] Kuş. [short pause] Kirpi. [short pause] Baykuş. [short pause] Yaprak. [short pause] Mantar.
+```
+
+**Hayvan sesleri (Sound Effects, 6 yeni)**. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.
+
+| Dosya | Prompt | Süre |
+| --- | --- | --- |
+| hayvan\_kus | `Small songbird chirping twice, cute and bright` | 1 sn |
+| hayvan\_baykus | `Friendly owl hooting twice, soft, not scary` | 1.3 sn |
+| hayvan\_kurbaga | `Cute frog ribbit, twice` | 1 sn |
+| hayvan\_sincap | `Squirrel chattering, short and playful` | 1 sn |
+| hayvan\_kirpi | `Tiny hedgehog snuffling and sniffing, cute` | 1 sn |
+| hayvan\_tavsan | `Cartoon rabbit sniffing with two soft foot thumps` | 1 sn |
+
 **Harfler (Bul bakalım'ın harf turu)**. Harf **adları** okunur. Kelimelerle aynı ses (Bella) ve aynı ayarlar. Tek mp3 indir, sonra `python araclar/kelime_uret.py harf tr harf_tr.mp3` (İngilizce için `harf en harf_en.mp3`). Sesler gelene kadar harf turu oyunda hiç çıkmaz. Harfler İngilizce öğretilir (Türkçe telefonda da): önce İngilizce 26 harfi üret. Türkçe harfler yalnız ebeveyn dili "Türkçe" seçtiyse kullanılır, sonraya kalabilir.
 
 Durum (22.12): Türkçe 29 ve İngilizce 26 harfin hepsi oyunda. Tek harfli listede `break` etiketi güvenilir çıkmadı (v4 okumadı, v2 harf atladı); işe yarayan yol v4 modelinde harflerin arasına `[short pause]` yazmak oldu: tek kayıt, 26 temiz parça.

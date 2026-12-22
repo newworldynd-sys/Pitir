@@ -67,6 +67,19 @@ const KELIMELER := {
 	"oda_mutfak": {"en": "kitchen", "tr": "mutfak"},
 	"oda_banyo": {"en": "bathroom", "tr": "banyo"},
 	"oda_bahce": {"en": "garden", "tr": "bahçe"},
+	"oda_atolye": {"en": "workshop", "tr": "atölye"},
+	"oda_orman": {"en": "forest", "tr": "orman"},
+	# atölye (şekiller; daire, yıldız, kalp yukarıda)
+	"kare": {"en": "square", "tr": "kare"},
+	"ucgen": {"en": "triangle", "tr": "üçgen"},
+	# orman
+	"tavsan": {"en": "rabbit", "tr": "tavşan"},
+	"sincap": {"en": "squirrel", "tr": "sincap"},
+	"kus": {"en": "bird", "tr": "kuş"},
+	"kirpi": {"en": "hedgehog", "tr": "kirpi"},
+	"baykus": {"en": "owl", "tr": "baykuş"},
+	"yaprak": {"en": "leaf", "tr": "yaprak"},
+	"mantar": {"en": "mushroom", "tr": "mantar"},
 	# sayılar (sesleri hazır dursun; sayarak oynama bağlanınca kullanılır)
 	"bir": {"en": "one", "tr": "bir"},
 	"iki": {"en": "two", "tr": "iki"},
@@ -131,6 +144,16 @@ func _sesler(anahtar: String, dil: String) -> Array:
 		if ResourceLoader.exists(y):
 			l.append(y)
 	return l
+
+
+## Kelimenin, şu an söylenecek dillerin en az birinde sesi var mı (sesi olmayan kelime sorulmaz).
+func sesi_var(anahtar: String) -> bool:
+	if not KELIMELER.has(anahtar):
+		return false
+	var diller := _diller()
+	if diller.is_empty():
+		diller = ["tr", "en"] if Ayarlar.cihaz_dili() == "iki" else ["en"]
+	return diller.any(func(d): return not _sesler(anahtar, d).is_empty())
 
 
 func konusuyor() -> bool:
