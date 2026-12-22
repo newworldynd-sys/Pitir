@@ -1,0 +1,194 @@
+extends SceneTree
+## Kalıcı sınama: oyunların temel akışını başsız koşar, "GECTI" ya da "KALDI" yazar.
+## Kullanım: godot --headless --path . --script araclar/sina.gd
+## Görüntü, ses kalitesi ve gerçek dokunma sınanmaz. Kayıt dosyası sınamadan önceki haline döndürülür.
+
+var hata := 0
+var sahne
+var od
+var kelimeler
+
+
+func denetle(kosul: bool, ad: String) -> void:
+	if not kosul:
+		hata += 1
+	print(("  tamam  " if kosul else "  HATA   ") + ad)
+
+
+func bekle(sn: float) -> void:
+	await create_timer(sn).timeout
+
+
+func sayac(ad: String) -> int:
+	return int(od.veri.get("etkinlik", {}).get(ad, 0))
+
+
+func sayac_yaz(ad: String, n: int) -> void:
+	var e: Dictionary = od.veri.get("etkinlik", {})
+	e[ad] = n
+	od.veri["etkinlik"] = e
+
+
+func _initialize() -> void:
+	od = root.get_node("OyunDurumu")
+	kelimeler = root.get_node("Kelimeler")
+	sahne = load("res://sahneler/ana.tscn").instantiate()
+	root.add_child(sahne)
+	await bekle(1.5)
+	var yedek: Dictionary = od.veri.duplicate(true)
+	root.get_node("Ayarlar").kelime_dili = "iki"
+
+	print("Kelimeler")
+	var sessiz: Array = kelimeler.KELIMELER.keys().filter(func(a): return not kelimeler.sesi_var(a))
+	denetle(sessiz.is_empty(), "her kelimenin sesi var (sessiz: %s)" % str(sessiz))
+	denetle(kelimeler.harfler().size() >= 26, "harf sesleri var")
+
+	print("Menü")
+	denetle(sahne.menu_dugme.visible and not sahne.oyunlar[0].dugme.visible, "menü kapalıyken oyun düğmeleri gizli")
+	sahne._menu_degistir()
+	denetle(sahne.oyunlar.all(func(o): return o.dugme.visible), "menü açılınca oyun düğmeleri görünür")
+	for o in sahne.oyunlar:
+		o.ac()
+		await bekle(0.1)
+		var acik: bool = o.acik_mi() and not sahne.menu_dugme.visible
+		o.kapat()
+		await bekle(0.1)
+		denetle(acik and not o.acik_mi() and sahne.menu_dugme.visible, "%s açılıp kapanıyor" % o.get_script().resource_path.get_file())
+
+	print("Bul bakalım")
+	var b = sahne.bul
+	sayac_yaz("bul", 3)
+	b.ac()
+	for t in b.SET_TURU:
+		for i in 60:
+			if not b.kilitli:
+				break
+			await bekle(0.2)
+		var yanlis = b.kartlar.filter(func(k): return not k.disabled)
+		b._secildi(b.kartlar[0], "olmayan")
+		await bekle(3.5)
+		b.kilitli = false
+		var hedef: String = b.hedef
+		var dogru = b.kartlar.filter(func(k): return k.pressed.get_connections()[0]["callable"].get_bound_arguments()[1] == hedef)
+		b._dogru(dogru[0])
+		await bekle(0.3)
+	for i in 60:
+		if sayac("bul") > 3:
+			break
+		await bekle(0.3)
+	denetle(sayac("bul") == 4, "beş tur bir set sayılıyor")
+	b.kapat()
+
+	print("Eşini bul")
+	var e = sahne.esle
+	sayac_yaz("esle", 1)
+	e.ac()
+	await bekle(3.2)
+	denetle(e.kartlar.size() == 6 and not e.kilitli, "üç çift, bakıştan sonra açık")
+	var a0 = e.kartlar[0]
+	var b0 = e.kartlar.filter(func(k): return k.get_meta("ad") != a0.get_meta("ad"))[0]
+	e._dokunuldu(a0)
+	e._dokunuldu(b0)
+	await bekle(5.0)
+	denetle(not a0.get_meta("acik") and not b0.get_meta("acik") and not e.kilitli, "tutmayan çift kapanıyor")
+	var cift := {}
+	for k in e.kartlar:
+		cift[k.get_meta("ad")] = cift.get(k.get_meta("ad"), []) + [k]
+	for ad in cift:
+		e._dokunuldu(cift[ad][0])
+		e._dokunuldu(cift[ad][1])
+		await bekle(4.5)
+	await bekle(2.5)
+	denetle(sayac("esle") == 2, "bütün çiftler bulununca oyun sayılıyor")
+	e.kapat()
+
+	print("Gölgesini bul")
+	var g = sahne.golge
+	sayac_yaz("golge", 0)
+	g.ac()
+	await bekle(1.0)
+	var p0 = g.parcalar[0]
+	var baska: String = g.golgeler.keys().filter(func(x): return x != p0.get_meta("ad"))[0]
+	p0.position = g.golgeler[baska].position
+	g._birakildi(p0)
+	await bekle(0.6)
+	denetle(not p0.get_meta("oturdu") and p0.position.distance_to(p0.get_meta("yuva")) < 2.0, "yanlış gölgede parça yerine dönüyor")
+	for p in g.parcalar.duplicate():
+		p.position = g.golgeler[p.get_meta("ad")].position + Vector2(15, 10)
+		g._birakildi(p)
+		await bekle(0.3)
+	await bekle(6.0)
+	denetle(sayac("golge") == 1, "bütün parçalar oturunca tur sayılıyor")
+	g.kapat()
+
+	print("Düşün")
+	var d = sahne.dusun
+	sayac_yaz("dusun", 4)
+	d.ac()
+	var tek := true
+	for t in d.SET_TURU:
+		await bekle(0.9)
+		tek = tek and d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap).size() == 1
+		d._secildi(d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap)[0])
+		await bekle(3.0)
+	await bekle(1.0)
+	denetle(tek, "her soruda tam bir doğru kart var")
+	denetle(sayac("dusun") == 5, "beş soru bir set sayılıyor")
+	d.kapat()
+
+	print("Müzik")
+	var m = sahne.muzik
+	m.ac()
+	m._ezgi_baslat()
+	await bekle(2.4)
+	denetle(m.ezgi.size() == 2 and not m.caliyor, "Pıtır iki notalık ezgi çaldı")
+	for n in m.ezgi.duplicate():
+		m.son_cubuk = -1
+		m._dokun(n)
+	await bekle(0.8)
+	denetle(m.ezgi_boyu == 3, "doğru tekrar ezgiyi uzatıyor")
+	m.kapat()
+
+	print("Resim yap")
+	var r = sahne.resim
+	r.ac()
+	r._cizgi_basla(Vector2(100, 100))
+	r._sec("yildiz", false)
+	r._damga(Vector2(300, 300))
+	denetle(r.cizim.get_child_count() == 2, "çizgi ve damga tuvalde")
+	r._sayfa_cevir()
+	await bekle(0.2)
+	denetle(r.sayfa_resmi.texture != null and r.cizim.get_child_count() == 0, "boyama sayfası açılıyor, tuval temizleniyor")
+	r.kapat()
+
+	print("Yaz")
+	var y = sahne.yaz
+	sayac_yaz("yaz", 2)
+	denetle(y.siradaki() == "3", "sıra rakamla başlıyor")
+	sayac_yaz("yaz", 5)
+	denetle(y.siradaki() == "a", "rakamlardan sonra alfabe")
+
+	print("Günün sürprizi ve ağaç")
+	var gun = sahne.gun_dugumu
+	od.veri["surpriz_gun"] = ""
+	if gun.kutu == null:
+		gun._kutu_koy()
+	gun.ac()
+	await bekle(7.0)
+	denetle(gun.kutu == null and gun.surpriz_acildi_mi(), "kutu açıldı, bugün yeniden çıkmaz")
+	var agac = sahne.odalar[5].agac
+	od.veri["agac"] = {"asama": 3, "gun": "2000-01-01", "elma": 0}
+	agac.gunu_isle("2000-01-02")
+	denetle(agac.asama == 4, "yeni günde ağaç bir aşama büyüyor")
+	agac.gunu_isle("2000-01-02")
+	denetle(agac.asama == 4, "aynı gün ikinci kez büyümüyor")
+	agac.gunu_isle("2000-01-03")
+	denetle(agac.asama == 5 and agac.elma == 5, "beşinci aşamada beş elma var")
+	for i in 5:
+		agac.dokun()
+	denetle(agac.elma == 0, "beş dokunuşta elmalar bitiyor")
+
+	od.veri = yedek
+	od.kaydet_simdi()
+	print("GECTI" if hata == 0 else "KALDI: %d hata" % hata)
+	quit(1 if hata > 0 else 0)

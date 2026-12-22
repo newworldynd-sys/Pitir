@@ -1,0 +1,376 @@
+extends CanvasLayer
+## "Düşün": üç tür akıl sorusu, sırayla. Beş soru bir settir.
+## - farkli: dört karttan üçü aynıdır; çocuk farklı olana dokunur.
+## - oruntu: bir sıra yinelenir (elma, muz, elma, muz, elma, ?); çocuk boşluğa geleni seçer.
+## - kac: ekranda bir ile beş arası nesne durur; çocuk doğru rakama dokunur.
+## Doğru cevabın adı (ya da sayısı) söylenir. Yanlışta kart sallanıp solar; ceza, süre, puan yoktur.
+## Bitirilen set arttıkça örüntüler uzar (AB, sonra AAB/ABB, sonra ABC) ve seçenek sayısı artar.
+
+signal acildi
+signal kapandi
+
+const SAHNE := Vector2(1080, 1920)
+const TASMA := Vector2(900, 900)
+const ZEMIN := Color(0.88, 0.95, 0.98)
+const CIZGI := Color(0.31, 0.11, 0.02)
+const YAZI_TIPI := "res://yazitipi/harf.ttf"
+const R := preload("res://scriptler/kelime_resmi.gd")
+const SET_TURU := 5
+const SIRA := ["farkli", "oruntu", "kac", "oruntu", "farkli"]
+const ORUNTULER := [[[0, 1]], [[0, 1], [0, 0, 1], [0, 1, 1]], [[0, 0, 1], [0, 1, 1], [0, 1, 2]]]
+const ORUNTU_BOYU := 6                 # son yuva soru işaretidir
+const SORU_Y := 690.0                  # soru alanının ortası
+const SECENEK_Y := 1130.0
+
+var dugme: Button
+var kok: Control
+var pitir_resmi: TextureRect
+var kutu: Control
+var yildizlar: Array[TextureRect] = []
+var kartlar: Array[Button] = []
+var tur := "farkli"
+var cevap := ""                        # doğru kartın adı
+var soylenecek := ""                   # doğru bilinince söylenen kelime
+var yuva: Control                      # örüntüdeki boş yer
+var tur_no := 0
+var kilitli := true
+var sira := 0
+
+
+func _ready() -> void:
+	layer = 16
+	dugme = Button.new()
+	dugme.size = Vector2(124, 124)
+	var st := _stil(Color(1, 0.96, 0.88, 0.95), 62, 6)
+	for ad in ["normal", "hover", "pressed", "focus"]:
+		dugme.add_theme_stylebox_override(ad, st)
+	for i in 3:                               # küçük örüntü: kırmızı, mavi, kırmızı
+		var b := _resim_renkli("balon/yuvarlak_dolgu", 44.0, R.RENK["kirmizi" if i != 1 else "mavi"])
+		b.position = Vector2(8 + i * 33, 40)
+		dugme.add_child(b)
+	dugme.pressed.connect(ac)
+	add_child(dugme)
+
+	kok = Control.new()
+	kok.size = SAHNE
+	kok.visible = false
+	add_child(kok)
+	var zemin := ColorRect.new()
+	zemin.color = ZEMIN
+	zemin.position = -TASMA
+	zemin.size = SAHNE + TASMA * 2.0
+	zemin.mouse_filter = Control.MOUSE_FILTER_STOP
+	kok.add_child(zemin)
+
+	pitir_resmi = _resim("karakter/merak_yana", 320.0)
+	pitir_resmi.position = Vector2(380, 50)
+	kok.add_child(pitir_resmi)
+	kutu = Control.new()
+	kutu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kok.add_child(kutu)
+	for i in SET_TURU:
+		var y := _resim("efektler/yildiz", 96.0)
+		y.position = Vector2(540 - SET_TURU * 60 + i * 120 + 12, 1590)
+		y.pivot_offset = Vector2(48, 48)
+		kok.add_child(y)
+		yildizlar.append(y)
+
+	var kapat_dugme := TextureButton.new()
+	kapat_dugme.texture_normal = load("res://gorseller/ikonlar/kapat.png")
+	kapat_dugme.ignore_texture_size = true
+	kapat_dugme.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	kapat_dugme.position = Vector2(24, 24)
+	kapat_dugme.size = Vector2(130, 130)
+	kapat_dugme.pressed.connect(kapat)
+	kok.add_child(kapat_dugme)
+
+
+func acik_mi() -> bool:
+	return kok.visible
+
+
+func ac() -> void:
+	if kok.visible:
+		return
+	SesYoneticisi.efekt("tik", 0.05)
+	Kelimeler.sus()
+	SesYoneticisi.pitir_sus()
+	kok.visible = true
+	kok.modulate.a = 0.0
+	kok.create_tween().tween_property(kok, "modulate:a", 1.0, 0.2)
+	dugme.visible = false
+	sira += 1
+	acildi.emit()
+	tur_no = 0
+	for y in yildizlar:
+		y.modulate = Color(0.45, 0.3, 0.2, 0.22)
+	_tur_basla()
+
+
+func kapat() -> void:
+	if not kok.visible:
+		return
+	SesYoneticisi.efekt("tik", 0.05)
+	sira += 1
+	kilitli = true
+	Kelimeler.sus()
+	kok.visible = false
+	dugme.visible = true
+	OyunDurumu.kaydet()
+	kapandi.emit()
+
+
+func _biten_set() -> int:
+	return int(OyunDurumu.veri.get("etkinlik", {}).get("dusun", 0))
+
+
+## Resmi ve sesi hazır nesnelerden karışık bir liste.
+func _nesneler(adet: int) -> Array:
+	var havuz: Array = R.NESNE.keys().filter(func(a): return R.var_mi(a) and Kelimeler.sesi_var(a))
+	havuz.shuffle()
+	return havuz.slice(0, adet)
+
+
+func _tur_basla() -> void:
+	var benim := sira
+	kilitli = true
+	for c in kutu.get_children():
+		c.queue_free()
+	kartlar.clear()
+	yuva = null
+	tur = SIRA[tur_no % SIRA.size()]
+	match tur:
+		"farkli": _farkli_kur()
+		"oruntu": _oruntu_kur()
+		"kac": _kac_kur()
+	for i in kartlar.size():
+		var k := kartlar[i]
+		k.scale = Vector2.ZERO
+		var tw := k.create_tween()
+		tw.tween_interval(0.07 * i)
+		tw.tween_property(k, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_poz("merak_yana")
+	SesYoneticisi.efekt("pop", 0.1, -6.0)
+	await get_tree().create_timer(0.55).timeout
+	if benim != sira:
+		return
+	kilitli = false
+
+
+func _farkli_kur() -> void:
+	var n := _nesneler(2)
+	cevap = n[1]
+	soylenecek = n[1]
+	var deste := [n[0], n[0], n[0], n[1]]
+	deste.shuffle()
+	var gen := 340.0
+	var ara := 40.0
+	var sol := (SAHNE.x - 2 * gen - ara) / 2.0
+	for i in 4:
+		var k := _kart(R.yap(deste[i], gen - 70.0), deste[i], Vector2(gen, gen))
+		k.position = Vector2(sol + (i % 2) * (gen + ara), 480.0 + (i / 2) * (gen + ara))
+
+
+func _oruntu_kur() -> void:
+	var duzey := clampi(_biten_set() / 2, 0, ORUNTULER.size() - 1)
+	var kalip: Array = ORUNTULER[duzey].pick_random()
+	# ilk setlerde renkli balonlar, sonra nesneler
+	var ogeler: Array = R.RENK.keys() if _biten_set() < 1 or randf() < 0.4 else _nesneler(4)
+	if ogeler.size() == R.RENK.size():
+		ogeler = ["kirmizi", "mavi", "sari", "yesil"]
+		ogeler.shuffle()
+	var boyut := 150.0
+	var ara := 12.0
+	var sol := (SAHNE.x - ORUNTU_BOYU * boyut - (ORUNTU_BOYU - 1) * ara) / 2.0
+	for i in ORUNTU_BOYU:
+		var yer := Vector2(sol + i * (boyut + ara), SORU_Y - boyut / 2.0)
+		if i < ORUNTU_BOYU - 1:
+			var r := R.yap(ogeler[kalip[i % kalip.size()]], boyut)
+			r.position = yer
+			kutu.add_child(r)
+		else:
+			var p := Panel.new()
+			p.position = yer
+			p.size = Vector2(boyut, boyut)
+			p.pivot_offset = p.size / 2.0
+			p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			p.add_theme_stylebox_override("panel", _stil(Color(1, 1, 1, 0.7), 30, 6))
+			var s := _etiket("?", 96)
+			s.size = p.size
+			p.add_child(s)
+			kutu.add_child(p)
+			yuva = p
+			var tw := p.create_tween().set_loops()
+			tw.tween_property(p, "scale", Vector2(1.08, 1.08), 0.5).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(p, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_SINE)
+	cevap = ogeler[kalip[(ORUNTU_BOYU - 1) % kalip.size()]]
+	soylenecek = cevap
+	var adet := 2 if _biten_set() < 2 else 3
+	var secenekler: Array = []
+	for i in ogeler.size():                       # önce kalıpta geçenler, sonra çeldirici
+		if i <= kalip.max() or secenekler.size() < adet:
+			secenekler.append(ogeler[i])
+	secenekler.shuffle()
+	_secenekleri_diz(secenekler.map(func(a): return [R.yap(a, 230.0), a]), 300.0)
+
+
+func _kac_kur() -> void:
+	var n := randi_range(1, 5)
+	var ad: String = _nesneler(1)[0]
+	cevap = str(n)
+	soylenecek = Kelimeler.SAYILAR[n - 1]
+	var boyut := 190.0
+	for yer in R.YILDIZ_YERI[n - 1]:
+		var r := R.yap(ad, boyut)
+		r.position = Vector2(540, SORU_Y) + yer * 1.75 - Vector2(boyut, boyut) / 2.0
+		kutu.add_child(r)
+	var rakamlar: Array = [n]
+	var adet := 2 if _biten_set() < 2 else 3
+	var diger := [1, 2, 3, 4, 5]
+	diger.shuffle()
+	for d in diger:
+		if rakamlar.size() < adet and not rakamlar.has(d):
+			rakamlar.append(d)
+	rakamlar.shuffle()
+	_secenekleri_diz(rakamlar.map(func(d):
+		var e := _etiket(str(d), 190)
+		e.size = Vector2(230, 230)
+		return [e, str(d)]), 300.0)
+
+
+## [[içerik, ad], ...] kartlarını alt sıraya dizer.
+func _secenekleri_diz(liste: Array, gen: float) -> void:
+	var ara := 40.0
+	var sol := (SAHNE.x - liste.size() * gen - (liste.size() - 1) * ara) / 2.0
+	for i in liste.size():
+		var k := _kart(liste[i][0], liste[i][1], Vector2(gen, gen))
+		k.position = Vector2(sol + i * (gen + ara), SECENEK_Y)
+
+
+func _kart(icerik: Control, ad: String, boyut: Vector2) -> Button:
+	var k := Button.new()
+	k.size = boyut
+	k.pivot_offset = boyut / 2.0
+	var st := _stil(Color(1, 0.99, 0.95), 42, 7)
+	for a in ["normal", "hover", "pressed", "focus", "disabled"]:
+		k.add_theme_stylebox_override(a, st)
+	icerik.position = (boyut - icerik.size) / 2.0
+	k.add_child(icerik)
+	k.set_meta("ad", ad)
+	k.pressed.connect(_secildi.bind(k))
+	kutu.add_child(k)
+	kartlar.append(k)
+	return k
+
+
+func _secildi(k: Button) -> void:
+	if kilitli or k.disabled:
+		return
+	if k.get_meta("ad") == cevap:
+		_dogru(k)
+	else:
+		k.disabled = true
+		SesYoneticisi.efekt("boing", 0.1, -6.0)
+		_poz("yan_bak")
+		var x := k.position.x
+		var tw := k.create_tween()
+		for i in 3:
+			tw.tween_property(k, "position:x", x + 16.0, 0.05)
+			tw.tween_property(k, "position:x", x - 16.0, 0.05)
+		tw.tween_property(k, "position:x", x, 0.05)
+		tw.parallel().tween_property(k, "modulate", Color(1, 1, 1, 0.35), 0.3)
+
+
+func _dogru(k: Button) -> void:
+	var benim := sira
+	kilitli = true
+	SesYoneticisi.efekt("ding", 0.05)
+	_poz("sevinc")
+	k.z_index = 1
+	if tur == "oruntu" and yuva != null:              # kart örüntüdeki boşluğa uçar
+		var olcek := yuva.size.x / k.size.x
+		var tw := k.create_tween()
+		tw.tween_property(k, "position", yuva.position + (yuva.size - k.size) / 2.0, 0.3).set_trans(Tween.TRANS_SINE)
+		tw.parallel().tween_property(k, "scale", Vector2(olcek, olcek), 0.3)
+		yuva.create_tween().tween_property(yuva, "modulate:a", 0.0, 0.2)
+	else:
+		var tw := k.create_tween()
+		tw.tween_property(k, "scale", Vector2(1.15, 1.15), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(k, "scale", Vector2.ONE, 0.2)
+	for d in kartlar:
+		if d != k and tur != "farkli":
+			d.create_tween().tween_property(d, "modulate:a", 0.0, 0.25)
+	var y := yildizlar[tur_no]
+	var ty := y.create_tween()
+	ty.tween_property(y, "modulate", Color.WHITE, 0.15)
+	ty.parallel().tween_property(y, "scale", Vector2(1.5, 1.5), 0.15)
+	ty.tween_property(y, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await get_tree().create_timer(0.4).timeout
+	if benim != sira:
+		return
+	var sn: float = Kelimeler.hemen(soylenecek)
+	await get_tree().create_timer(maxf(sn, 0.4) + 0.5).timeout
+	if benim != sira:
+		return
+	tur_no += 1
+	if tur_no < SET_TURU:
+		_tur_basla()
+		return
+	OyunDurumu.etkinlik_say("dusun")
+	get_tree().call_group("canlilik", "konfeti")
+	_poz("alkis")
+	SesYoneticisi.efekt("yildiz", 0.0, -4.0)
+	SesYoneticisi.pitir_sesi("sevinc", 0.0)
+	await get_tree().create_timer(2.2).timeout
+	if benim != sira:
+		return
+	tur_no = 0
+	for s in yildizlar:
+		s.modulate = Color(0.45, 0.3, 0.2, 0.22)
+	_tur_basla()
+
+
+func _poz(ad: String) -> void:
+	pitir_resmi.texture = load("res://gorseller/karakter/%s.png" % ad)
+
+
+func _etiket(metin: String, boyut: int) -> Label:
+	var y := Label.new()
+	y.text = metin
+	y.add_theme_font_size_override("font_size", boyut)
+	if ResourceLoader.exists(YAZI_TIPI):
+		var f := FontVariation.new()
+		f.base_font = load(YAZI_TIPI)
+		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+		y.add_theme_font_override("font", f)
+	y.add_theme_color_override("font_color", CIZGI)
+	y.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	y.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	y.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return y
+
+
+func _resim(ad: String, boyut: float) -> TextureRect:
+	return _resim_renkli(ad, boyut, Color.WHITE)
+
+
+func _resim_renkli(ad: String, boyut: float, renk: Color) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = load("res://gorseller/%s.png" % ad)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.size = Vector2(boyut, boyut)
+	r.modulate = renk
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+func _stil(renk: Color, kose: int, kenar: int) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = renk
+	st.border_color = CIZGI
+	st.set_border_width_all(kenar)
+	st.set_corner_radius_all(kose)
+	st.shadow_color = Color(0, 0, 0, 0.14)
+	st.shadow_size = 6
+	return st

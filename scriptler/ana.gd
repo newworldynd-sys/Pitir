@@ -60,6 +60,7 @@ var resim                    # "Resim yap" tuvali
 var golge                    # "Gölgesini bul" oyunu
 var muzik                    # ksilofon
 var yaz                      # harf ve rakam yazma
+var dusun                    # farklı olan, örüntü, kaç tane
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
 var menu_dugme: Button       # oyun düğmelerini açıp kapatan tek düğme
@@ -150,7 +151,9 @@ func _ready() -> void:
 	add_child(muzik)
 	yaz = preload("res://scriptler/yaz.gd").new()
 	add_child(yaz)
-	oyunlar = [bul, esle, golge, yaz, resim, muzik]
+	dusun = preload("res://scriptler/dusun.gd").new()
+	add_child(dusun)
+	oyunlar = [bul, esle, golge, dusun, yaz, resim, muzik]
 	gun_dugumu = preload("res://scriptler/gun.gd").new()
 	gun_dugumu.ana = self
 	add_child(gun_dugumu)

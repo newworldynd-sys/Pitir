@@ -42,6 +42,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 | Günün sürprizi | Her takvim günü yatak odasında bir hediye kutusu bekler; dokununca açılır, içinden albümde olmayan bir kelime çıkartması çıkar ve adı söylenir. Seri ya da "kaçırdın" yok |
 | Gün ışığı | Cihaz saatine göre odaların tonu hafifçe değişir (sabah ılık, akşam turuncu, gece mavimsi); hiçbir şeyi kilitlemez |
 | Elma ağacı | Ormanda. Oyun her yeni günde açıldığında bir aşama büyür (filiz → fidan → genç ağaç → çiçekli → elmalı); beş günde tamamlanır, hiç solmaz. Büyümüş ağaç günde beş elma verir: dokundukça tek tek düşer ve sayılır |
+| Düşün | Oyun menüsünde. Üç tür akıl sorusu sırayla, beş soru bir set: farklı olanı bul (dört karttan üçü aynı), örüntüyü tamamla (elma, muz, elma, muz, elma, ?), kaç tane (1–5 nesne, doğru rakam). Doğru cevabın adı ya da sayısı söylenir; yanlışta kart solar, ceza yok. Setler ilerledikçe örüntüler uzar (AB → AAB/ABB → ABC) ve seçenek üçe çıkar |
 | Yaz | Oyun menüsünde. Ekranda büyük, soluk bir rakam ya da harf durur; çocuk parmağıyla üstünden geçer, büyük kısmı boyanınca harf renklenir ve adı söylenir (rakamda o kadar yıldız, harfte o harfle başlayan bir kelimenin resmi). Sıra 1–5, sonra alfabe; kalınan yer kayıtta tutulur. Yön ve süre denetimi yok |
 | Resim yap | Oyun menüsünde. Kâğıt düğmesi boyama sayfaları arasında gezer (boş kâğıt + mevcut görsellerin dış çizgilerinden üretilen on sayfa, `araclar/boyama_uret.py`); çizgiler boyanın üstünde durur, sayfanın adı söylenir. Parmakla boyama tuvali: renk balonuna dokununca renk seçilir ve adı söylenir; damga (yıldız, kalp, çiçek, kelebek) seçilince adı söylenir, tuvale her dokunuş bir damga basar. Sabun tuvali temizler. Resim oyun açıkken tuvalde kalır, kaydedilmez |
 | Eşini bul | Oyun menüsünde. Hafıza kartları: kartlar kısa bir an açık gösterilir, sonra kapanır; çocuk ikişer ikişer açar, açılan her kartın adı söylenir. Aynı resimler açık kalır, tutmayanlar biraz bekleyip kapanır; ceza ve süre yok. Bitirilen oyun arttıkça 2, 3, 4 ve 6 çift; üç çiftten itibaren araya bir renk, dört çiftten itibaren bir sayı girer |
@@ -63,7 +64,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 ```
 sahneler/   ana.tscn, pitir.tscn
 scriptler/  pitir.gd (karakter), ritim_oyunu.gd, mutfak.gd, banyo.gd, bahce.gd, esyalar.gd (odalar arası eşya), bag.gd (meyve bağı ve sepet), album.gd, gardrop.gd,
-            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, bul.gd (Bul bakalım), esle.gd (Eşini bul), resim.gd (Resim yap), golge.gd (Gölgesini bul), yaz.gd (harf ve rakam yazma), muzik.gd (ksilofon), gun.gd (gün ışığı, günün sürprizi), agac.gd (elma ağacı), canlilik.gd (oda havası, dokunma parıltısı, konfeti), atolye.gd, orman.gd (kodla kurulan odalar), kelime_resmi.gd (kelimelerin resimleri), ebeveyn_kapisi.gd, ana.gd,
+            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, bul.gd (Bul bakalım), esle.gd (Eşini bul), resim.gd (Resim yap), golge.gd (Gölgesini bul), yaz.gd (harf ve rakam yazma), dusun.gd (akıl soruları), muzik.gd (ksilofon), gun.gd (gün ışığı, günün sürprizi), agac.gd (elma ağacı), canlilik.gd (oda havası, dokunma parıltısı, konfeti), atolye.gd, orman.gd (kodla kurulan odalar), kelime_resmi.gd (kelimelerin resimleri), ebeveyn_kapisi.gd, ana.gd,
             oyun_durumu.gd + ayarlar.gd + ses_yoneticisi.gd + kelimeler.gd (autoload)
 gorseller/  karakter/, odalar/, efektler/, ikonlar/, kozmetik/, yiyecek/, mutfak/, banyo/, bahce/, balon/, dis/
 ses/        muzik/, efekt/, LISANS.md
@@ -143,3 +144,7 @@ git remote add origin <repo-adresi>
 git push -u origin main
 ```
 Sesler ve görseller küçük olduğu için Git LFS şimdilik gerekmiyor.
+
+## Sınama
+
+`godot --headless --path . --script araclar/sina.gd` oyunların temel akışını başsız koşar ve `GECTI` ya da `KALDI` yazar (menü, Bul bakalım, Eşini bul, Gölgesini bul, Düşün, müzik, Resim yap, Yaz sırası, günün sürprizi, ağaç). Görüntü, ses kalitesi ve gerçek dokunma sınanmaz. Kayıt dosyası sınamadan önceki haline döndürülür.
