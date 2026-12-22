@@ -101,6 +101,8 @@ func ac() -> void:
 	Kelimeler.sus()
 	SesYoneticisi.pitir_sus()
 	kok.visible = true
+	kok.modulate.a = 0.0
+	kok.create_tween().tween_property(kok, "modulate:a", 1.0, 0.2)
 	dugme.visible = false
 	sira += 1
 	acildi.emit()
@@ -308,6 +310,7 @@ func _yanlis(k: Button) -> void:
 
 func _kutla() -> void:
 	OyunDurumu.etkinlik_say("bul")
+	get_tree().call_group("canlilik", "konfeti")
 	_poz("alkis")
 	SesYoneticisi.efekt("yildiz", 0.0, -4.0)
 	SesYoneticisi.pitir_sesi("sevinc", 0.0)

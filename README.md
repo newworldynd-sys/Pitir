@@ -37,6 +37,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 | Saklanan ördek | Ördek küvetteyken Pıtır'ı köpürt ve bekle: ördek bir köpüğün arkasına saklanır, köpükleri patlatıp bul |
 | Kelimeler | Pıtır, dokunulan nesnenin adını bir kez söyler (58 kelime: yiyecek, renk, şekil, beden, eşya, oda adı; dakikada en çok 4). Ebeveyn ayarı: Türkçe + İngilizce (önce Türkçe, sonra İngilizce), İngilizce, Türkçe, kapalı; seçilmediyse cihaz diline göre. Ses dosyası yoksa sessiz geçer |
 | Bul bakalım | Sol üstteki düğme (her odada). Pıtır bir kelime söyler, çocuk kartlardan doğrusuna dokunur; yanlışta ceza yok, kart solar ve kelime yinelenir. Beş tur bir set; ilk set iki kartla ve yalnız nesnelerle, sonra üç kart, renkler (balon) ve sayılar (bir–beş yıldız) eklenir; harf sesleri üretilince dördüncü setten itibaren harf turu da çıkar (harfler İngilizce öğretilir, Türkçe telefonda da; ebeveyn dili "Türkçe" seçtiyse Türkçe) (doğru harfin ardından o harfle başlayan bir kelime gösterilir). Pıtır'a dokununca kelime yeniden söylenir |
+| Eşini bul | Sol üstte ikinci düğme (her odada). Hafıza kartları: kartlar kısa bir an açık gösterilir, sonra kapanır; çocuk ikişer ikişer açar, açılan her kartın adı söylenir. Aynı resimler açık kalır, tutmayanlar biraz bekleyip kapanır; ceza ve süre yok. Bitirilen oyun arttıkça 2, 3, 4 ve 6 çift; üç çiftten itibaren araya bir renk, dört çiftten itibaren bir sayı girer |
 | Atölye | Beşinci oda. Tepsideki şekil (daire, kare, üçgen, yıldız, kalp) tahtadaki kendi boşluğuna sürüklenir, oturunca adı söylenir; yanlış boşluk sallanır, ceza yok. Beşi de oturunca tahta yeni sırayla boşalır. Raftaki boya kavanozuna dokununca rengi söylenir |
 | Orman | Altıncı oda. Hayvanlar (tavşan, sincap, kuş, kirpi, baykuş, kurbağa) saklandıkları yerden sırayla çıkar; dokununca sesi ve adı duyulur. Düşen yapraklar yakalanınca sayılır. Dere ve mantarlar dokununca ses verir |
 | Kelime albümü | Albümün ikinci sekmesi (elma). Duyulan her kelime çıkartma olur; dokununca Pıtır yeniden söyler. Boş yuva ya da sayaç yoktur |
@@ -55,7 +56,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 ```
 sahneler/   ana.tscn, pitir.tscn
 scriptler/  pitir.gd (karakter), ritim_oyunu.gd, mutfak.gd, banyo.gd, bahce.gd, esyalar.gd (odalar arası eşya), bag.gd (meyve bağı ve sepet), album.gd, gardrop.gd,
-            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, bul.gd (Bul bakalım), atolye.gd, orman.gd (kodla kurulan odalar), kelime_resmi.gd (kelimelerin resimleri), ebeveyn_kapisi.gd, ana.gd,
+            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, bul.gd (Bul bakalım), esle.gd (Eşini bul), canlilik.gd (oda havası, dokunma parıltısı, konfeti), atolye.gd, orman.gd (kodla kurulan odalar), kelime_resmi.gd (kelimelerin resimleri), ebeveyn_kapisi.gd, ana.gd,
             oyun_durumu.gd + ayarlar.gd + ses_yoneticisi.gd + kelimeler.gd (autoload)
 gorseller/  karakter/, odalar/, efektler/, ikonlar/, kozmetik/, yiyecek/, mutfak/, banyo/, bahce/, balon/, dis/
 ses/        muzik/, efekt/, LISANS.md

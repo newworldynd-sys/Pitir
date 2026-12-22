@@ -135,6 +135,7 @@ func _bitti() -> void:
 	if benim != sira:
 		return
 	pitir.sevin("sekil")
+	get_tree().call_group("canlilik", "konfeti")
 	for b in bosluklar:
 		var d: Sprite2D = b["dolu"]
 		var tw := d.create_tween()
