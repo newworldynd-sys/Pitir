@@ -268,7 +268,7 @@ Workshop. [short pause] Forest. [short pause] Square. [short pause] Triangle. [s
 Atölye. [short pause] Orman. [short pause] Kare. [short pause] Üçgen. [short pause] Tavşan. [short pause] Sincap. [short pause] Kuş. [short pause] Kirpi. [short pause] Baykuş. [short pause] Yaprak. [short pause] Mantar.
 ```
 
-**Hayvan sesleri (Sound Effects, 6 yeni)**. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.
+**Hayvan sesleri (Sound Effects, 6 yeni)** — 22.12'de üretildi ve oyunda. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.
 
 | Dosya | Prompt | Süre |
 | --- | --- | --- |

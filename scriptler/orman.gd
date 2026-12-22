@@ -101,8 +101,8 @@ func _hayvana_dokun(h: Dictionary) -> void:
 	tw.parallel().tween_property(s, "scale", Vector2(o * 0.92, o * 1.1), 0.14)
 	tw.tween_property(s, "position:y", y, 0.2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(s, "scale", Vector2.ONE * o, 0.2)
-	SesYoneticisi.efekt_ya("hayvan_" + h["ad"], "pop", 0.08)
-	Kelimeler.soyle(h["ad"], 0.7)
+	var ses := SesYoneticisi.efekt_ya("hayvan_" + h["ad"], "pop", 0.08)
+	Kelimeler.soyle(h["ad"], ses.stream.get_length() + 0.2 if ses and ses.stream else 0.7)    # önce hayvanın sesi, sonra adı
 	if pitir.durum == pitir.Durum.DINLIYOR or pitir.durum == pitir.Durum.TEPKI:
 		pitir.ilgilen()
 

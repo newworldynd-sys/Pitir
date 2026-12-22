@@ -146,6 +146,10 @@ EFEKT_AYAR = {
     "fircalama": {"db": -23, "kes": (0.55, 1.13), "yumusak": .04, "hp": 200},  # 0,5 sn'de bir
     "sulama": {"db": -23, "kes": (0.15, 1.3), "yumusak": .12, "hp": 150},      # 0,9 sn'de bir
     "ruzgar": {"db": -23, "kes": (0.15, 1.5), "yumusak": .1, "hp": 150},
+    # orman hayvanları: baştaki sessizlik atılır, dokunuşla aynı anda duyulsun
+    "hayvan_kus": {"db": -19, "kes": (0.24, 1.46), "yumusak": .01}, "hayvan_baykus": {"db": -19, "kes": (0.24, 1.6), "yumusak": .01},
+    "hayvan_kurbaga": {"db": -18, "kes": (0.15, 0.56), "yumusak": .005}, "hayvan_sincap": {"db": -19, "kes": (0.44, 1.16), "yumusak": .01},
+    "hayvan_kirpi": {"db": -19, "kes": (0.17, 1.42), "yumusak": .01}, "hayvan_tavsan": {"db": -19, "kes": (0.28, 1.42), "yumusak": .01},
 }
 
 
