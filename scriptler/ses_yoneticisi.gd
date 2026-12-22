@@ -10,6 +10,9 @@ const EFEKT_YOLU := "res://ses/efekt/%s.ogg"
 const MUZIK_DB := -9.0     # normal müzik seviyesi
 const KISIK_DB := -26.0    # konuşma sırasında
 const EFEKT_KANAL := 8
+const PITIR_YOLU := "res://ses/pitir/%s.ogg"
+const PITIR_ARA_SN := 1.2          # Pıtır'ın iki tepki sesi arasında en az bu kadar boşluk
+const PITIR_AYNI_SN := 7.0         # aynı tepki sesi bu süre içinde yinelenmez
 
 var muzik_bus: int
 var efekt_bus: int
@@ -20,6 +23,10 @@ var _efektler: Array[AudioStreamPlayer] = []
 var _onbellek := {}
 var _kisik := false
 var _kis_tw: Tween
+var _pitir: AudioStreamPlayer
+var _pitir_bitis := -100.0
+var _pitir_son := {}               # tepki adı -> son çalındığı an
+var _pitir_no := {}                # tepki adı -> sıradaki kayıt
 
 
 func _ready() -> void:
@@ -31,6 +38,7 @@ func _ready() -> void:
 	_muzik_b = _oynatici("Muzik")
 	for i in EFEKT_KANAL:
 		_efektler.append(_oynatici("Efekt"))
+	_pitir = _oynatici("Efekt")
 
 
 func muzik(ad: String, gecis: float = 0.8) -> void:
@@ -85,6 +93,37 @@ func efekt(ad: String, perde_oynama: float = 0.08, ses_db: float = 0.0) -> Audio
 ## Yeni bir efekt dosyası konduysa onu, yoksa eldeki yakın sesi çalar.
 func efekt_ya(ad: String, yedek: String, perde_oynama: float = 0.08, ses_db: float = 0.0) -> AudioStreamPlayer:
 	return efekt(ad if _yukle(EFEKT_YOLU % ad) != null else yedek, perde_oynama, ses_db)
+
+
+## Pıtır'ın kelimesiz tepki sesi: ses/pitir/<ad>.ogg, <ad>_2.ogg, <ad>_3.ogg (sırayla kullanılır).
+## Kayıt yoksa false döner, çağıran eski efekti çalar. Kelime söylenirken ya da ses yeni çalmışken susar, true döner.
+func pitir_sesi(ad: String, ayni_sn: float = PITIR_AYNI_SN) -> bool:
+	var kayitlar := []
+	for ek in ["", "_2", "_3"]:
+		var s := _yukle(PITIR_YOLU % (ad + ek))
+		if s:
+			kayitlar.append(s)
+	if kayitlar.is_empty():
+		return false
+	var an := Time.get_ticks_msec() / 1000.0
+	if Kelimeler.mesgul() or _pitir.playing or an - _pitir_bitis < PITIR_ARA_SN or an - _pitir_son.get(ad, -100.0) < ayni_sn:
+		return true
+	var no: int = _pitir_no.get(ad, 0)
+	_pitir_no[ad] = no + 1
+	_pitir.stream = kayitlar[no % kayitlar.size()]
+	_pitir.pitch_scale = randf_range(0.97, 1.04)
+	_pitir.play()
+	_pitir_son[ad] = an
+	_pitir_bitis = an + _pitir.stream.get_length()
+	return true
+
+
+func pitir_konusuyor() -> bool:
+	return _pitir.playing
+
+
+func pitir_sus() -> void:
+	_pitir.stop()
 
 
 func muzigi_kis(kis: bool) -> void:

@@ -74,6 +74,7 @@ Metinler ve promptlar `belgeler/URETIM_LISTESI.md` → "ElevenLabs üretim liste
 ```
 python3 araclar/kelime_uret.py bol en kelimeler.mp3     # tek kaydı 20 kelimeye böler → ses/kelime/en/
 python3 araclar/kelime_uret.py efekt indirilenler/      # kırpar, yüksekliği dengeler → ses/efekt/
+python3 araclar/kelime_uret.py pitir tepkiler/         # Pıtır'ın kelimesiz tepkileri → ses/pitir/ (dosya yoksa eski sesler çalar)
 ```
 26 efektin kırpma, yükseklik ve perde ayarları `kelime_uret.py` → `EFEKT_AYAR` tablosundadır; bir efekti yenileyince önce oradaki `kes` değerini yeni kayda göre düzelt. Yeni kelime: `scriptler/kelimeler.gd` → `KELIMELER`. API anahtarını repoya koyma.
 

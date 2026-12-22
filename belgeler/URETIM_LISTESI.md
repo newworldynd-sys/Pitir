@@ -280,6 +280,23 @@ Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. İ
 
 Davul seslerinin başında boşluk olmamalı, yoksa ritim oyunu geç hissedilir; araç bunu kırpar. Müzik üretmek gerekmez: ana tema, ninni ve hareket oyunu müziği özgün beste olarak kodla yazıldı (araclar/muzik\_uret.py), dinlenip onaylanması bekleniyor.
 
+**3. Pıtır'ın kelimesiz tepkileri (Text to Speech)**
+
+Model Eleven v3 ya da v4, kelimelerle aynı ses (Bella), ayar Creative ya da Natural. Her satırı ayrı üret, beğendiğin iki okunuşu `selam.mp3` ve `selam_2.mp3` gibi kaydet. Hepsi aynı sesten çıkmalı, yoksa Pıtır her tepkide başka biri gibi duyulur. Kod hazır: dosyalar `python3 araclar/kelime_uret.py pitir klasor/` ile konunca kendiliğinden çalar.
+
+| Dosya | Metin | En uzun | Nerede çalar |
+| --- | --- | --- | --- |
+| selam | `[excited] Hiii!` | 0,8 sn | Açılış, uyanma |
+| sevinc | `[excited] Yaaay!` | 1,1 sn | Bir iş birlikte bitince, davulda |
+| saskin | `[gasps] Ooh!` | 0,7 sn | Şaşırınca |
+| merak | `[curious] Hmmm?` | 0,7 sn | Kaseye bakınca, bir şey gösterince |
+| lezzet | `[happy] Mmmm!` | 0,8 sn | Yiyip içince |
+| ihh | `[playfully grossed out] Bleh!` | 0,9 sn | Brokolide |
+| ce | `[giggling] Ta-daaa!` | 0,9 sn | Ce-e oyununda |
+| hoop | `[excited] Wheeee!` | 0,9 sn | Küvete atlayınca |
+| esneme | `[yawns] Aaahhh...` | 1,3 sn | Uykusu gelince |
+| ohh | `[sighs contentedly] Aaahh...` | 0,9 sn | Okşanınca, çiçek koklayınca |
+
 | Dosya | Prompt (Suno, ElevenLabs SFX vb.) | Öncelik | Durum |
 | --- | --- | --- | --- |
 | muzik\_ana.ogg | `Instrumental children's game background loop, cheerful marimba and glockenspiel melody, soft ukulele chords, light shaker, 100 BPM, C major, gentle and warm, no vocals, seamless loop, 60 seconds` | P1 | Hazır |

@@ -9,6 +9,8 @@ Kelime listesi scriptler/kelimeler.gd içinden okunur. Proje klasöründe çalı
       Ayrı ayrı indirilmiş dosyaları işler (apple.mp3, ball.mp3 ... / elma.mp3, dis_fircasi.mp3 ...).
   python3 araclar/kelime_uret.py efekt klasor/
       ElevenLabs'ten indirilen efektleri (kikirdama.mp3, yaprak.mp3 ...) kırpıp dengeler ve ses/efekt/ içine koyar.
+  python3 araclar/kelime_uret.py pitir klasor/
+      Pıtır'ın kelimesiz tepkilerini (selam.mp3, selam_2.mp3, sevinc.mp3 ...) kırpar, dengeler, ses/pitir/ içine koyar.
   ELEVENLABS_API_KEY=... python3 araclar/kelime_uret.py uret en VOICE_ID [model]
       Hepsini ElevenLabs API ile üretir. Anahtarı koda ya da repoya yazma.
 
@@ -165,7 +167,32 @@ def efektler(klasor):
         yaz(x, "", ad, "ses/efekt", a.get("db", -20), a.get("don", 0))
 
 
+# Pıtır'ın tepkileri: en uzun süre (sn), poz bitmeden ses bitsin diye. Perde hepsinde aynı olmalı ki tek karakter duyulsun.
+PITIR_SURE = {"selam": 0.9, "sevinc": 1.2, "saskin": 0.8, "merak": 0.8, "lezzet": 0.9, "ihh": 1.0, "ce": 1.0,
+              "hoop": 1.0, "esneme": 1.4, "ohh": 1.0}
+PITIR_HIZ = 1.0
+
+
+def pitir(klasor):
+    gelen = set()
+    for f in sorted(os.listdir(klasor)):
+        ad, uz = os.path.splitext(f)
+        tur = re.sub(r"_[23]$", "", ad)
+        if uz.lower() not in (".mp3", ".wav", ".ogg", ".m4a") or tur not in PITIR_SURE:
+            continue
+        x = hizla(oku(os.path.join(klasor, f)), PITIR_HIZ)
+        db, n = zarf(x)
+        x = x[np.nonzero(db > -35)[0][0] * n:][:int((PITIR_SURE[tur] - .1) * HZ)]
+        g = int(.08 * HZ)
+        x[-g:] *= np.linspace(1, 0, g)
+        yaz(x, "", ad, "ses/pitir", -18)
+        gelen.add(tur)
+    print("Eksik: " + (", ".join(a for a in PITIR_SURE if a not in gelen) or "yok"))
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "pitir":
+        return pitir(sys.argv[2])
     if len(sys.argv) == 3 and sys.argv[1] == "efekt":
         return efektler(sys.argv[2])
     if len(sys.argv) < 3 or sys.argv[1] not in ("metin", "bol", "isle", "uret") or sys.argv[2] not in ("en", "tr"):

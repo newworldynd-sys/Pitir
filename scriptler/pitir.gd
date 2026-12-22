@@ -364,6 +364,7 @@ func _notification(what: int) -> void:
 
 func _duraklat() -> void:
 	Kelimeler.sus()
+	SesYoneticisi.pitir_sus()
 	if duraklatildi_mi:
 		return
 	duraklatildi_mi = true
@@ -552,7 +553,7 @@ func _sonra_dinle(sure: float) -> void:
 func _selamla() -> void:
 	durum = Durum.TEPKI
 	_gorsel(konusuyor_tex)
-	SesYoneticisi.efekt("yildiz", 0.0, -4.0)
+	SesYoneticisi.efekt("yildiz", 0.0, -8.0 if SesYoneticisi.pitir_sesi("selam") else -4.0)
 	var tw := _yeni_hareket()
 	for i in 2:
 		tw.tween_property(govde, "scale", temel_olcek * Vector2(1.08, 0.92), 0.09)
@@ -624,6 +625,7 @@ func gidiklan() -> void:
 func sasir() -> void:
 	_tepki(kare("sasirma", dinliyor_tex), 0.9, _zipla, "sasirma")
 	SesYoneticisi.efekt("pop", 0.1)
+	SesYoneticisi.pitir_sesi("saskin")
 	_parcacik("unlem", _px(kafa_ustu + Vector2(150, 0)), Vector2(0, -40), 0.9, 0.55)
 
 
@@ -654,6 +656,7 @@ func ye(ad: String) -> void:
 	SesYoneticisi.efekt("citir", 0.05)
 	_kirintilar()
 	beslendi.emit(ad)
+	_gec_ses("lezzet", 1.25)
 
 
 func _kirintilar() -> void:
@@ -666,6 +669,7 @@ func _kirintilar() -> void:
 ## Brokoli: komik surat, sonra ya dener ya kenara koyar. İkisi de nötr; ödül ya da üzüntü yok.
 func _brokoli() -> void:
 	_tepki(kare("brokoli_yuz", dinliyor_tex), 2.4, _hmm, "brokoli")
+	_gec_ses("ihh", 0.95)          # önce "broccoli" kelimesi duyulsun
 	var b := _agizda_tut("brokoli")
 	if kare("brokoli_yuz", null):
 		b.visible = false                        # brokoli karenin içinde
@@ -707,6 +711,19 @@ func _hmm() -> void:
 	tw.tween_property(govde, "rotation", 0.0, 0.2)
 
 
+## Tepkinin ortasında çıkan ses. Bu arada başka bir şey başladıysa çıkmaz.
+func _gec_ses(ad: String, gecikme: float) -> void:
+	var benim := sira
+	await get_tree().create_timer(gecikme).timeout
+	# nesnenin adı söyleniyorsa bitmesini kısa süre bekler
+	for i in 8:
+		if not Kelimeler.mesgul():
+			break
+		await get_tree().create_timer(0.1).timeout
+	if benim == sira and durum == Durum.TEPKI and not duraklatildi_mi:
+		SesYoneticisi.pitir_sesi(ad)
+
+
 ## Mutfakta birlikte yapılan içeceğin tadına bakar.
 func tat(renk: Color) -> void:
 	etkilesim()
@@ -714,6 +731,7 @@ func tat(renk: Color) -> void:
 		return
 	icecek_ust.modulate = renk
 	_tepki(kare("icme", goz_kapali_tex), 1.8, _cignem, "tat")
+	_gec_ses("lezzet", 0.7)
 	SesYoneticisi.efekt("yildiz", 0.0, -4.0)
 	for i in 4:
 		_parcacik("kalp", _px(Vector2(randf_range(400, 620), 250)), Vector2(randf_range(-70, 70), -230), 1.2, 0.4, 0.0, 0.3 + i * 0.15)
@@ -853,7 +871,9 @@ func _bosta_bir_sey_yap() -> void:
 		return
 	son_bosta = secenek.pick_random() if not secenek.is_empty() else ""
 	match son_bosta:
-		"gosterme": _tepki(kare("gosterme", null), 1.8, _zipla, "gosterme")
+		"gosterme":
+			_tepki(kare("gosterme", null), 1.8, _zipla, "gosterme")
+			SesYoneticisi.pitir_sesi("merak")
 		"oturma": _tepki(kare("oturma", null), 7.0, _esneme_hareketi, "oturma")
 		"saklanma":
 			ce_hakki = 3
@@ -874,7 +894,8 @@ func saklan() -> void:
 
 func _ce() -> void:
 	_tepki(kare("sevinc", gidiklanma_tex), 1.2, _zipla, "ce")
-	SesYoneticisi.efekt("kikirdama", 0.08)
+	if not SesYoneticisi.pitir_sesi("ce", 1.0):
+		SesYoneticisi.efekt("kikirdama", 0.08)
 	_patlama("yildiz", 5, Vector2(512, 330), 260.0, 0.7, 0.28)
 	if ce_hakki <= 0:
 		return
@@ -888,6 +909,7 @@ func _ce() -> void:
 func atla(hedef: Vector2, sure: float, tepede: Callable) -> void:
 	_konumu_birak()
 	_tepki(kare("sevinc", konusuyor_tex), sure + 0.35, _zipla, "atlama")
+	SesYoneticisi.pitir_sesi("hoop")
 	var bas := position
 	var tepe := Vector2(lerpf(bas.x, hedef.x, 0.5), minf(bas.y, hedef.y) - 330.0)
 	konum_tw = create_tween()
@@ -902,7 +924,8 @@ func esne() -> void:
 	if durum != Durum.DINLIYOR:
 		return
 	_tepki(kare("esneme", goz_kapali_tex), 1.4, _esneme_hareketi, "esneme")
-	SesYoneticisi.efekt("mirlama", 0.0, -6.0)
+	if not SesYoneticisi.pitir_sesi("esneme"):
+		SesYoneticisi.efekt("mirlama", 0.0, -6.0)
 	uykulu = true
 
 
@@ -939,6 +962,7 @@ func ilgilen() -> void:
 	etkilesim()
 	if durum == Durum.DINLIYOR or durum == Durum.TEPKI:
 		_tepki(dinliyor_tex, 0.8, _zipla, "ilgilenme")
+		SesYoneticisi.pitir_sesi("merak", 20.0)     # her malzemede yinelenmesin
 
 
 ## Karıştırırken neşeyle izler.
@@ -1106,7 +1130,7 @@ func sevin(ad: String) -> void:
 	if durum == Durum.UYKU:
 		return
 	_tepki(kare("sevinc", gidiklanma_tex), 1.3, _zipla, ad)
-	SesYoneticisi.efekt("yildiz", 0.0, -3.0)
+	SesYoneticisi.efekt("yildiz", 0.0, -8.0 if SesYoneticisi.pitir_sesi("sevinc") else -3.0)
 	_patlama("yildiz", 7, Vector2(512, 380), 300.0, 0.9, 0.3)
 
 
@@ -1124,6 +1148,7 @@ func kokla() -> void:
 		hapsir()
 		return
 	_tepki(goz_kapali_tex, 1.3, _esneme_hareketi, "koklama")
+	_gec_ses("ohh", 0.3)
 	for i in 3:
 		_parcacik("kalp", _px(Vector2(randf_range(400, 620), 230)), Vector2(randf_range(-60, 60), -220), 1.2, 0.4, 0.0, i * 0.2)
 
@@ -1214,6 +1239,7 @@ func uyan() -> void:
 	SesYoneticisi.muzik("muzik_ana", 1.0)
 	_patlama("yildiz", 6, Vector2(512, 330), 280.0, 0.8, 0.3)
 	_tepki(normal_tex, 0.9, _zipla, "uyanma")
+	SesYoneticisi.pitir_sesi("selam")
 	uyandi.emit()
 	OyunDurumu.kozmetik_ac("atki")
 
@@ -1238,7 +1264,7 @@ func _oksanma_bitti() -> void:
 	govde.rotation = 0.05
 	tw.tween_property(govde, "rotation", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
 	_gorsel(normal_tex)
-	_sonra_dinle(0.4)
+	_sonra_dinle(1.1 if SesYoneticisi.pitir_sesi("ohh") else 0.4)
 	OyunDurumu.kozmetik_ac("can_tasma")
 
 
@@ -1300,7 +1326,7 @@ func ritim_sevin() -> void:
 	if durum != Durum.RITIM:
 		return
 	_gorsel(kare("sevinc", gidiklanma_tex))
-	SesYoneticisi.efekt("yildiz", 0.0, -3.0)
+	SesYoneticisi.efekt("yildiz", 0.0, -8.0 if SesYoneticisi.pitir_sesi("sevinc") else -3.0)
 	var tw := _yeni_hareket()
 	for i in 2:
 		tw.tween_property(govde, "rotation", 0.08, 0.12)
@@ -1442,6 +1468,7 @@ func _sapka_dusur() -> void:
 func _sapkaya_bak() -> void:
 	if durum == Durum.TEPKI or durum == Durum.DINLIYOR:
 		_tepki(kare("merak_yana", dinliyor_tex), 1.0, _zipla, "sapkaya_bakma")
+		SesYoneticisi.pitir_sesi("merak")
 
 
 ## Küçük macera: rüzgâr şapkayı alıp bir yere kondurur. Çocuk dokunursa şapka geri uçar;
