@@ -1,0 +1,180 @@
+extends Node
+## Oyun ilerlemesi ve kayıt. Autoload adı: OyunDurumu
+## Kaydedilenler yalnızca oyun ilerlemesidir: ziyaret sayısı, açılan kozmetikler, üretimler,
+## etkinlik sayaçları. Ses, konuşma içeriği, kimlik ya da zaman damgalı davranış geçmişi tutulmaz.
+## Uygulama kapalıyken hiçbir şey azalmaz (GDD D02).
+
+signal degisti
+signal sifirlandi
+signal kozmetik_acildi(ad: String)
+
+const YOL := "user://kayit.json"
+const YEDEK := "user://kayit.yedek.json"      # bir önceki geçerli kayıt
+const GECICI := "user://kayit.gecici.json"    # yazılırken; ancak doğrulanınca asıl dosyanın yerine geçer
+const BOZUK := "user://kayit.bozuk.json"      # okunamayan kayıt silinmez, kenara alınır
+const SURUM := 2
+const BASTA_ACIK := ["kasket", "papyon", "gozluk_yuvarlak"]
+const KAYIT_GECIKME := 2.0
+
+var veri := {}
+var _kayit_bekliyor := false
+var _sayac := 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	yukle()
+	veri["ziyaret"] = int(veri.get("ziyaret", 0)) + 1
+	kaydet()
+
+
+func _varsayilan() -> Dictionary:
+	return {
+		"surum": SURUM,
+		"ziyaret": 0,
+		"kozmetik_acik": BASTA_ACIK.duplicate(),
+		"giyilen": {"sapka": "kasket", "gozluk": "", "boyun": ""},
+		"balonlar": [],                # odada duran balonlar
+		"uretimler": [],
+		"saksilar": [],                # [{"asama": 0..4, "renk": 0..5}] x3
+		"esyalar": [],                 # odalarda duran ya da taşınan eşyalar (esyalar.gd)
+		"sepet": {"yer": "bahce", "icerik": []},   # meyve sepeti (bag.gd)
+		"cicekler": [],                # çimene ekilenler: [{"x", "y", "renk"}]
+		"etkinlik": {},                # ör. {"ritim": 3}; yalnızca kişiselleştirme için, ebeveyn sıfırlayabilir
+	}
+
+
+func yukle() -> void:
+	veri = _varsayilan()
+	var okunan = _oku(YOL)
+	if okunan == null:
+		if FileAccess.file_exists(YOL):
+			DirAccess.rename_absolute(YOL, BOZUK)
+		# asıl dosya yoksa ya da bozuksa: yazımı bitmiş ama yerine geçememiş kayıt, sonra bir önceki kayıt
+		for y in [GECICI, YEDEK]:
+			okunan = _oku(y)
+			if okunan != null:
+				push_warning("Kayıt %s dosyasından geri yüklendi." % y)
+				break
+	if okunan == null:
+		return
+	okunan = _goc(okunan)
+	for k in okunan:
+		veri[k] = okunan[k]
+
+
+## Geçerli bir kayıt sözlüğü ya da null.
+func _oku(yol: String) -> Variant:
+	if not FileAccess.file_exists(yol):
+		return null
+	var j := JSON.new()                # bozuk dosya beklenen bir durum: konsola hata basmaz
+	if j.parse(FileAccess.get_file_as_string(yol)) != OK or typeof(j.data) != TYPE_DICTIONARY or not j.data.has("surum"):
+		return null
+	return j.data
+
+
+## Eski sürüm kayıtlarını yeni biçime taşır.
+func _goc(eski: Dictionary) -> Dictionary:
+	# JSON sayıları ondalıklı okur; tam sayı alanlarını düzelt
+	eski["surum"] = int(eski.get("surum", 0))
+	eski["ziyaret"] = int(eski.get("ziyaret", 0))
+	if eski["surum"] < 2:
+		# 1 → 2: tek şapka yerine üç yuva; açılmış hiçbir şey kaybolmaz
+		if typeof(eski.get("giyilen")) == TYPE_STRING:
+			eski["giyilen"] = {"sapka": eski["giyilen"], "gozluk": "", "boyun": ""}
+		var acik: Array = eski.get("kozmetik_acik", [])
+		for ad in BASTA_ACIK:
+			if ad not in acik:
+				acik.append(ad)
+		eski["kozmetik_acik"] = acik
+		eski["surum"] = 2
+	return eski
+
+
+func ziyaret() -> int:
+	return int(veri.get("ziyaret", 1))
+
+
+func giyilen(yuva: String) -> String:
+	return str(veri["giyilen"].get(yuva, ""))
+
+
+func giy(yuva: String, ad: String) -> void:
+	veri["giyilen"][yuva] = ad
+	kaydet()
+
+
+func kozmetik_ac(ad: String) -> bool:
+	var liste: Array = veri.get("kozmetik_acik", [])
+	if ad in liste:
+		return false
+	liste.append(ad)
+	veri["kozmetik_acik"] = liste
+	kaydet()
+	kozmetik_acildi.emit(ad)
+	return true
+
+
+## Çocuğun yaptığı bir şeyi kalıcı olarak saklar (içecek, saksı, oyuncak...). Hiçbir şey zamanla kaybolmaz.
+func uretim_ekle(kayit: Dictionary) -> void:
+	var u: Array = veri.get("uretimler", [])
+	u.append(kayit)                   # eskiler sessizce silinmez; yalnızca ebeveyn sıfırlar
+	veri["uretimler"] = u
+	kaydet()
+
+
+func etkinlik_say(ad: String) -> void:
+	var e: Dictionary = veri.get("etkinlik", {})
+	e[ad] = int(e.get(ad, 0)) + 1
+	veri["etkinlik"] = e
+	kaydet()
+
+
+## Gecikmeli kayıt: art arda değişiklikler tek yazıma toplanır.
+func kaydet() -> void:
+	_kayit_bekliyor = true
+	_sayac = KAYIT_GECIKME
+	degisti.emit()
+
+
+func kaydet_simdi() -> void:
+	_kayit_bekliyor = false
+	# Önce geçici dosyaya yaz ve geri oku; sağlamsa eskisini yedeğe alıp yerine koy.
+	# Yazarken uygulama kapansa ya da disk dolsa bile elde en az bir geçerli kayıt kalır.
+	var f := FileAccess.open(GECICI, FileAccess.WRITE)
+	if f == null:
+		push_warning("Kayıt yazılamadı: %s" % FileAccess.get_open_error())
+		return
+	f.store_string(JSON.stringify(veri, "\t"))
+	f.close()
+	if _oku(GECICI) == null:
+		push_warning("Kayıt doğrulanamadı; önceki kayıt korunuyor.")
+		return
+	if FileAccess.file_exists(YOL):
+		DirAccess.rename_absolute(YOL, YEDEK)
+	DirAccess.rename_absolute(GECICI, YOL)
+
+
+func sifirla() -> void:
+	veri = _varsayilan()
+	veri["ziyaret"] = 1
+	kaydet_simdi()
+	for y in [YEDEK, BOZUK, GECICI]:       # ebeveyn sıfırladıysa eski kayıt geri gelmesin
+		if FileAccess.file_exists(y):
+			DirAccess.remove_absolute(y)
+	degisti.emit()
+	sifirlandi.emit()
+
+
+func _process(delta: float) -> void:
+	if _kayit_bekliyor:
+		_sayac -= delta
+		if _sayac <= 0.0:
+			kaydet_simdi()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
+			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if _kayit_bekliyor:
+			kaydet_simdi()

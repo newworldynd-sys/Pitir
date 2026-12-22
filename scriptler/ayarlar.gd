@@ -1,0 +1,60 @@
+extends Node
+## Ebeveyn ayarları. Autoload adı: Ayarlar
+## Yalnızca ebeveyn kapısının arkasından değiştirilir; user://ayarlar.cfg dosyasında tutulur.
+
+signal degisti
+
+const YOL := "user://ayarlar.cfg"
+
+var muzik := true
+var efekt := true
+var kelime_dili := "en"       # Pıtır nesne adlarını bu dilde söyler: "en", "tr", "" = kapalı
+var mikrofon := true          # ses taklidi
+var az_hareket := false       # sallanma/titreme yumuşar, parçacıklar azalır
+var oturarak := false         # hareket oyunu oturarak yapılabilen hareketlerle
+var sure_siniri := 0          # dakika; 0 = sınırsız. Dolunca Pıtır esneyip uyur.
+
+
+func _ready() -> void:
+	yukle()
+	# SesYoneticisi kendi bus'larını _ready'de kurar; uygulamayı bir kare sonra yap
+	uygula.call_deferred()
+
+
+func yukle() -> void:
+	var c := ConfigFile.new()
+	if c.load(YOL) != OK:
+		return
+	muzik = c.get_value("ses", "muzik", true)
+	efekt = c.get_value("ses", "efekt", true)
+	mikrofon = c.get_value("ses", "mikrofon", true)
+	kelime_dili = str(c.get_value("ses", "kelime_dili", "en"))
+	if kelime_dili not in ["en", "tr", ""]:
+		kelime_dili = ""
+	az_hareket = c.get_value("erisim", "az_hareket", false)
+	oturarak = c.get_value("erisim", "oturarak", false)
+	sure_siniri = int(c.get_value("sure", "sinir_dk", 0))
+
+
+func kaydet() -> void:
+	var c := ConfigFile.new()
+	c.set_value("ses", "muzik", muzik)
+	c.set_value("ses", "efekt", efekt)
+	c.set_value("ses", "mikrofon", mikrofon)
+	c.set_value("ses", "kelime_dili", kelime_dili)
+	c.set_value("erisim", "az_hareket", az_hareket)
+	c.set_value("erisim", "oturarak", oturarak)
+	c.set_value("sure", "sinir_dk", sure_siniri)
+	c.save(YOL)
+	uygula()
+
+
+func uygula() -> void:
+	var m := AudioServer.get_bus_index("Muzik")
+	if m != -1:
+		AudioServer.set_bus_mute(m, not muzik)
+	for ad in ["Efekt", "Pitir"]:
+		var e := AudioServer.get_bus_index(ad)
+		if e != -1:
+			AudioServer.set_bus_mute(e, not efekt)
+	degisti.emit()

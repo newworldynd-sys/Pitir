@@ -1,0 +1,29 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scriptler/pitir.gd" id="1"]
+[ext_resource type="Texture2D" path="res://gorseller/karakter/normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://gorseller/karakter/goz_kapali.png" id="3"]
+[ext_resource type="Texture2D" path="res://gorseller/karakter/dinliyor.png" id="4"]
+[ext_resource type="Texture2D" path="res://gorseller/karakter/konusuyor.png" id="5"]
+[ext_resource type="Texture2D" path="res://gorseller/karakter/gidiklanma.png" id="6"]
+[ext_resource type="Texture2D" path="res://gorseller/karakter/hapsirma.png" id="7"]
+[ext_resource type="Texture2D" path="res://gorseller/karakter/yemek.png" id="8"]
+[ext_resource type="Texture2D" path="res://gorseller/karakter/uyku.png" id="9"]
+
+[node name="Pitir" type="Node2D"]
+script = ExtResource("1")
+normal_tex = ExtResource("2")
+goz_kapali_tex = ExtResource("3")
+dinliyor_tex = ExtResource("4")
+konusuyor_tex = ExtResource("5")
+gidiklanma_tex = ExtResource("6")
+hapsirma_tex = ExtResource("7")
+yemek_tex = ExtResource("8")
+uyku_tex = ExtResource("9")
+
+[node name="Nefes" type="Node2D" parent="."]
+
+[node name="Govde" type="Sprite2D" parent="Nefes"]
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("2")
+offset = Vector2(8, -474)

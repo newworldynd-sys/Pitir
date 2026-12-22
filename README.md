@@ -1,0 +1,123 @@
+# Pıtır
+
+3-7 yaş çocuklar için, sesini taklit eden ve dokununca tepki veren sanal dost oyunu. Godot 4.4+, Android öncelikli.
+Tasarım dokümanı: `belgeler/GDD.md`
+
+## Çalıştırma
+Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
+
+## Şu an oynanabilir olanlar
+| Etkileşim | Tepki |
+| --- | --- |
+| Açılış | Pıtır her seferinde aynı sevinçle karşılar (ne kadar ara verilmiş olursa olsun) |
+| Davul | **Karşılıklı ritim:** çocuk çalar, Pıtır taklit eder; bazen kendi ritmini önerip bekler. Aynı sayıda vuruşla cevap gelirse sevinç dansı. Puan, yanlış, geri sayım yok |
+| Boşta | Nefes, göz kırpma, sallanma; bir kez kendiliğinden ritim daveti (cevapsız kalırsa tekrar etmez) |
+| Konuş, sus | Pıtır sesini tiz tekrar eder, ağzı sesle oynar; müzik otomatik kısılır |
+| Buruna dokun | Ağırlıklı, art arda tekrarsız tepki: hapşırma, şaşkınlık, kıkırdama, kaşıma, burnu kapatma |
+| Hapşırık zinciri | Şapka uçup yere düşer → Pıtır şapkaya bakar → çocuk dokunursa şapka kafaya geri zıplar |
+| Göbeğe dokun | Kıkırdar, titrer, kalpler |
+| Kafaya dokun / sürükle | Şaşırır / gözlerini kapatıp mırlar, kalpler |
+| Elma | Çıtır çıtır yer, kırıntı düşer |
+| Ay | Işık kararır, ninni, uyur, horlar, Zzz; dokununca ya da davulla uyanır |
+| Arka plana geçiş | Mikrofon, kayıt ve sesler hemen durur; dönüşte temiz başlar |
+| Odalar | Yatak odası ↔ mutfak ↔ banyo ↔ bahçe: kenardaki oka dokun, Pıtır zıplayarak yürür; uyurken oda değişmez |
+| Mutfak tepsisi | Yiyeceğe **dokun** → Pıtır'a uçar ve yenir; **sürükle** → kaseye ya da Pıtır'a bırak |
+| Brokoli | Komik surat; Pıtır ya dener ya kenara koyar, ikisi de nötr |
+| Birlikte tarif | Kaseye 3 malzeme (ya da 1-2 koyup kaseye dokun) → Pıtır karıştırır → renkleri karışan içecek → tadına bakar → bardak rafa konur ve kalıcı durur (son 3) |
+| Banyo | Pıtır odaya girince küvete atlar. Araçları **sürükle** ya da **dokun**: sabun köpük biriktirir (çoğalınca köpükten şapka), duş köpüğü ve lekeleri temizler, havlu kurular, ördek yüzer ve vıklar |
+| Diş Fırçala | Banyoda fırçaya dokun: dişleri sürükleyerek ya da dokunarak parlat. Kum saati = 2 dakikalık eşlik modu, çocuk aynı anda kendi dişini fırçalar |
+| Bahçe | Saksıya tohum ek, sula (her sulamada bir aşama), çiçek açsın; saksıyı boya; tohumu çimene bırakınca serbest çiçek; kelebeğe, rüzgâr gülüne, topa ve çiçeğe dokun |
+| Karşılıklı top | Bahçede topa dokun ya da fırlat: Pıtır tutar, kafa atar ya da havaya atıp yakalar, geri atar |
+| Ortak tarif | İlk malzemeyi koyup bekle: Pıtır da bir malzeme gösterip kaseye atar (iki tarifte bir) |
+| Karşılıklı köpük | Pıtır'ı köpürtüp dur: üç köpük üfler, patlatınca yeniden üfler (en çok 3 tur) |
+| Ce-e | Pıtır boştayken bazen gözlerini kapatır; dokun, "ce" yapsın |
+| Saksı taşıma | Açan çiçeği Pıtır'a sürükle (ya da iki kez dokun); başka odada pencereye ya da rafa koyar |
+| Meyve Bağı | Bahçedeki ağaca dokun: elma ve armut düşer; çileği çimenden kopar. Dokun ya da sürükle, sepete girsin. Dolu sepete dokun: Pıtır mutfağa taşır, meyveleri oradan kaseye ya da Pıtır'a ver |
+| Uçan şapka | Bahçede sakin bir anda rüzgâr şapkayı uçurur; dokun, geri gelsin. Dokunmazsan Pıtır kendisi alır |
+| Saklanan ördek | Ördek küvetteyken Pıtır'ı köpürt ve bekle: ördek bir köpüğün arkasına saklanır, köpükleri patlatıp bul |
+| Kelimeler | Pıtır, dokunulan nesnenin adını bir kez söyler (20 kelime, dakikada en çok 4). Ebeveyn ayarı: İngilizce, Türkçe, kapalı. Ses dosyası yoksa sessiz geçer |
+| Yürüme | Zemine dokun: Pıtır oraya yürür; saksıya ve rüzgâr gülüne uzanır |
+| Leke | Sulama Pıtır'a çamur sıçratır, banyo temizler. Oturumla birlikte silinir |
+| Gardrop | Yatak odasında dolap düğmesi: dokun giy, tekrar dokun çıkar. 12 parça; kalanlar ilgili etkinlik bir kez yapılınca hediye gelir |
+| Balonlar | Balon düğmesine basılı tut, şişsin; bırak, tavana uçsun ve odada kalsın (en çok 10). Balona dokununca patlar. Açılan şeritten şekil ve renk seçilir |
+| Pıtır'la Hareket | Müzikle 8 hareket, çocuk karşısında eşlik eder; telefona dokunmak gerekmez. Ebeveyn ayarında "oturarak" seçeneği var |
+| Hatıra albümü | Sol üstteki defter: yapılan içecekler ve çiçekler. Boş yuva ya da sayaç yok |
+| Hafif ihtiyaçlar | Oturum içinde bir kez: açlıkta mutfak oku/tepsi parlar, uzun uyanıklıkta esner ve ay parlar. Kapalıyken hiçbir şey azalmaz |
+| Ebeveyn kapısı | Sağ üstteki dişliye 3 sn basılı tut → yazıyla verilen çarpımın sonucunu gir (3 yanlışta 30 sn kapanır) → müzik, efekt, mikrofon, az hareket, günlük süre sınırı, ilerlemeyi sıfırla |
+| Günlük süre sınırı | Dolunca Pıtır yatak odasına döner, esner ve uyur. Kapatıp açmak sıfırlamaz (`user://sure.cfg`); gece yarısı ya da ebeveyn süreyi uzatınca uyandırılabilir |
+
+## Klasörler
+```
+sahneler/   ana.tscn, pitir.tscn
+scriptler/  pitir.gd (karakter), ritim_oyunu.gd, mutfak.gd, banyo.gd, bahce.gd, esyalar.gd (odalar arası eşya), bag.gd (meyve bağı ve sepet), album.gd, gardrop.gd,
+            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, ebeveyn_kapisi.gd, ana.gd,
+            oyun_durumu.gd + ayarlar.gd + ses_yoneticisi.gd + kelimeler.gd (autoload)
+gorseller/  karakter/, odalar/, efektler/, ikonlar/, kozmetik/, yiyecek/, mutfak/, banyo/, bahce/, balon/, dis/
+ses/        muzik/, efekt/, LISANS.md
+araclar/    hizala.py, sapka_dene.py, ses_uret.py, efekt_ciz.py, mutfak_ciz.py,
+            banyo_bahce_ciz.py, kozmetik_ciz.py, dis_ciz.py, paket_isle.py, paket2_isle.py, kelime_uret.py, muzik_uret.py  (Godot dışı, Python 3)
+belgeler/   GDD.md, TASARIM_ONERILERI_V1.md, PITIR_TASARIM_ONERILERI_V2.md, PITIR_TASARIM_ONERILERI_V3.md, URETIM_LISTESI.md
+```
+
+## Odalar arası eşya eklemek
+Eşyalar `OyunDurumu.veri["esyalar"]` içinde tek listede durur: `{"tur", "renk", "oda", "yer"}`, `oda = -1` Pıtır'ın elinde demektir. Durabilecekleri yerler `esyalar.gd` → `YERLER`. Yeni tür için `_yap()` içine çizimini ekle.
+
+## Araçlar
+- `python3 araclar/paket_isle.py <paket>/gorseller gorseller` – Codex'ten gelen ham görsel paketini oyunun boyut, hiza ve katmanlarına çevirir. Karakter kareleri, küvet, saksı, rüzgâr gülü ve bardak burada işlenir; ham dosyaları elle kopyalamak yerine bunu kullan. `paket2_isle.py` aynı işi ikinci (21'lik) paket için yapar.
+- `python3 araclar/hizala.py yeni_kare.png --cikis gorseller/karakter` – Codex'ten gelen yeni karakter karesini ayak tabanına göre hizalar (şeffaf arka plan gerekir). Gerekenler: `pip install pillow opencv-python numpy`
+- `python3 araclar/muzik_uret.py ses/muzik` – oyunun üç müziğini üretir: ana tema, aynı ezgiden ninni ve hareket oyunu sürümü (ffmpeg, numpy, scipy). Ezgi ve akorlar dosyada düz yazıyla durur, değiştirip yeniden çalıştırılabilir. `muzik_oyun` 124 vuruşta kalmalı.
+- `python3 araclar/ses_uret.py ses` – prototip efektleri yeniden üretir; ElevenLabs efektlerini koyduktan sonra çalıştırma, üstüne yazar.
+- `python3 araclar/efekt_ciz.py gorseller` – parçacık, ikon ve kozmetik dokularını yeniden çizer (cairocffi).
+
+## ElevenLabs sesleri
+Metinler ve promptlar `belgeler/URETIM_LISTESI.md` → "ElevenLabs üretim listesi". İndirdikten sonra proje klasöründe:
+```
+python3 araclar/kelime_uret.py bol en kelimeler.mp3     # tek kaydı 20 kelimeye böler → ses/kelime/en/
+python3 araclar/kelime_uret.py efekt indirilenler/      # kırpar, yüksekliği dengeler → ses/efekt/
+```
+26 efektin kırpma, yükseklik ve perde ayarları `kelime_uret.py` → `EFEKT_AYAR` tablosundadır; bir efekti yenileyince önce oradaki `kes` değerini yeni kayda göre düzelt. Yeni kelime: `scriptler/kelimeler.gd` → `KELIMELER`. API anahtarını repoya koyma.
+
+## Ayarlar (Pitir düğümü → Inspector)
+- Ses taklidi tepki vermiyorsa `esik_db` düşür (-40). Ortam gürültüsü otomatik öğrenilir; `gurultu_payi_db` konuşmanın gürültünün ne kadar üstünde olması gerektiğini belirler.
+- `tizlik` 1.5–1.8 arası en komiği.
+- Dokunma bölgeleri 1024x1024 görsel pikseli cinsinden.
+
+## Yeni oda eklemek
+Oda betiği `ARACLAR`, `arac_tut`, `arac_dokun`, `arac_birak`, `girildi`, `cikildi` sunar (örnek: `banyo.gd`). Odayı `ana.tscn`'de bir öncekinin 1080 piksel sağına koy, `ana.gd` içindeki `odalar`, `arka_planlar` ve `tepsiler`'e ekle; oklar ve tepsi kendiliğinden çalışır.
+
+Uyarı: `araclar/*_ciz.py` betikleri yer tutucuları yeniden çizer. Gerçek görselleri koyduktan sonra çalıştırırsan onların üstüne yazar.
+
+## Görsel ve ses üretimi
+Üretilecek her görsel ve ses, hazır promptu, boyutu ve önceliğiyle `belgeler/URETIM_LISTESI.md` içinde. Önce P0 satırlarından başla.
+
+## Oda yerleşimi
+Oda görseli değişirse etkileşim noktaları da taşınmalı (hepsi odanın 1080x1920 koordinatında):
+- Pıtır'ın ayakları: `pitir.gd` → `ZEMIN_Y` (1610)
+- Mutfak: kase (165, 868) `ana.tscn`, raf `mutfak.gd` → `RAF_YERLERI`; pencere ve raftaki saksı yerleri `esyalar.gd` → `YERLER`
+- Banyo: Pıtır'ın küvetteki yeri `banyo.gd` → `KUVET`; ön kenar `banyo/kuvet_on.png` oda görselinden kesilir
+- Bahçe: `bahce.gd` → saksı yerleri, `GUL_YERI`, `CIM`
+
+Prompt satırları `belgeler/URETIM_LISTESI.md` içinde.
+
+## Yeni karakter karesi eklemek
+Kareyi `hizala.py` ile hizalayıp doğru adla `gorseller/karakter/` içine koy. Şu adlar kendiliğinden kullanılır: `kasima`, `burun_kapatma`, `sevinc`, `ritim_vurus`, `sasirma`, `yemek_bos`, `icme`, `esneme`, `oksanma`, `merak_yana`, `alkis`.
+Şapka, gözlük ve boyun aksesuarının yeni pozda görünmesi için `pitir.gd` içindeki `KOZMETIK_YERI` tablosuna o pozun noktalarını ekle (önizleme: `araclar/sapka_dene.py`); eklenmezse o pozda gizlenirler.
+
+## Kayıt
+`user://kayit.json`: ziyaret sayısı, açılan kozmetikler, üretimler, etkinlik sayaçları. Ses, konuşma, kimlik ya da zaman damgalı geçmiş tutulmaz. Uygulama kapalıyken hiçbir şey azalmaz.
+Her kayıt önce `kayit.gecici.json` dosyasına yazılıp doğrulanır, bir önceki `kayit.yedek.json` olarak kalır. Bozulan kayıt `kayit.bozuk.json` adıyla kenara alınır ve yedekten devam edilir.
+
+## Android
+- Export → Android → Permissions → yalnızca **Record Audio**. İnternet iznini kapat.
+- Ses kaydı yalnızca bellekte tutulur, hiçbir yere gönderilmez.
+
+## Repo oluşturma (PC'de)
+```
+git init
+git add .
+git commit -m "Pıtır prototipi"
+git branch -M main
+git remote add origin <repo-adresi>
+git push -u origin main
+```
+Sesler ve görseller küçük olduğu için Git LFS şimdilik gerekmiyor.

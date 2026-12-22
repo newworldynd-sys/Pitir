@@ -1,0 +1,502 @@
+extends Node2D
+## Ana sahne: odalar (yatak odası ↔ mutfak ↔ banyo ↔ bahçe), odaya özel alt tepsiler (sürükle-bırak),
+## hatıra albümü, oturum içi hafif ihtiyaç ipuçları, ebeveyn süre sınırı.
+## Banyo ve bahçe betikleri ortak bir araç arayüzü sunar: ARACLAR, arac_tut, arac_dokun, arac_birak,
+## girildi, cikildi. Yeni oda eklemek için aynı arayüzü sunup ODALAR'a eklemek yeterlidir.
+
+const ODA_GENISLIK := 1080.0
+const GECIS_SURE := 0.9
+const SURE_YOLU := "user://sure.cfg"
+const ZEMIN_UST := 1290.0      # bunun altı zemin: dokununca Pıtır yürür
+const YURU_SOL := 380.0
+const YURU_SAG := 700.0
+const ODA_RESMI := ["yatak", "mutfak", "banyo", "bahce"]
+const ACLIK_SN := 240.0       # bu kadar süre yemeden oynanınca tek bir açlık ipucu (oturum içi)
+const UYKU_SN := 480.0        # bu kadar uyanık kalınca tek bir esneme ipucu
+const YIYECEK_DOKU := {
+	"elma": "res://gorseller/ikonlar/elma.png", "muz": "res://gorseller/yiyecek/muz.png",
+	"havuc": "res://gorseller/yiyecek/havuc.png", "sut": "res://gorseller/yiyecek/sut.png",
+	"brokoli": "res://gorseller/yiyecek/brokoli.png",
+}
+
+@onready var pitir = $Pitir
+@onready var kamera: Camera2D = $Kamera
+@onready var yatak_odasi: Sprite2D = $Odalar/YatakOdasi
+@onready var mutfak = $Odalar/Mutfak
+@onready var banyo = $Odalar/Banyo
+@onready var bahce = $Odalar/Bahce
+@onready var album = $Album
+@onready var esyalar = $Esyalar
+@onready var bag = $Bag
+@onready var gardrop = $Gardrop
+@onready var hareket = $Hareket
+@onready var dis = $DisFircalama
+@onready var balonlar = $Odalar/YatakOdasi/Balonlar
+@onready var balon_buton: Button = $UI/YatakButonlari/BalonButon
+@onready var hareket_buton: Button = $UI/YatakButonlari/HareketButon
+@onready var ui: CanvasLayer = $UI
+@onready var yatak_butonlari: Control = $UI/YatakButonlari
+@onready var uyku_buton: Button = $UI/YatakButonlari/UykuButon
+@onready var sag_ok: TextureButton = $UI/SagOk
+@onready var sol_ok: TextureButton = $UI/SolOk
+@onready var ebeveyn = $EbeveynKapisi
+
+var oda := 0                 # 0 yatak odası, 1 mutfak, 2 banyo, 3 bahçe
+var gecis := false
+var odalar := []             # oda betikleri / düğümleri, sırayla
+var arka_planlar := []
+var tepsiler := {}           # oda numarası -> HBoxContainer
+var tepsi: HBoxContainer     # mutfak tepsisi
+var balon_secim
+var oturum_sn := 0.0
+var gunluk_sn := 0.0         # bugün oyunun açık kaldığı süre; kapatıp açınca sürer, gece yarısı sıfırlanır
+var gun := ""
+var sure_kayit_sayac := 0.0
+var uyanik_sn := 0.0
+var son_yemek_sn := 0.0
+var aclik_ipucu := false
+var uyku_ipucu := false
+var sinir_doldu := false
+var parilti := {}
+
+var suruklenen: TextureRect
+var surukle_bas := Vector2.ZERO
+var surukle_zaman := 0.0
+var arac := ""               # elde tutulan banyo/bahçe aracı
+var arac_kaynak: TextureRect
+var arac_ekran := Vector2.ZERO
+var arac_onceki := Vector2.ZERO
+
+
+func _ready() -> void:
+	Ayarlar.uygula()
+	_sureyi_yukle()
+	uyku_buton.button_down.connect(_uyku)
+	odalar = [yatak_odasi, mutfak, banyo, bahce]
+	arka_planlar = [yatak_odasi, mutfak.get_node("Arkaplan"), banyo.get_node("Arkaplan"), bahce.get_node("Arkaplan")]
+	sag_ok.pressed.connect(func(): oda_degistir(oda + 1))
+	sol_ok.pressed.connect(func(): oda_degistir(oda - 1))
+	for ok in [sag_ok, sol_ok]:             # okun üstünde gidilecek odanın resmi
+		var r := TextureButton.new()
+		r.name = "OdaResmi"
+		r.ignore_texture_size = true
+		r.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		r.position = Vector2(2, -112)
+		r.size = Vector2(116, 116)
+		r.pressed.connect(func(): ok.pressed.emit())
+		ok.add_child(r)
+	pitir.yuruyebilir = _yuruyebilir
+	pitir.uyudu.connect(_uyudu)
+	pitir.uyandi.connect(_uyandi)
+	pitir.beslendi.connect(_beslendi)
+	pitir.duraklatildi.connect(_araci_birak)
+	$UI/YatakButonlari/GardropButon.pressed.connect(gardrop.ac)
+	hareket_buton.button_down.connect(_hareket)
+	hareket.bitti.connect(func(): hareket_buton.modulate = Color.WHITE)
+	banyo.fircala_istendi.connect(dis.ac)
+	balon_buton.button_down.connect(balonlar.bas)
+	balon_buton.button_up.connect(_balon_birakildi)
+	OyunDurumu.sifirlandi.connect(_balon_ikonu.call_deferred)
+	balonlar.balon_uctu.connect(_balon_ikonu)
+	balon_secim = preload("res://scriptler/balon_secim.gd").new()
+	yatak_butonlari.add_child(balon_secim)
+	balon_secim.kur(balonlar)
+	balon_secim.secildi.connect(_balon_ikonu)
+	balon_buton.button_down.connect(balon_secim.goster)
+	_balon_ikonu()
+	ebeveyn.bugun_dk = func() -> int: return int(gunluk_sn / 60.0)
+	for panel in [ebeveyn, album, gardrop]:
+		panel.acildi.connect(_panel_degisti)
+		panel.kapandi.connect(_panel_degisti)
+	Ayarlar.degisti.connect(_ayarlar_degisti)
+	tepsi = _tepsi_kur(YIYECEK_DOKU, _yiyecek_girdi)
+	tepsiler = {1: tepsi, 2: _tepsi_kur(banyo.ARACLAR, _arac_girdi), 3: _tepsi_kur(bahce.ARACLAR, _arac_girdi)}
+	_oda_arayuzu()
+
+
+func _panel_degisti() -> void:
+	pitir.dinleme_engeli = ebeveyn.acik_mi() or album.acik_mi() or gardrop.acik_mi()
+	if not gecis:
+		_oda_arayuzu()
+
+
+func _process(delta: float) -> void:
+	if pitir.duraklatildi_mi or ebeveyn.acik_mi():
+		return
+	if arac != "" and suruklenen:
+		var dunya: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * arac_ekran
+		odalar[oda].arac_tut(arac, dunya, delta, (arac_ekran - arac_onceki).length())
+		arac_onceki = arac_ekran
+	oturum_sn += delta
+	_sureyi_say(minf(delta, 1.0))
+	if pitir.durum == pitir.Durum.UYKU:
+		uyanik_sn = 0.0
+	else:
+		uyanik_sn += delta
+	var bosta: bool = pitir.durum == pitir.Durum.DINLIYOR and not gecis
+	if not aclik_ipucu and bosta and oturum_sn - son_yemek_sn > ACLIK_SN:
+		aclik_ipucu = true
+		pitir.ipucu_aclik()
+		_parilt(tepsi if oda == 1 else (sag_ok if oda == 0 else sol_ok))
+	if not uyku_ipucu and bosta and uyanik_sn > UYKU_SN:
+		uyku_ipucu = true
+		pitir.esne()
+		_parilt(uyku_buton if oda == 0 else sol_ok)
+	if Ayarlar.sure_siniri > 0 and not sinir_doldu and gunluk_sn > Ayarlar.sure_siniri * 60.0:
+		_sure_doldu()
+
+
+# ---------------------------------------------------------------------
+# Odalar
+# ---------------------------------------------------------------------
+
+func oda_degistir(yeni: int) -> void:
+	if yeni == oda or yeni < 0 or yeni >= odalar.size() or gecis or pitir.durum == pitir.Durum.UYKU:
+		return
+	gecis = true
+	SesYoneticisi.efekt("tik", 0.05)
+	pitir.etkilesim()
+	_araci_birak()
+	esyalar._cekmeyi_birak()
+	bag.cikildi()
+	gardrop.kapat()
+	dis.kapat()
+	balonlar.birak()
+	if odalar[oda].has_method("cikildi"):
+		odalar[oda].cikildi()
+	var sure := _gecis_suresi(absi(yeni - oda))
+	oda = yeni
+	sag_ok.visible = false
+	sol_ok.visible = false
+	yatak_butonlari.visible = false
+	for t in tepsiler.values():
+		t.visible = false
+	var hedef_x := 540.0 + ODA_GENISLIK * yeni
+	var tw := create_tween()
+	tw.tween_property(kamera, "position:x", hedef_x, sure).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pitir.yuru(hedef_x, sure)
+	await tw.finished
+	gecis = false
+	_oda_arayuzu()
+	if odalar[oda].has_method("girildi"):
+		odalar[oda].girildi()
+	esyalar.odaya_girildi(oda)
+	bag.odaya_girildi(oda)
+
+
+## Zemine dokununca Pıtır oraya yürür. Bütün oda düğümlerinden sonra çalışır: eşyaya dokunuş buraya düşmez.
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or gecis:
+		return
+	var p: Vector2 = get_canvas_transform().affine_inverse() * event.position
+	if p.y > ZEMIN_UST and p.y < 1700.0 and pitir.durum in [pitir.Durum.DINLIYOR, pitir.Durum.TEPKI]:
+		if not _yuruyebilir():
+			if pitir.durum == pitir.Durum.DINLIYOR:
+				pitir.ilgilen()          # küvette ya da tarif sürerken: yürümez ama dokunuş cevapsız kalmaz
+			return
+		pitir.git(ODA_GENISLIK * oda + clampf(p.x - ODA_GENISLIK * oda, YURU_SOL, YURU_SAG))
+
+
+func _yuruyebilir() -> bool:
+	return not (gecis or gardrop.acik_mi() or album.acik_mi() or banyo.iceride or mutfak.mesgul or mutfak.teklif != null \
+		or bahce.top_durum != "yerde")
+
+
+func _gecis_suresi(oda_farki: int) -> float:
+	return GECIS_SURE + 0.45 * (oda_farki - 1)
+
+
+func _oda_arayuzu() -> void:
+	var uyuyor: bool = pitir.durum == pitir.Durum.UYKU
+	yatak_butonlari.visible = oda == 0 and not gardrop.acik_mi()
+	for n in tepsiler:
+		tepsiler[n].visible = n == oda
+	sag_ok.visible = oda < odalar.size() - 1 and not uyuyor and not gardrop.acik_mi()
+	sol_ok.visible = oda > 0 and not uyuyor
+	pitir.oda = arka_planlar[oda]
+	for y in [[sag_ok, oda + 1], [sol_ok, oda - 1]]:
+		if y[1] >= 0 and y[1] < ODA_RESMI.size():
+			y[0].get_node("OdaResmi").texture_normal = load("res://gorseller/ikonlar/oda_%s.png" % ODA_RESMI[y[1]])
+
+
+func _uyku() -> void:
+	SesYoneticisi.efekt("tik", 0.05)
+	_bas_animasyonu(uyku_buton)
+	pitir.uyku_dugmesi()
+
+
+func _hareket() -> void:
+	SesYoneticisi.efekt("tik", 0.05)
+	_bas_animasyonu(hareket_buton)
+	hareket.dugme()
+	if hareket.calisiyor:
+		hareket_buton.modulate = Color(0.8, 1.0, 0.75)
+
+
+func _balon_birakildi() -> void:
+	balonlar.birak()
+	_bas_animasyonu(balon_buton)
+
+
+## Balon düğmesi sıradaki balonu gösterir.
+func _balon_ikonu() -> void:
+	var b: Array = balonlar.siradaki()
+	balon_buton.get_node("Dolgu").texture = load("res://gorseller/balon/%s_dolgu.png" % b[0])
+	balon_buton.get_node("Dolgu").modulate = b[1]
+	balon_buton.get_node("Cizgi").texture = load("res://gorseller/balon/%s_cizgi.png" % b[0])
+
+
+func _uyudu() -> void:
+	gardrop.kapat()
+	uyku_ipucu = false
+	_parilti_durdur(uyku_buton)
+	_parilti_durdur(sol_ok)
+	uyku_buton.modulate = Color(1, 1, 0.7)
+	_oda_arayuzu()
+
+
+func _uyandi() -> void:
+	uyku_buton.modulate = Color.WHITE
+	uyanik_sn = 0.0
+	_oda_arayuzu()
+
+
+func _beslendi(_ad: String) -> void:
+	son_yemek_sn = oturum_sn
+	aclik_ipucu = false
+	for c in [sag_ok, sol_ok, tepsi]:
+		_parilti_durdur(c)
+
+
+# ---------------------------------------------------------------------
+# Süre sınırı (ebeveyn ayarı)
+# ---------------------------------------------------------------------
+
+func _sure_doldu() -> void:
+	sinir_doldu = true
+	if oda != 0:
+		while gecis:
+			await get_tree().process_frame
+		var sure := _gecis_suresi(oda)
+		oda_degistir(0)
+		await get_tree().create_timer(sure + 0.2).timeout
+	pitir.esne()
+	await get_tree().create_timer(1.4).timeout
+	if sinir_doldu:                      # bu arada ebeveyn süreyi uzatmış olabilir
+		pitir.dinlenmeye_gec()
+
+
+func _bugun() -> String:
+	return Time.get_date_string_from_system()
+
+
+func _sureyi_yukle() -> void:
+	gun = _bugun()
+	var c := ConfigFile.new()
+	if c.load(SURE_YOLU) != OK:
+		return
+	var kayitli := str(c.get_value("sure", "gun", ""))
+	if kayitli >= gun:                   # aynı gün; saat geri alındıysa da sayaç sıfırlanmaz
+		gun = kayitli
+		gunluk_sn = float(c.get_value("sure", "sn", 0.0))
+
+
+func _sureyi_kaydet() -> void:
+	var c := ConfigFile.new()
+	c.set_value("sure", "gun", gun)
+	c.set_value("sure", "sn", gunluk_sn)
+	c.save(SURE_YOLU)
+
+
+func _sureyi_say(delta: float) -> void:
+	if not sinir_doldu:
+		gunluk_sn += delta
+	sure_kayit_sayac += delta
+	if sure_kayit_sayac < 10.0:
+		return
+	sure_kayit_sayac = 0.0
+	_gunu_denetle()
+	_sureyi_kaydet()
+
+
+## Yeni gün: sayaç sıfırlanır; Pıtır dinleniyorsa artık uyandırılabilir.
+func _gunu_denetle() -> void:
+	if _bugun() > gun:
+		gun = _bugun()
+		gunluk_sn = 0.0
+		_ayarlar_degisti()
+
+
+func _notification(what: int) -> void:
+	if gun != "" and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_sureyi_kaydet()
+
+
+func _ayarlar_degisti() -> void:
+	if sinir_doldu and (Ayarlar.sure_siniri == 0 or gunluk_sn < Ayarlar.sure_siniri * 60.0):
+		sinir_doldu = false
+		pitir.dinlenmeyi_bitir()
+
+
+# ---------------------------------------------------------------------
+# Yiyecek tepsisi: dokun = Pıtır'a yedir, sürükle = kaseye ya da Pıtır'a bırak
+# ---------------------------------------------------------------------
+
+func _tepsi_kur(ogeler: Dictionary, girdi: Callable) -> HBoxContainer:
+	var kap := HBoxContainer.new()
+	kap.position = Vector2(30, 1710)
+	kap.size = Vector2(1020, 180)
+	kap.add_theme_constant_override("separation", 22)
+	kap.alignment = BoxContainer.ALIGNMENT_CENTER
+	ui.add_child(kap)
+	var stil: StyleBox = uyku_buton.get_theme_stylebox("normal")
+	for ad in ogeler:
+		var kutu := PanelContainer.new()
+		kutu.add_theme_stylebox_override("panel", stil)
+		kutu.custom_minimum_size = Vector2(176, 176)
+		var t := TextureRect.new()
+		t.texture = load(ogeler[ad])
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(150, 150)
+		t.gui_input.connect(girdi.bind(ad, t))
+		kutu.add_child(t)
+		kap.add_child(kutu)
+	return kap
+
+
+func _surukleme_resmi(kaynak: TextureRect, ekran: Vector2) -> void:
+	surukle_bas = ekran
+	surukle_zaman = Time.get_ticks_msec() / 1000.0
+	suruklenen = TextureRect.new()
+	suruklenen.texture = kaynak.texture
+	suruklenen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	suruklenen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	suruklenen.size = Vector2(170, 170)
+	suruklenen.pivot_offset = suruklenen.size / 2
+	suruklenen.position = ekran - suruklenen.size / 2
+	suruklenen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(suruklenen)
+	kaynak.modulate.a = 0.35
+
+
+func _kisa_dokunus(ekran: Vector2) -> bool:
+	return (ekran - surukle_bas).length() < 40.0 and Time.get_ticks_msec() / 1000.0 - surukle_zaman < 0.5
+
+
+func _tepsiye_don(s: TextureRect, kaynak: TextureRect) -> void:
+	var tw := s.create_tween()
+	tw.tween_property(s, "position", kaynak.global_position + kaynak.size / 2 - s.size / 2, 0.25)
+	tw.parallel().tween_property(s, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(s.queue_free)
+
+
+# ---------------------------------------------------------------------
+# Banyo ve bahçe araçları: elde tutuldukça odanın arac_tut'u her karede çalışır
+# ---------------------------------------------------------------------
+
+func _arac_girdi(event: InputEvent, ad: String, kaynak: TextureRect) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var ekran: Vector2 = kaynak.global_position + event.position
+		if event.pressed:
+			if suruklenen or gecis:
+				return
+			pitir.etkilesim()
+			SesYoneticisi.efekt("tik", 0.1, -6.0)
+			_surukleme_resmi(kaynak, ekran)
+			arac = ad
+			arac_kaynak = kaynak
+			arac_ekran = ekran
+			arac_onceki = ekran
+		elif arac != "" and suruklenen:
+			var oge := arac
+			var yerine_kondu := false
+			if _kisa_dokunus(ekran):
+				odalar[oda].arac_dokun(oge)
+			else:
+				yerine_kondu = odalar[oda].arac_birak(oge, get_viewport().get_canvas_transform().affine_inverse() * ekran)
+			_araci_birak(yerine_kondu)
+	elif event is InputEventMouseMotion and arac != "" and suruklenen:
+		arac_ekran = kaynak.global_position + event.position
+		suruklenen.position = arac_ekran - suruklenen.size / 2
+
+
+## Eldeki aracı ya da yiyeceği güvenle bırakır (oda değişimi, arka plana geçiş, normal bırakma).
+func _araci_birak(yerine_kondu: bool = false) -> void:
+	if suruklenen:
+		if arac_kaynak and not yerine_kondu:
+			_tepsiye_don(suruklenen, arac_kaynak)
+		else:
+			suruklenen.queue_free()
+	if arac_kaynak:
+		arac_kaynak.modulate.a = 1.0
+	suruklenen = null
+	arac = ""
+	arac_kaynak = null
+
+
+func _yiyecek_girdi(event: InputEvent, ad: String, kaynak: TextureRect) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var ekran: Vector2 = kaynak.global_position + event.position
+		if event.pressed:
+			if suruklenen or gecis:
+				return
+			pitir.etkilesim()
+			SesYoneticisi.efekt("tik", 0.1, -6.0)
+			_surukleme_resmi(kaynak, ekran)
+			arac_kaynak = kaynak
+		elif suruklenen:
+			kaynak.modulate.a = 1.0
+			var s := suruklenen
+			suruklenen = null
+			arac_kaynak = null
+			if _kisa_dokunus(ekran):
+				_yedir(ad, s)
+				return
+			var dunya: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * ekran
+			if mutfak.birak(ad, dunya):
+				s.queue_free()
+			else:
+				_tepsiye_don(s, kaynak)
+	elif event is InputEventMouseMotion and suruklenen:
+		suruklenen.position = kaynak.global_position + event.position - suruklenen.size / 2
+
+
+## Dokunulan yiyecek Pıtır'ın ağzına uçar ve yenir.
+func _yedir(ad: String, s: TextureRect) -> void:
+	var agiz_ekran: Vector2 = get_viewport().get_canvas_transform() * pitir.agiz_global()
+	var tw := s.create_tween().set_parallel()
+	tw.tween_property(s, "position", agiz_ekran - s.size / 2, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(s, "scale", Vector2(0.5, 0.5), 0.35)
+	tw.chain().tween_callback(func():
+		s.queue_free()
+		pitir.ye(ad))
+
+
+# ---------------------------------------------------------------------
+# Küçük yardımcılar
+# ---------------------------------------------------------------------
+
+func _bas_animasyonu(b: Control) -> void:
+	b.pivot_offset = b.size / 2
+	var tw := create_tween()
+	tw.tween_property(b, "scale", Vector2(0.88, 0.88), 0.06)
+	tw.tween_property(b, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Bir arayüz öğesine yumuşak parıltı verir (ipucu); ısrar etmez, 12 sn sonra kendiliğinden söner.
+func _parilt(c: CanvasItem) -> void:
+	_parilti_durdur(c)
+	var tw := create_tween().set_loops(15)
+	tw.tween_property(c, "modulate", Color(1.35, 1.25, 0.9), 0.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(c, "modulate", Color.WHITE, 0.4).set_trans(Tween.TRANS_SINE)
+	parilti[c] = tw
+
+
+func _parilti_durdur(c: CanvasItem) -> void:
+	if parilti.has(c):
+		var tw: Tween = parilti[c]
+		if tw and tw.is_valid():
+			tw.kill()
+		parilti.erase(c)
+		c.modulate = Color.WHITE

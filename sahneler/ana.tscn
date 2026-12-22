@@ -1,0 +1,249 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scriptler/ana.gd" id="1"]
+[ext_resource type="Texture2D" path="res://gorseller/odalar/yatak_odasi.png" id="2"]
+[ext_resource type="PackedScene" path="res://sahneler/pitir.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://gorseller/ikonlar/ay.png" id="5"]
+[ext_resource type="Texture2D" path="res://gorseller/ikonlar/davul.png" id="6"]
+[ext_resource type="Script" path="res://scriptler/ritim_oyunu.gd" id="7"]
+[ext_resource type="Script" path="res://scriptler/mutfak.gd" id="8"]
+[ext_resource type="Texture2D" path="res://gorseller/odalar/mutfak.png" id="9"]
+[ext_resource type="Texture2D" path="res://gorseller/mutfak/kase.png" id="10"]
+[ext_resource type="Texture2D" path="res://gorseller/mutfak/kase_arka.png" id="11"]
+[ext_resource type="Texture2D" path="res://gorseller/mutfak/kasik.png" id="12"]
+[ext_resource type="Texture2D" path="res://gorseller/ikonlar/ok.png" id="13"]
+[ext_resource type="Script" path="res://scriptler/ebeveyn_kapisi.gd" id="14"]
+
+[ext_resource type="Script" path="res://scriptler/banyo.gd" id="15"]
+[ext_resource type="Script" path="res://scriptler/bahce.gd" id="16"]
+[ext_resource type="Script" path="res://scriptler/album.gd" id="17"]
+[ext_resource type="Texture2D" path="res://gorseller/odalar/banyo.png" id="18"]
+[ext_resource type="Texture2D" path="res://gorseller/odalar/bahce.png" id="19"]
+[ext_resource type="Texture2D" path="res://gorseller/banyo/kuvet_on.png" id="20"]
+[ext_resource type="Script" path="res://scriptler/gardrop.gd" id="21"]
+[ext_resource type="Script" path="res://scriptler/hareket_oyunu.gd" id="22"]
+[ext_resource type="Script" path="res://scriptler/balonlar.gd" id="23"]
+[ext_resource type="Texture2D" path="res://gorseller/ikonlar/gardrop.png" id="24"]
+[ext_resource type="Texture2D" path="res://gorseller/ikonlar/hareket.png" id="25"]
+[ext_resource type="Script" path="res://scriptler/dis_fircalama.gd" id="26"]
+
+[ext_resource type="Script" path="res://scriptler/esyalar.gd" id="31"]
+
+[ext_resource type="Script" path="res://scriptler/bag.gd" id="32"]
+
+[sub_resource type="StyleBoxFlat" id="yuvarlak"]
+bg_color = Color(1, 0.96, 0.88, 0.95)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.31, 0.11, 0.02, 1)
+corner_radius_top_left = 80
+corner_radius_top_right = 80
+corner_radius_bottom_right = 80
+corner_radius_bottom_left = 80
+shadow_color = Color(0, 0, 0, 0.15)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
+[node name="Ana" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Kamera" type="Camera2D" parent="."]
+position = Vector2(540, 960)
+
+[node name="Odalar" type="Node2D" parent="."]
+
+[node name="YatakOdasi" type="Sprite2D" parent="Odalar"]
+position = Vector2(540, 960)
+texture = ExtResource("2")
+
+[node name="Balonlar" type="Node2D" parent="Odalar/YatakOdasi"]
+position = Vector2(-540, -960)
+script = ExtResource("23")
+pitir_yolu = NodePath("../../../Pitir")
+
+[node name="Mutfak" type="Node2D" parent="Odalar"]
+position = Vector2(1080, 0)
+script = ExtResource("8")
+pitir_yolu = NodePath("../../Pitir")
+
+[node name="Arkaplan" type="Sprite2D" parent="Odalar/Mutfak"]
+position = Vector2(540, 960)
+texture = ExtResource("9")
+
+[node name="KaseArka" type="Sprite2D" parent="Odalar/Mutfak"]
+position = Vector2(165, 868)
+texture = ExtResource("11")
+
+[node name="Malzemeler" type="Node2D" parent="Odalar/Mutfak"]
+
+[node name="Kasik" type="Sprite2D" parent="Odalar/Mutfak"]
+texture = ExtResource("12")
+
+[node name="KaseOn" type="Sprite2D" parent="Odalar/Mutfak"]
+position = Vector2(165, 868)
+texture = ExtResource("10")
+
+[node name="Raf" type="Node2D" parent="Odalar/Mutfak"]
+
+[node name="Banyo" type="Node2D" parent="Odalar"]
+position = Vector2(2160, 0)
+script = ExtResource("15")
+pitir_yolu = NodePath("../../Pitir")
+
+[node name="Arkaplan" type="Sprite2D" parent="Odalar/Banyo"]
+position = Vector2(540, 960)
+texture = ExtResource("18")
+
+[node name="KuvetOn" type="Sprite2D" parent="Odalar/Banyo"]
+position = Vector2(750, 1050)
+texture = ExtResource("20")
+
+[node name="Bahce" type="Node2D" parent="Odalar"]
+position = Vector2(3240, 0)
+script = ExtResource("16")
+pitir_yolu = NodePath("../../Pitir")
+
+[node name="Arkaplan" type="Sprite2D" parent="Odalar/Bahce"]
+position = Vector2(540, 960)
+texture = ExtResource("19")
+
+[node name="Pitir" parent="." node_paths=PackedStringArray("oda") instance=ExtResource("3")]
+position = Vector2(540, 1610)
+oda = NodePath("../Odalar/YatakOdasi")
+
+[node name="Esyalar" type="Node2D" parent="."]
+script = ExtResource("31")
+
+[node name="Bag" type="Node2D" parent="."]
+script = ExtResource("32")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="YatakButonlari" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="DavulButon" type="Button" parent="UI/YatakButonlari"]
+offset_left = 445.0
+offset_top = 1706.0
+offset_right = 635.0
+offset_bottom = 1896.0
+theme_override_styles/normal = SubResource("yuvarlak")
+theme_override_styles/hover = SubResource("yuvarlak")
+theme_override_styles/pressed = SubResource("yuvarlak")
+theme_override_styles/focus = SubResource("yuvarlak")
+icon = ExtResource("6")
+icon_alignment = 1
+expand_icon = true
+
+[node name="UykuButon" type="Button" parent="UI/YatakButonlari"]
+offset_left = 861.0
+offset_top = 1716.0
+offset_right = 1031.0
+offset_bottom = 1886.0
+theme_override_styles/normal = SubResource("yuvarlak")
+theme_override_styles/hover = SubResource("yuvarlak")
+theme_override_styles/pressed = SubResource("yuvarlak")
+theme_override_styles/focus = SubResource("yuvarlak")
+icon = ExtResource("5")
+icon_alignment = 1
+expand_icon = true
+
+[node name="GardropButon" type="Button" parent="UI/YatakButonlari"]
+offset_left = 49.0
+offset_top = 1716.0
+offset_right = 219.0
+offset_bottom = 1886.0
+theme_override_styles/normal = SubResource("yuvarlak")
+theme_override_styles/hover = SubResource("yuvarlak")
+theme_override_styles/pressed = SubResource("yuvarlak")
+theme_override_styles/focus = SubResource("yuvarlak")
+icon = ExtResource("24")
+icon_alignment = 1
+expand_icon = true
+
+[node name="HareketButon" type="Button" parent="UI/YatakButonlari"]
+offset_left = 247.0
+offset_top = 1716.0
+offset_right = 417.0
+offset_bottom = 1886.0
+theme_override_styles/normal = SubResource("yuvarlak")
+theme_override_styles/hover = SubResource("yuvarlak")
+theme_override_styles/pressed = SubResource("yuvarlak")
+theme_override_styles/focus = SubResource("yuvarlak")
+icon = ExtResource("25")
+icon_alignment = 1
+expand_icon = true
+
+[node name="BalonButon" type="Button" parent="UI/YatakButonlari"]
+offset_left = 663.0
+offset_top = 1716.0
+offset_right = 833.0
+offset_bottom = 1886.0
+theme_override_styles/normal = SubResource("yuvarlak")
+theme_override_styles/hover = SubResource("yuvarlak")
+theme_override_styles/pressed = SubResource("yuvarlak")
+theme_override_styles/focus = SubResource("yuvarlak")
+
+[node name="Dolgu" type="TextureRect" parent="UI/YatakButonlari/BalonButon"]
+offset_left = 25.0
+offset_top = 14.0
+offset_right = 145.0
+offset_bottom = 164.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cizgi" type="TextureRect" parent="UI/YatakButonlari/BalonButon"]
+offset_left = 25.0
+offset_top = 14.0
+offset_right = 145.0
+offset_bottom = 164.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SagOk" type="TextureButton" parent="UI"]
+offset_left = 950.0
+offset_top = 1330.0
+offset_right = 1070.0
+offset_bottom = 1450.0
+texture_normal = ExtResource("13")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="SolOk" type="TextureButton" parent="UI"]
+offset_left = 10.0
+offset_top = 1330.0
+offset_right = 130.0
+offset_bottom = 1450.0
+texture_normal = ExtResource("13")
+ignore_texture_size = true
+stretch_mode = 5
+flip_h = true
+
+[node name="Ritim" type="Node" parent="."]
+script = ExtResource("7")
+pitir_yolu = NodePath("../Pitir")
+davul_yolu = NodePath("../UI/YatakButonlari/DavulButon")
+
+[node name="Hareket" type="Node" parent="."]
+script = ExtResource("22")
+pitir_yolu = NodePath("../Pitir")
+
+[node name="Gardrop" type="CanvasLayer" parent="."]
+script = ExtResource("21")
+pitir_yolu = NodePath("../Pitir")
+
+[node name="DisFircalama" type="CanvasLayer" parent="."]
+script = ExtResource("26")
+pitir_yolu = NodePath("../Pitir")
+
+[node name="Album" type="CanvasLayer" parent="."]
+script = ExtResource("17")
+
+[node name="EbeveynKapisi" type="CanvasLayer" parent="."]
+script = ExtResource("14")

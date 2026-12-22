@@ -1,0 +1,39 @@
+; Pıtır – Godot 4.x projesi
+
+config_version=5
+
+[application]
+
+config/name="Pitir"
+run/main_scene="res://sahneler/ana.tscn"
+config/icon="res://magaza/ikon.png"
+boot_splash/bg_color=Color(1, 0.803, 0.706, 1)
+boot_splash/image="res://magaza/acilis.png"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[audio]
+
+driver/enable_input=true
+
+[autoload]
+
+OyunDurumu="*res://scriptler/oyun_durumu.gd"
+Ayarlar="*res://scriptler/ayarlar.gd"
+SesYoneticisi="*res://scriptler/ses_yoneticisi.gd"
+Kelimeler="*res://scriptler/kelimeler.gd"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/window_width_override=405
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/handheld/orientation=1
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
