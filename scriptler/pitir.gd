@@ -247,7 +247,7 @@ func _buslari_kur() -> void:
 
 
 func _oynaticilari_kur() -> void:
-	_mic_oynatici_kur()
+	_mic_oynatici_kur(false)
 
 	ses_oynatici = AudioStreamPlayer.new()
 	ses_oynatici.bus = "Pitir"
@@ -311,14 +311,18 @@ func kare(ad: String, yedek: Texture2D) -> Texture2D:
 
 ## Godot'da durdurulan bir mikrofon oynatıcısı yeniden başlatılamıyor (4.4'te test edildi);
 ## bu yüzden her yeniden başlatmada yeni bir oynatıcı kurulur.
-func _mic_oynatici_kur() -> void:
+func _mic_oynatici_kur(ertele := true) -> void:
 	if mic_oynatici:
 		mic_oynatici.stop()
 		mic_oynatici.queue_free()
 	mic_oynatici = AudioStreamPlayer.new()
 	mic_oynatici.stream = AudioStreamMicrophone.new()
 	mic_oynatici.bus = "Mic"
-	add_child(mic_oynatici)
+	# Uygulama öne gelirken (bildirim ağaca yayılırken) doğrudan add_child reddedilir; ertelenir.
+	if ertele:
+		add_child.call_deferred(mic_oynatici)
+	else:
+		add_child(mic_oynatici)
 
 
 func _mic_baslat() -> void:
@@ -339,7 +343,8 @@ func _mic_yeniden_baslat() -> void:
 		await get_tree().process_frame
 	if benim != _mic_sira or duraklatildi_mi or not mikrofon_acik:
 		return
-	mic_oynatici.play()
+	if mic_oynatici.is_inside_tree():
+		mic_oynatici.play()
 	capture.clear_buffer()
 
 
