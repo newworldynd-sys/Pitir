@@ -14,11 +14,13 @@ const NESNE := {
 	"daire": "atolye/daire", "kare": "atolye/kare", "ucgen": "atolye/ucgen", "yaprak": "efektler/yaprak",
 	"tavsan": "orman/tavsan", "sincap": "orman/sincap", "kus": "orman/kus", "kirpi": "orman/kirpi",
 	"baykus": "orman/baykus", "kurbaga": "orman/kurbaga", "agac": "agac/agac_5",
+	"balik": "plaj/balik", "yengec": "plaj/yengec", "deniz_yildizi": "plaj/deniz_yildizi", "kabuk": "plaj/kabuk",
+	"kova": "plaj/kova", "kum_kalesi": "plaj/kale", "marti": "plaj/marti", "hediye": "efektler/hediye",
 }
 ## Yalnız albümde: tek başına sorulunca karışır ama duyulduğu yerin hatırası olarak yeterlidir.
 const ALBUM_EK := {
 	"tohum": "bahce/tohum", "kopuk": "efektler/kopuk", "ruzgar": "bahce/ruzgar_gulu", "su": "efektler/damla",
-	"can": "kozmetik/can_tasma", "oda_atolye": "ikonlar/oda_atolye", "oda_orman": "ikonlar/oda_orman",
+	"can": "kozmetik/can_tasma", "oda_atolye": "ikonlar/oda_atolye", "oda_orman": "ikonlar/oda_orman", "oda_plaj": "ikonlar/oda_plaj",
 	"oda_yatak": "ikonlar/oda_yatak", "oda_mutfak": "ikonlar/oda_mutfak", "oda_banyo": "ikonlar/oda_banyo",
 	"oda_bahce": "ikonlar/oda_bahce",
 }

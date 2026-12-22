@@ -41,6 +41,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 | Müzik | Oyun menüsünde. Sekiz çubuklu ksilofon (nota sesleri kodla üretilir); dokununca ya da parmak kaydırınca çalar, Pıtır dans eder. Pıtır'a dokununca kısa bir ezgi çalar; çocuk aynı sırayla çalarsa ezgi bir nota uzar (2–5 nota), tutmazsa Pıtır yeniden çalar |
 | Günün sürprizi | Her takvim günü yatak odasında bir hediye kutusu bekler; dokununca açılır, içinden albümde olmayan bir kelime çıkartması çıkar ve adı söylenir. Seri ya da "kaçırdın" yok |
 | Gün ışığı | Cihaz saatine göre odaların tonu hafifçe değişir (sabah ılık, akşam turuncu, gece mavimsi); hiçbir şeyi kilitlemez |
+| Plaj (7. oda) | Denizden zıplayan balık, kıyıda yürüyen yengeç, kayaya konan martı, deniz yıldızı: dokununca hoplar, adı söylenir. Kıyıya vuran üç kabuk toplanıp kovaya girer ve sayılır. Kovaya dokundukça kumdan kule çıkar ve sayılır; beşinci kulede kale tamamdır, kovaya bir daha dokununca kum düzlenir. |
 | Elma ağacı | Ormanda. Oyun her yeni günde açıldığında bir aşama büyür (filiz → fidan → genç ağaç → çiçekli → elmalı); beş günde tamamlanır, hiç solmaz. Büyümüş ağaç günde beş elma verir: dokundukça tek tek düşer ve sayılır |
 | Düşün | Oyun menüsünde. Üç tür akıl sorusu sırayla, beş soru bir set: farklı olanı bul (dört karttan üçü aynı), örüntüyü tamamla (elma, muz, elma, muz, elma, ?), kaç tane (1–5 nesne, doğru rakam). Doğru cevabın adı ya da sayısı söylenir; yanlışta kart solar, ceza yok. Setler ilerledikçe örüntüler uzar (AB → AAB/ABB → ABC) ve seçenek üçe çıkar |
 | Yaz | Oyun menüsünde. Ekranda büyük, soluk bir rakam ya da harf durur; çocuk parmağıyla üstünden geçer, büyük kısmı boyanınca harf renklenir ve adı söylenir (rakamda o kadar yıldız, harfte o harfle başlayan bir kelimenin resmi). Sıra 1–5, sonra alfabe; kalınan yer kayıtta tutulur. Yön ve süre denetimi yok |
@@ -64,7 +65,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 ```
 sahneler/   ana.tscn, pitir.tscn
 scriptler/  pitir.gd (karakter), ritim_oyunu.gd, mutfak.gd, banyo.gd, bahce.gd, esyalar.gd (odalar arası eşya), bag.gd (meyve bağı ve sepet), album.gd, gardrop.gd,
-            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, bul.gd (Bul bakalım), esle.gd (Eşini bul), resim.gd (Resim yap), golge.gd (Gölgesini bul), yaz.gd (harf ve rakam yazma), dusun.gd (akıl soruları), muzik.gd (ksilofon), gun.gd (gün ışığı, günün sürprizi), agac.gd (elma ağacı), canlilik.gd (oda havası, dokunma parıltısı, konfeti), atolye.gd, orman.gd (kodla kurulan odalar), kelime_resmi.gd (kelimelerin resimleri), ebeveyn_kapisi.gd, ana.gd,
+            balonlar.gd, balon_secim.gd, hareket_oyunu.gd, dis_fircalama.gd, bul.gd (Bul bakalım), esle.gd (Eşini bul), resim.gd (Resim yap), golge.gd (Gölgesini bul), yaz.gd (harf ve rakam yazma), dusun.gd (akıl soruları), muzik.gd (ksilofon), gun.gd (gün ışığı, günün sürprizi), agac.gd (elma ağacı), canlilik.gd (oda havası, dokunma parıltısı, konfeti), atolye.gd, orman.gd, plaj.gd (kodla kurulan odalar), kelime_resmi.gd (kelimelerin resimleri), ebeveyn_kapisi.gd, ana.gd,
             oyun_durumu.gd + ayarlar.gd + ses_yoneticisi.gd + kelimeler.gd (autoload)
 gorseller/  karakter/, odalar/, efektler/, ikonlar/, kozmetik/, yiyecek/, mutfak/, banyo/, bahce/, balon/, dis/
 ses/        muzik/, efekt/, LISANS.md

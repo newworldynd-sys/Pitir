@@ -80,6 +80,17 @@ const KELIMELER := {
 	"baykus": {"en": "owl", "tr": "baykuş"},
 	"yaprak": {"en": "leaf", "tr": "yaprak"},
 	"mantar": {"en": "mushroom", "tr": "mantar"},
+	# plaj
+	"oda_plaj": {"en": "beach", "tr": "plaj"},
+	"deniz": {"en": "sea", "tr": "deniz"},
+	"balik": {"en": "fish", "tr": "balık"},
+	"yengec": {"en": "crab", "tr": "yengeç"},
+	"deniz_yildizi": {"en": "starfish", "tr": "deniz yıldızı"},
+	"kabuk": {"en": "shell", "tr": "deniz kabuğu"},
+	"kova": {"en": "bucket", "tr": "kova"},
+	"kum_kalesi": {"en": "sandcastle", "tr": "kum kalesi"},
+	"marti": {"en": "seagull", "tr": "martı"},
+	"hediye": {"en": "gift", "tr": "hediye"},
 	# sayılar (sesleri hazır dursun; sayarak oynama bağlanınca kullanılır)
 	"bir": {"en": "one", "tr": "bir"},
 	"iki": {"en": "two", "tr": "iki"},

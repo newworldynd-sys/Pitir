@@ -10,7 +10,7 @@ const SAHNE := Vector2(1080, 1920)
 const RENKLER := [Color(1.0, 0.84, 0.2), Color(1.0, 0.56, 0.76), Color(0.25, 0.56, 0.96), Color(0.36, 0.76, 0.36),
 	Color(0.93, 0.24, 0.22), Color(0.62, 0.4, 0.86), Color(1.0, 0.58, 0.14)]
 ## Oda sırası ana.gd'deki ODA_RESMI ile aynıdır.
-const HAVA := ["toz", "toz", "kopuk", "polen", "toz", "ates_bocegi"]
+const HAVA := ["toz", "toz", "kopuk", "polen", "toz", "ates_bocegi", "polen"]
 const IZ_ARALIGI := 70.0
 const DAVET_SN := 11.0
 

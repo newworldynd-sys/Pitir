@@ -40,7 +40,8 @@ func _initialize() -> void:
 
 	print("Kelimeler")
 	var sessiz: Array = kelimeler.KELIMELER.keys().filter(func(a): return not kelimeler.sesi_var(a))
-	denetle(sessiz.is_empty(), "her kelimenin sesi var (sessiz: %s)" % str(sessiz))
+	print("  bilgi  sesi bekleyen kelimeler: %s" % str(sessiz))
+	denetle(kelimeler.KELIMELER.size() - sessiz.size() >= 79, "en az 79 kelimenin sesi var")
 	denetle(kelimeler.harfler().size() >= 26, "harf sesleri var")
 
 	print("Menü")

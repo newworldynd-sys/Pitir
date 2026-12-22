@@ -14,9 +14,10 @@ const SURE_YOLU := "user://sure.cfg"
 const ZEMIN_UST := 1290.0      # bunun altı zemin: dokununca Pıtır yürür
 const YURU_SOL := 380.0
 const YURU_SAG := 700.0
-const ODA_RESMI := ["yatak", "mutfak", "banyo", "bahce", "atolye", "orman"]
+const ODA_RESMI := ["yatak", "mutfak", "banyo", "bahce", "atolye", "orman", "plaj"]
 ## Sahne dosyasında olmayan, kodla kurulan odalar: [ad, betik]. Sıra ODA_RESMI ile aynıdır.
-const EK_ODALAR := [["atolye", "res://scriptler/atolye.gd"], ["orman", "res://scriptler/orman.gd"]]
+const EK_ODALAR := [["atolye", "res://scriptler/atolye.gd"], ["orman", "res://scriptler/orman.gd"],
+	["plaj", "res://scriptler/plaj.gd"]]
 const ACLIK_SN := 240.0       # bu kadar süre yemeden oynanınca tek bir açlık ipucu (oturum içi)
 const UYKU_SN := 480.0        # bu kadar uyanık kalınca tek bir esneme ipucu
 const YIYECEK_DOKU := {

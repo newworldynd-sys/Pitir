@@ -268,6 +268,16 @@ Workshop. [short pause] Forest. [short pause] Square. [short pause] Triangle. [s
 Atölye. [short pause] Orman. [short pause] Kare. [short pause] Üçgen. [short pause] Tavşan. [short pause] Sincap. [short pause] Kuş. [short pause] Kirpi. [short pause] Baykuş. [short pause] Yaprak. [short pause] Mantar.
 ```
 
+**Plaj kelimeleri (10 yeni)** — 22.12'de iki dilde üretildi ve oyunda (toplam 79 kelime). Aşağıdaki metin yeniden üretmek gerekirse diye duruyor. Yöntem aynı: Bella, v4, kelimelerin arasında `[short pause]`, tek mp3. Sonra `python araclar/kelime_uret.py bol en plaj_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr plaj_tr.mp3 --eksik`.
+
+```
+Beach. [short pause] Sea. [short pause] Fish. [short pause] Crab. [short pause] Starfish. [short pause] Shell. [short pause] Bucket. [short pause] Sandcastle. [short pause] Seagull. [short pause] Gift.
+```
+
+```
+Plaj. [short pause] Deniz. [short pause] Balık. [short pause] Yengeç. [short pause] Deniz yıldızı. [short pause] Deniz kabuğu. [short pause] Kova. [short pause] Kum kalesi. [short pause] Martı. [short pause] Hediye.
+```
+
 **Hayvan sesleri (Sound Effects, 6 yeni)** — 22.12'de üretildi ve oyunda. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.
 
 | Dosya | Prompt | Süre |
