@@ -13,6 +13,7 @@ const TASMA := Vector2(900, 900)
 const ZEMIN := Color(1.0, 0.91, 0.8)
 const CIZGI := Color(0.31, 0.11, 0.02)
 const SET_TURU := 5
+const YAZI_TIPI := "res://yazitipi/harf.ttf"     # harf kartlarının yazı tipi; dosya yoksa varsayılan kullanılır
 const KART_Y := 1010.0
 const R := preload("res://scriptler/kelime_resmi.gd")
 ## Yan yana konunca küçük çocuğun karıştıracağı renk çiftleri: aynı turda birlikte çıkmaz.
@@ -210,6 +211,11 @@ func _kart(ad: String, gen: float) -> Button:
 		var y := Label.new()                 # büyük ve küçük harf yan yana: "Aa"
 		y.text = {"i": "İ", "ı": "I"}.get(ad, ad.to_upper()) + ad
 		y.add_theme_font_size_override("font_size", int(gen * 0.42))
+		if ResourceLoader.exists(YAZI_TIPI):
+			var f := FontVariation.new()        # değişken yazı tipi: kalın kesimi
+			f.base_font = load(YAZI_TIPI)
+			f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+			y.add_theme_font_override("font", f)
 		y.add_theme_color_override("font_color", CIZGI)
 		y.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		y.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

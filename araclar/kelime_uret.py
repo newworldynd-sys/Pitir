@@ -12,6 +12,7 @@ Kelime listesi scriptler/kelimeler.gd içinden okunur. Proje klasöründe çalı
   python3 araclar/kelime_uret.py pitir klasor/
       Pıtır'ın kelimesiz tepkilerini (selam.mp3, selam_2.mp3, sevinc.mp3 ...) kırpar, dengeler, ses/pitir/ içine koyar.
   python3 araclar/kelime_uret.py harf tr kayit.mp3
+      (kayıt yerine klasör de verilebilir: a.wav, b.wav ...)
       Harf adlarının tek kaydını böler, ses/harf/tr/ içine koyar (c2 = ç, g2 = ğ, i2 = ı, o2 = ö, s2 = ş, u2 = ü).
   ELEVENLABS_API_KEY=... python3 araclar/kelime_uret.py uret en VOICE_ID [model]
       Hepsini ElevenLabs API ile üretir. Anahtarı koda ya da repoya yazma.
@@ -206,7 +207,21 @@ HARFLER = {"tr": "abcçdefgğhıijklmnoöprsştuüvyz", "en": "abcdefghijklmnopq
 HARF_ADI = {"ç": "c2", "ğ": "g2", "ı": "i2", "ö": "o2", "ş": "s2", "ü": "u2"}
 
 
+HARF_TAKMA = {"c_cengel": "c2", "g_yumusak": "g2", "i_noktasiz": "i2", "i_noktali": "i", "o_noktali": "o2",
+              "s_cengel": "s2", "u_noktali": "u2"}
+
+
 def harfler(dil, kayit):
+    if os.path.isdir(kayit):          # ayrı ayrı kesilmiş dosyalar: a.wav, c2.wav ya da c_cengel.wav ...
+        gelen = set()
+        for f in sorted(os.listdir(kayit)):
+            ad, uz = os.path.splitext(f)
+            ad = HARF_TAKMA.get(ad.lower(), ad.lower())
+            if uz.lower() in (".mp3", ".wav", ".ogg", ".m4a") and ad in [HARF_ADI.get(h, h) for h in HARFLER[dil]]:
+                yaz(oku(os.path.join(kayit, f)), dil, ad, "ses/harf")
+                gelen.add(ad)
+        print("Eksik: " + (", ".join(h for h in HARFLER[dil] if HARF_ADI.get(h, h) not in gelen) or "yok"))
+        return
     parca = bol(oku(kayit), len(HARFLER[dil]))
     if parca is None or len(parca) != len(HARFLER[dil]):
         raise SystemExit("Kayıt %d harfe bölünemedi. Aralara daha uzun boşluk koyup yeniden üret." % len(HARFLER[dil]))

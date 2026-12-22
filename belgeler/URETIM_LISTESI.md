@@ -255,18 +255,20 @@ Tek heceli kelimeler ("Su.", "Bir.", "Mor.", "Baş.") bazen yutuk ya da soru ton
 
 Oyunda dil seçeneği "Türkçe + İngilizce" iken Pıtır önce Türkçe, sonra İngilizce söyler; Türkçe sesler gelene kadar yalnız İngilizce duyulur. Sayıların (bir–beş) sesi üretilir ama oyunda henüz bir yere bağlı değil (sayarak oynama).
 
-**Harfler (Bul bakalım'ın harf turu)**. Harf **adları** okunur. Kelimelerle aynı ses (Bella) ve aynı ayarlar. Tek mp3 indir, sonra `python araclar/kelime_uret.py harf tr harf_tr.mp3` (İngilizce için `harf en harf_en.mp3`). Sesler gelene kadar harf turu oyunda hiç çıkmaz. İki dil seçiliyken harfler Türkçe öğretilir; İngilizce harfler yalnız dil "İngilizce" iken kullanılır.
+**Harfler (Bul bakalım'ın harf turu)**. Harf **adları** okunur. Kelimelerle aynı ses (Bella) ve aynı ayarlar. Tek mp3 indir, sonra `python araclar/kelime_uret.py harf tr harf_tr.mp3` (İngilizce için `harf en harf_en.mp3`). Sesler gelene kadar harf turu oyunda hiç çıkmaz. Harfler İngilizce öğretilir (Türkçe telefonda da): önce İngilizce 26 harfi üret. Türkçe harfler yalnız ebeveyn dili "Türkçe" seçtiyse kullanılır, sonraya kalabilir.
 
-Türkçe 29 harf:
-
-```
-A. <break time="1.5s" /> Be. <break time="1.5s" /> Ce. <break time="1.5s" /> Çe. <break time="1.5s" /> De. <break time="1.5s" /> E. <break time="1.5s" /> Fe. <break time="1.5s" /> Ge. <break time="1.5s" /> Yumuşak ge. <break time="1.5s" /> He. <break time="1.5s" /> I. <break time="1.5s" /> İ. <break time="1.5s" /> Je. <break time="1.5s" /> Ke. <break time="1.5s" /> Le. <break time="1.5s" /> Me. <break time="1.5s" /> Ne. <break time="1.5s" /> O. <break time="1.5s" /> Ö. <break time="1.5s" /> Pe. <break time="1.5s" /> Re. <break time="1.5s" /> Se. <break time="1.5s" /> Şe. <break time="1.5s" /> Te. <break time="1.5s" /> U. <break time="1.5s" /> Ü. <break time="1.5s" /> Ve. <break time="1.5s" /> Ye. <break time="1.5s" /> Ze.
-```
+Durum (22.12): Türkçe 29 harf oyunda. İngilizcede 14 harf oyunda (a d e f g h j l m n p q r x); kalan 12 harf (b c i k o s t u v w y z) kayıt hızlı okunduğu için ortasından kesik çıktı ve alınmadı. Yeniden üretirken `break` etiketinin çalıştığı Multilingual v2 kullan (v3 ve v4 etiketi okumaz, harfleri bitişik söyler) ve tek mp3'ü kesmeden ver.
 
 İngilizce 26 harf:
 
 ```
 A. <break time="1.5s" /> B. <break time="1.5s" /> C. <break time="1.5s" /> D. <break time="1.5s" /> E. <break time="1.5s" /> F. <break time="1.5s" /> G. <break time="1.5s" /> H. <break time="1.5s" /> I. <break time="1.5s" /> J. <break time="1.5s" /> K. <break time="1.5s" /> L. <break time="1.5s" /> M. <break time="1.5s" /> N. <break time="1.5s" /> O. <break time="1.5s" /> P. <break time="1.5s" /> Q. <break time="1.5s" /> R. <break time="1.5s" /> S. <break time="1.5s" /> T. <break time="1.5s" /> U. <break time="1.5s" /> V. <break time="1.5s" /> W. <break time="1.5s" /> X. <break time="1.5s" /> Y. <break time="1.5s" /> Z.
+```
+
+Türkçe 29 harf:
+
+```
+A. <break time="1.5s" /> Be. <break time="1.5s" /> Ce. <break time="1.5s" /> Çe. <break time="1.5s" /> De. <break time="1.5s" /> E. <break time="1.5s" /> Fe. <break time="1.5s" /> Ge. <break time="1.5s" /> Yumuşak ge. <break time="1.5s" /> He. <break time="1.5s" /> I. <break time="1.5s" /> İ. <break time="1.5s" /> Je. <break time="1.5s" /> Ke. <break time="1.5s" /> Le. <break time="1.5s" /> Me. <break time="1.5s" /> Ne. <break time="1.5s" /> O. <break time="1.5s" /> Ö. <break time="1.5s" /> Pe. <break time="1.5s" /> Re. <break time="1.5s" /> Se. <break time="1.5s" /> Şe. <break time="1.5s" /> Te. <break time="1.5s" /> U. <break time="1.5s" /> Ü. <break time="1.5s" /> Ve. <break time="1.5s" /> Ye. <break time="1.5s" /> Ze.
 ```
 
 Tek sesli harfler ("A.", "I.", "O.") yutuk ya da başka harf gibi çıkabilir; böldükten sonra hepsini dinle. "Yumuşak ge" ortadan bölünürse o harfi ayrı üret.

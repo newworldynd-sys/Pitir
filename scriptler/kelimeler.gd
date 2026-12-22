@@ -225,12 +225,10 @@ func hemen(anahtar: String) -> float:
 	return toplam
 
 
-## Harflerin öğretildiği dil: iki dilde Türkçe (harf adları dilden dile değiştiği için tek dil).
+## Harflerin öğretildiği dil. Harf adları dilden dile değiştiği için tek dildir: İngilizce
+## (Türkçe telefonda da). Yalnız ebeveyn dili "Türkçe" seçtiyse Türkçe harfler öğretilir.
 func harf_dili() -> String:
-	var d := _diller()
-	if d.is_empty():
-		return "tr" if Ayarlar.cihaz_dili() == "iki" else "en"
-	return d[0]
+	return "tr" if Ayarlar.kelime_dili == "tr" else "en"
 
 
 ## Sesi hazır olan harfler (küçük harf). Ses üretilmediyse boş döner; harf turu o zaman hiç çıkmaz.
