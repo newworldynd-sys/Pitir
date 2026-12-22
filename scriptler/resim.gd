@@ -14,6 +14,9 @@ const TUVAL := Rect2(50, 300, 980, 1130)
 const R := preload("res://scriptler/kelime_resmi.gd")
 const RENK_SIRASI := ["kirmizi", "turuncu", "sari", "yesil", "mavi", "mor", "pembe"]
 const DAMGALAR := ["yildiz", "kalp", "cicek", "kelebek"]
+## Boyama sayfaları (gorseller/boyama, araclar/boyama_uret.py üretir); "" boş kâğıttır. Ad aynı zamanda kelimedir.
+const SAYFALAR := ["", "ordek", "kelebek", "elma", "tavsan", "baykus", "kus", "kurbaga", "sincap", "agac", "hediye"]
+const SAYFA_BOYU := 900.0
 const KALEM := 26.0
 const BUYUTME := {"cicek": 1.7}       # görselinde boşluk payı büyük olanlar
 const NOKTA_ARASI := 7.0
@@ -28,6 +31,9 @@ var secili := "kirmizi"
 var cizgi: Line2D
 var ciziyor := false
 var sayildi := false
+var sayfa := 0
+var sayfa_resmi: TextureRect
+var sayfa_onizleme: TextureRect
 
 
 func _ready() -> void:
@@ -72,6 +78,13 @@ func _ready() -> void:
 	cizim.clip_contents = true
 	cizim.gui_input.connect(_tuval_girdi)
 	kok.add_child(cizim)
+	sayfa_resmi = TextureRect.new()          # boyama sayfasının çizgileri boyanın üstünde durur
+	sayfa_resmi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sayfa_resmi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sayfa_resmi.size = Vector2(SAYFA_BOYU, SAYFA_BOYU)
+	sayfa_resmi.position = TUVAL.position + (TUVAL.size - sayfa_resmi.size) / 2.0
+	sayfa_resmi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kok.add_child(sayfa_resmi)
 	var cerceve := Panel.new()               # köşelerden taşan çizgiyi örter
 	cerceve.position = TUVAL.position - Vector2(8, 8)
 	cerceve.size = TUVAL.size + Vector2(16, 16)
@@ -85,11 +98,22 @@ func _ready() -> void:
 	for i in RENK_SIRASI.size():
 		var ad: String = RENK_SIRASI[i]
 		_secenek(ad, R.yap(ad, gen), Vector2(540 - RENK_SIRASI.size() * gen / 2.0 + i * gen, 1470), gen)
-	gen = 170.0
+	gen = 150.0
 	for i in DAMGALAR.size():
 		var ad: String = DAMGALAR[i]
-		_secenek(ad, R.yap(ad, (gen - 30.0) * BUYUTME.get(ad, 1.0)), Vector2(50 + i * (gen + 16.0), 1660), gen)
-	var sabun := _dugme(_resim("banyo/sabun", 150.0), Vector2(860, 1660), 170.0)
+		_secenek(ad, R.yap(ad, (gen - 26.0) * BUYUTME.get(ad, 1.0)), Vector2(36 + i * (gen + 12.0), 1670), gen)
+	var kagit_dugme := Panel.new()           # sıradaki boyama sayfasını gösteren küçük kâğıt
+	kagit_dugme.size = Vector2(126, 150)
+	var ks := _stil(Color(1, 1, 0.98), 14, 5)
+	kagit_dugme.add_theme_stylebox_override("panel", ks)
+	kagit_dugme.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sayfa_onizleme = _resim("efektler/yildiz", 110.0)
+	sayfa_onizleme.position = Vector2(8, 20)
+	kagit_dugme.add_child(sayfa_onizleme)
+	var sayfa_dugme := _dugme(kagit_dugme, Vector2(700, 1670), gen)
+	sayfa_dugme.pressed.connect(_sayfa_cevir)
+	_sayfayi_goster()
+	var sabun := _dugme(_resim("banyo/sabun", 140.0), Vector2(880, 1670), gen)
 	sabun.pressed.connect(_temizle)
 	_sec("kirmizi", false)
 
@@ -214,6 +238,29 @@ func _eklendi() -> void:
 		var eski := cizim.get_child(0)
 		cizim.remove_child(eski)
 		eski.queue_free()
+
+
+## Sıradaki boyama sayfasına geçer: kâğıt değişir, eski boya silinir, sayfanın adı söylenir.
+func _sayfa_cevir() -> void:
+	sayfa = (sayfa + 1) % SAYFALAR.size()
+	ciziyor = false
+	cizgi = null
+	for c in cizim.get_children():
+		c.queue_free()
+	SesYoneticisi.efekt("pop", 0.1, -6.0)
+	_sayfayi_goster()
+	sayfa_resmi.modulate.a = 0.0
+	sayfa_resmi.create_tween().tween_property(sayfa_resmi, "modulate:a", 1.0, 0.25)
+	if SAYFALAR[sayfa] != "":
+		Kelimeler.hemen(SAYFALAR[sayfa])
+		_zipla()
+
+
+func _sayfayi_goster() -> void:
+	var ad: String = SAYFALAR[sayfa]
+	sayfa_resmi.texture = load("res://gorseller/boyama/%s.png" % ad) if ad != "" else null
+	var sonraki: String = SAYFALAR[(sayfa + 1) % SAYFALAR.size()]
+	sayfa_onizleme.texture = load("res://gorseller/boyama/%s.png" % sonraki) if sonraki != "" else null
 
 
 func _temizle() -> void:

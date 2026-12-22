@@ -213,7 +213,7 @@ func _kart(ad: String, gen: float) -> Button:
 	var ic := gen - 70.0
 	if tur_turu == "harf":
 		var y := Label.new()                 # büyük ve küçük harf yan yana: "Aa"
-		y.text = {"i": "İ", "ı": "I"}.get(ad, ad.to_upper()) + ad
+		y.text = ({"i": "İ", "ı": "I"}.get(ad, ad.to_upper()) if Kelimeler.harf_dili() == "tr" else ad.to_upper()) + ad
 		y.add_theme_font_size_override("font_size", int(gen * 0.42))
 		if ResourceLoader.exists(YAZI_TIPI):
 			var f := FontVariation.new()        # değişken yazı tipi: kalın kesimi
