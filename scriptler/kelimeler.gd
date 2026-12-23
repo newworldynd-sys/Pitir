@@ -99,6 +99,13 @@ const KELIMELER := {
 	"kizgin": {"en": "angry", "tr": "kızgın"},
 	"buyuk": {"en": "big", "tr": "büyük"},
 	"kucuk": {"en": "small", "tr": "küçük"},
+	# kalıcı dünya ve üfleme (bahçe)
+	"yumurta": {"en": "egg", "tr": "yumurta"},
+	"civciv": {"en": "chick", "tr": "civciv"},
+	"tavuk": {"en": "hen", "tr": "tavuk"},
+	"karahindiba": {"en": "dandelion", "tr": "karahindiba"},
+	"papagan": {"en": "parrot", "tr": "papağan"},
+	"resim": {"en": "picture", "tr": "resim"},
 	# sayılar (sesleri hazır dursun; sayarak oynama bağlanınca kullanılır)
 	"bir": {"en": "one", "tr": "bir"},
 	"iki": {"en": "two", "tr": "iki"},
@@ -117,7 +124,10 @@ const DAKIKADA_EN_COK := 4     # üst sınır, hedef değil: gerisi sessizce atl
 const AYNI_SN := 12.0          # aynı kelime bu süre içinde yinelenmez: dırdır etmesin
 const DIL_ARASI_SN := 0.45     # iki dilde söylerken aradaki nefes
 
+const ARKADAS_PERDE := 1.2    # arkadaşın (papağan) sesi: aynı kayıt, daha ince
+
 signal soylendi(anahtar: String)
+signal arkadas_konusuyor(acik: bool)
 
 var oynatici: AudioStreamPlayer
 var pitir                      # pitir.gd kendini tanıtır
@@ -129,6 +139,10 @@ var _bekleyen := 0
 var _sirada := false            # söylenmek üzere bekleyen kelime var
 var _say_dil := 1              # sayarken sıradaki dil (iki dilde: her sayışta değişir)
 var _kuyruk: Array = []          # iki dilde: ikinci dilin sesi
+## İki dil seçiliyken ikinci dili (İngilizce) Pıtır değil arkadaşı söyler (arkadas.gd kendini tanıtır).
+var arkadas
+var _arkadasta := false
+var _son_anahtar := ""
 
 
 func _ready() -> void:
@@ -222,9 +236,11 @@ func soyle(anahtar: String, gecikme: float = 0.35) -> void:
 	var no: int = _okunus.get(anahtar, 0)
 	_okunus[anahtar] = no + 1
 	var akislar: Array = diller.map(func(l: Array): return load(l[no % l.size()]))
+	_ses_sahibi(false)
 	oynatici.stream = akislar.pop_front()
 	oynatici.play()
 	_kuyruk = akislar
+	_son_anahtar = anahtar
 	_son[anahtar] = _an()
 	_anlar.append(_an())
 	var toplam: float = oynatici.stream.get_length()
@@ -257,9 +273,11 @@ func hemen(anahtar: String) -> float:
 	var toplam := -DIL_ARASI_SN
 	for a in akislar:
 		toplam += DIL_ARASI_SN + a.get_length()
+	_ses_sahibi(false)
 	oynatici.stream = akislar.pop_front()
 	oynatici.play()
 	_kuyruk = akislar
+	_son_anahtar = anahtar
 	_son[anahtar] = _an()
 	_serbest_an = _an() + toplam + ARA_SN
 	SesYoneticisi.muzigi_kis(true)
@@ -289,6 +307,7 @@ func harf_soyle(h: String) -> float:
 	var yol: String = HARF_YOLU % [harf_dili(), HARF_ADI.get(h, h)]
 	if not ResourceLoader.exists(yol):
 		return 0.0
+	_ses_sahibi(false)
 	oynatici.stream = load(yol)
 	oynatici.play()
 	_serbest_an = _an() + oynatici.stream.get_length() + ARA_SN
@@ -316,11 +335,13 @@ func say(n: int) -> void:
 	if l.is_empty():
 		return
 	sus()
+	var ikinci: bool = diller.size() > 1 and _say_dil % diller.size() > 0
+	_ses_sahibi(ikinci)
 	oynatici.stream = load(l[0])
 	oynatici.play()
 	_serbest_an = _an() + oynatici.stream.get_length() + 0.8
 	SesYoneticisi.muzigi_kis(true)
-	if pitir:
+	if pitir and not _arkadasta:
 		pitir.agiz_ac(true)
 	OyunDurumu.kelime_duyuldu(SAYILAR[n - 1])
 
@@ -341,16 +362,44 @@ func _bitti() -> void:
 			pitir.agiz_ac(false)
 		await get_tree().create_timer(DIL_ARASI_SN).timeout
 		if benim == _bekleyen and not _kuyruk.is_empty() and not oynatici.playing:
+			_ses_sahibi(true)
 			oynatici.stream = _kuyruk.pop_front()
 			oynatici.play()
-			if pitir:
+			if pitir and not _arkadasta:
 				pitir.agiz_ac(true)
 			return
 		if benim != _bekleyen:
 			return
+	_ses_sahibi(false)
 	SesYoneticisi.muzigi_kis(false)
 	if pitir:
 		pitir.agiz_ac(false)
+
+
+## Sıradaki sesi kim söylüyor: Pıtır (olağan perde) ya da arkadaşı (ince perde, gagası oynar).
+func _ses_sahibi(ikinci_dil: bool) -> void:
+	var yeni: bool = ikinci_dil and arkadas != null and arkadas.aktif()
+	oynatici.pitch_scale = ARKADAS_PERDE if yeni else 1.0
+	if yeni != _arkadasta:
+		_arkadasta = yeni
+		arkadas_konusuyor.emit(yeni)
+
+
+## Arkadaş son söylenen kelimeyi kendi dilinde (ikinci dil) bir kez daha söyler. Ses yoksa false.
+func arkadas_tekrar() -> bool:
+	var diller := _diller()
+	if diller.size() < 2 or not KELIMELER.has(_son_anahtar) or mesgul():
+		return false
+	var l := _sesler(_son_anahtar, diller[1])
+	if l.is_empty():
+		return false
+	sus()
+	_ses_sahibi(true)
+	oynatici.stream = load(l[0])
+	oynatici.play()
+	_serbest_an = _an() + oynatici.stream.get_length() + ARA_SN
+	SesYoneticisi.muzigi_kis(true)
+	return true
 
 
 func _an() -> float:

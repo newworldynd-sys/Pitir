@@ -5,6 +5,10 @@ extends Node2D
 ## - Kabuğa dokununca kovaya girer; kabuklar sayılır (bir, iki, üç...). Hepsi toplanınca yenileri kıyıya vurur.
 ## - Kovaya dokununca kumdan bir kule çıkar ve kuleler sayılır; beşinci kulede kale tamamdır,
 ##   kovaya bir daha dokununca kum düzlenir ve yeniden yapılır.
+## - Boş kuma dokununca bir pati izi kalır. İzler kaydedilir: oyun kapanıp açılsa da kumdadır; en çok
+##   IZ_SAYISI iz durur, yenisi gelince en eskisi silinir.
+## - Deniz topu kumda durur: dokununca yuvarlanır, telefon eğilince eğildiği yana yuvarlanır (egim.gd).
+##   Telefon sallanınca balık zıplar.
 ## Süre, hedef, ceza yoktur.
 
 ## Oda pikseli (1080x1920). Arka plana göre ayarlanır.
@@ -20,6 +24,14 @@ const KULE_ARA := 128.0
 const KABUK_YERLERI := [Vector2(140, 1070), Vector2(240, 1190), Vector2(850, 1030), Vector2(985, 1320), Vector2(85, 1340)]
 const KULE_SAYISI := 5
 const DOKU := "res://gorseller/plaj/%s.png"
+const KUM_UST := 1000.0                             # bunun altı kum
+const HALI := [Vector2(540, 1525), Vector2(545, 300)]   # merkez, yarıçaplar: halıya iz basılmaz
+const TOP_Y := 1700.0                               # topun yuvarlandığı çizgi (Pıtır'ın önü)
+const TOP_X := Vector2(75, 1005)
+const TOP_YARICAP := 62.0
+const TOP_IVME := 1500.0
+const IZ_SAYISI := 24
+const IZ_RENGI := Color(0.72, 0.5, 0.26, 0.55)
 
 var ana
 var pitir
@@ -39,9 +51,18 @@ var kuleler: Array[Sprite2D] = []
 var kabuklar: Array[Sprite2D] = []
 var kabuk_sayi := 0
 var dalga_bekliyor := false     # kale kutlaması sürerken kova dinlemez
+var iz_kok: Node2D
+var top: Sprite2D
+var top_hiz := 0.0
+var iz_dokusu: Texture2D
 
 
 func _ready() -> void:
+	iz_dokusu = _pati()
+	iz_kok = Node2D.new()
+	add_child(iz_kok)
+	izleri_yukle()
+	OyunDurumu.sifirlandi.connect(izleri_yukle)
 	balik = _sprite("balik", Vector2(540, DENIZ.end.y), 0.34)
 	balik.visible = false
 	marti = _sprite("marti", MARTI_YERI, 0.4)
@@ -49,6 +70,12 @@ func _ready() -> void:
 	yildiz = _sprite("deniz_yildizi", YILDIZ_YERI, 0.34)
 	yengec = _sprite("yengec", Vector2(YENGEC_X.x, KIYI_Y), 0.34)
 	kova = _sprite("kova", KOVA_YERI, 0.42)
+	top = Sprite2D.new()
+	top.texture = load("res://gorseller/bahce/top.png")
+	top.position = Vector2(900, TOP_Y)
+	top.scale = Vector2.ONE * (TOP_YARICAP * 2.0 / top.texture.get_width())
+	top.z_index = 5
+	add_child(top)
 
 
 func _sprite(ad: String, yer: Vector2, olcek: float) -> Sprite2D:
@@ -76,9 +103,36 @@ func cikildi() -> void:
 	acik = false
 
 
+## Telefon eğildi (egim.gd): top eğildiği yana hızlanır.
+func egildi(egim: float, delta: float) -> void:
+	if absf(egim) > 0.12:
+		top_hiz += egim * TOP_IVME * delta
+
+
+func sallandi() -> void:
+	if not balik_havada:
+		balik_sayac = randf_range(3.0, 5.5)
+		_balik_ziplasin()
+
+
+func _topu_yurut(delta: float) -> void:
+	if absf(top_hiz) < 4.0:
+		top_hiz = 0.0
+		return
+	top.position.x += top_hiz * delta
+	top.rotation += top_hiz * delta / TOP_YARICAP
+	top_hiz = lerpf(top_hiz, 0.0, minf(1.0, delta * 1.1))      # kum yavaşlatır
+	if top.position.x < TOP_X.x or top.position.x > TOP_X.y:   # kenardan seker
+		top.position.x = clampf(top.position.x, TOP_X.x, TOP_X.y)
+		if absf(top_hiz) > 140.0:
+			SesYoneticisi.efekt_ya("boing", "pop", 0.2, -10.0)
+		top_hiz = -top_hiz * 0.45
+
+
 func _process(delta: float) -> void:
 	if not acik:
 		return
+	_topu_yurut(delta)
 	# yengeç kıyı boyunca yan yan yürür, arada durur
 	if yengec_dur > 0.0:
 		yengec_dur -= delta
@@ -252,6 +306,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_kule_yap()
 		return
+	if p.distance_to(top.position) < TOP_YARICAP + 30.0:
+		get_viewport().set_input_as_handled()
+		top_hiz = (1.0 if p.x <= top.position.x else -1.0) * randf_range(520.0, 760.0)   # dokunulan yanın tersine
+		SesYoneticisi.efekt_ya("boing", "pop", 0.15, -6.0)
+		Kelimeler.soyle("top", 0.2)
+		return
 	var canlilar: Array[Sprite2D] = [yengec, yildiz]
 	if marti_var:
 		canlilar.append(marti)
@@ -272,3 +332,66 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		SesYoneticisi.efekt_ya("su", "pop", 0.15, -4.0)
 		Kelimeler.soyle("deniz", 0.2)
+	elif kumda_mi(p):
+		get_viewport().set_input_as_handled()
+		iz_birak(p)
+
+
+# --------------------------------------------------------------------- kumdaki izler
+
+func kumda_mi(p: Vector2) -> bool:
+	if p.y < KUM_UST or p.y > 1900.0 or p.x < 30.0 or p.x > 1050.0:
+		return false
+	var d: Vector2 = (p - HALI[0]) / HALI[1]
+	return d.length() > 1.0
+
+
+func iz_birak(p: Vector2) -> void:
+	var izler: Array = OyunDurumu.veri.get("izler", [])
+	var yon := randf_range(-0.5, 0.5)
+	izler.append([roundf(p.x), roundf(p.y), snappedf(yon, 0.01)])
+	while izler.size() > IZ_SAYISI:
+		izler.pop_front()
+		var eski := iz_kok.get_child(0)
+		iz_kok.remove_child(eski)
+		eski.queue_free()
+	OyunDurumu.veri["izler"] = izler
+	OyunDurumu.kaydet()
+	var s := _iz(p, yon)
+	s.scale = Vector2.ONE * 1.5
+	s.create_tween().tween_property(s, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	SesYoneticisi.efekt_ya("adim", "pop", 0.2, -8.0)
+
+
+func izleri_yukle() -> void:
+	for c in iz_kok.get_children():
+		c.queue_free()
+	for i in OyunDurumu.veri.get("izler", []):
+		if i is Array and i.size() >= 3:
+			_iz(Vector2(float(i[0]), float(i[1])), float(i[2]))
+
+
+func _iz(p: Vector2, yon: float) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = iz_dokusu
+	s.position = p
+	s.rotation = yon
+	s.modulate = IZ_RENGI
+	iz_kok.add_child(s)
+	return s
+
+
+## Pati izi: bir büyük yastık, üstünde üç parmak. Kodla çizilir.
+func _pati() -> Texture2D:
+	var b := 96
+	var im := Image.create(b, b, false, Image.FORMAT_RGBA8)
+	var daireler := [[Vector2(48, 62), Vector2(26, 21)], [Vector2(22, 30), Vector2(11, 14)],
+		[Vector2(48, 20), Vector2(12, 15)], [Vector2(74, 30), Vector2(11, 14)]]
+	for y in b:
+		for x in b:
+			for d in daireler:
+				var u: Vector2 = (Vector2(x, y) - d[0]) / d[1]
+				if u.length() <= 1.0:
+					im.set_pixel(x, y, Color(1, 1, 1, clampf((1.0 - u.length()) * 6.0, 0.0, 1.0)))
+					break
+	return ImageTexture.create_from_image(im)

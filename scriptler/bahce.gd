@@ -79,6 +79,9 @@ func _ready() -> void:
 
 func girildi() -> void:
 	acik = true
+	for ad in ["Civciv"]:
+		if has_node(ad):
+			get_node(ad).girildi()
 	kelebek_sayac = randf_range(3.0, 6.0)
 	bekleme = -1.0 if top_oynandi else DAVET_SN
 	ziyaret_no += 1
@@ -87,6 +90,8 @@ func girildi() -> void:
 
 func cikildi() -> void:
 	acik = false
+	if has_node("Karahindiba"):
+		get_node("Karahindiba").cikildi()
 	oto_saksi = -1
 	_topu_yere()
 
@@ -523,6 +528,13 @@ func _kelebek_oyna() -> void:
 	kelebek_tw.tween_method(func(a: float): kelebek.position = merkez + Vector2(cos(a) * 300.0, sin(a) * 130.0), 0.0, TAU * 2.0, 3.4)
 	kelebek_tw.tween_property(kelebek, "position", Vector2(1180, 300), 1.6).set_trans(Tween.TRANS_SINE)
 	kelebek_tw.tween_callback(_kelebek_gitti)
+
+
+## Telefon sallandı (egim.gd): rüzgâr gülü döner.
+func sallandi() -> void:
+	gul_hiz = 18.0
+	SesYoneticisi.efekt("ruzgar", 0.1)
+	Kelimeler.soyle("ruzgar", 0.7)
 
 
 func _unhandled_input(event: InputEvent) -> void:

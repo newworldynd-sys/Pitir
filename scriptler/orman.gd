@@ -52,6 +52,12 @@ func girildi() -> void:
 	yaprak_sayac = 2.5
 
 
+## Telefon sallandı (egim.gd): ağaç sallanır, elması varsa düşer; bir yaprak da iner.
+func sallandi() -> void:
+	agac.dokun()
+	yaprak_sayac = 0.0
+
+
 func cikildi() -> void:
 	acik = false
 	agac.cikildi()

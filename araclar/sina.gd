@@ -189,6 +189,99 @@ func _initialize() -> void:
 		agac.dokun()
 	denetle(agac.elma == 0, "beş dokunuşta elmalar bitiyor")
 
+	print("Şövale ve canlanan resim")
+	var sv = sahne.sovale
+	var cizim_yolu := "user://cizim.png"
+	var eski_cizim := FileAccess.get_file_as_bytes(cizim_yolu) if FileAccess.file_exists(cizim_yolu) else PackedByteArray()
+	var im := Image.create(120, 140, false, Image.FORMAT_RGBA8)
+	im.fill_rect(Rect2i(30, 40, 60, 60), Color.RED)
+	im.save_png(cizim_yolu)
+	sv.yukle()
+	denetle(sv.resim_var(), "saklanan resim şövalede")
+	sayac_yaz("cizim_canlandi", 0)
+	sv.dokun()
+	await bekle(0.5)
+	denetle(sv.geziyor and sv.canli != null, "dokununca resim canlanıyor")
+	await bekle(6.0)
+	denetle(not sv.geziyor and sv.canli == null and sayac("cizim_canlandi") == 1, "gezip yerine dönüyor")
+	if eski_cizim.is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(cizim_yolu))
+	else:
+		var f := FileAccess.open(cizim_yolu, FileAccess.WRITE)
+		f.store_buffer(eski_cizim)
+		f.close()
+	sv.yukle()
+
+	print("Kalıcı dünya")
+	var civ = sahne.bahce.get_node("Civciv")
+	od.veri["civciv"] = {"asama": 1, "gun": "2000-01-01", "yavru": 0, "yumurta": false}
+	civ.gunu_isle("2000-01-02")
+	civ.gunu_isle("2000-01-02")
+	denetle(civ.asama == 2, "yumurta günde bir aşama ilerliyor")
+	civ.gunu_isle("2000-01-03")
+	civ.gunu_isle("2000-01-04")
+	denetle(civ.asama == 4 and not civ.yumurta, "dördüncü günde tavuk")
+	civ.gunu_isle("2000-01-05")
+	denetle(civ.yumurta, "tavuk ertesi gün yumurtluyor")
+	civ.yumurtaya_dokun()
+	await bekle(1.5)
+	denetle(civ.yavru == 1 and not civ.yumurta, "yumurtadan civciv çıkıyor")
+	civ.buyudu = false
+	var plaj = sahne.odalar[6]
+	od.veri["izler"] = []
+	plaj.izleri_yukle()
+	denetle(plaj.kumda_mi(Vector2(150, 1100)) and not plaj.kumda_mi(Vector2(540, 1500)) and not plaj.kumda_mi(Vector2(500, 800)),
+		"iz yalnız kuma basılıyor (halı ve deniz hariç)")
+	for i in plaj.IZ_SAYISI + 3:
+		plaj.iz_birak(Vector2(100 + i * 5, 1100))
+	denetle(od.veri["izler"].size() == plaj.IZ_SAYISI and plaj.iz_kok.get_child_count() == plaj.IZ_SAYISI, "izler kaydediliyor, en eskisi siliniyor")
+	denetle(sahne.get_children().filter(func(c): return c.has_method("mevsim"))[0].mevsim(1) == "kis", "ocak ayı kış")
+
+	print("Üfle ve eğ")
+	var kh = sahne.bahce.get_node("Karahindiba")
+	sahne.oda_degistir(3)
+	await bekle(3.0)
+	kh.dokun()
+	await bekle(0.5)
+	denetle(kh.onde and sahne.pitir.ufleme, "karahindiba öne geliyor, taklit duruyor")
+	sahne.pitir.set_process(false)          # başsız kipte mikrofon yok: seviye elle verilir
+	sahne.pitir.mik_db = -40.0
+	await bekle(0.4)
+	denetle(kh.dolu, "alçak ses üfleme sayılmıyor")
+	sahne.pitir.mik_db = -6.0
+	await bekle(0.4)
+	sahne.pitir.set_process(true)
+	denetle(not kh.dolu and sahne.bahce.gul_hiz > 5.0, "üfleyince tohumlar uçuyor, rüzgâr gülü dönüyor")
+	await bekle(2.2)
+	denetle(not kh.onde and not sahne.pitir.ufleme, "sonra yerine dönüyor, taklit açılıyor")
+	var eg = sahne.egim
+	sayac_yaz("salla", 0)
+	eg.oku(Vector3(20.0, -20.0, 5.0), 0.016)
+	eg.oku(Vector3(20.0, -20.0, 5.0), 0.016)
+	denetle(sayac("salla") == 1 and sahne.bahce.gul_hiz > 15.0, "sallama bir kez sayılıyor, bahçede rüzgâr gülü dönüyor")
+	sahne.oda_degistir(6)
+	await bekle(4.5)
+	var top_x: float = plaj.top.position.x
+	for i in 30:
+		eg.oku(Vector3(5.0, -8.4, 0.0), 0.016)
+		await bekle(0.016)
+	denetle(plaj.top.position.x > top_x + 20.0, "telefon sağa eğilince top sağa yuvarlanıyor")
+
+	print("Arkadaş")
+	var olay := []
+	kelimeler.arkadas_konusuyor.connect(func(acik): olay.append([acik, kelimeler.oynatici.pitch_scale]))
+	denetle(sahne.arkadas.govde.visible, "iki dilde papağan görünür")
+	kelimeler.hemen("elma")
+	denetle(is_equal_approx(kelimeler.oynatici.pitch_scale, 1.0), "ilk dili Pıtır söylüyor")
+	await bekle(4.0)
+	denetle(olay.size() == 2 and olay[0][0] and olay[0][1] > 1.1 and not olay[1][0], "ikinci dili papağan ince sesle söylüyor")
+	denetle(kelimeler.arkadas_tekrar() and kelimeler.oynatici.pitch_scale > 1.1, "papağana dokununca son kelimeyi yineliyor")
+	await bekle(1.5)
+	root.get_node("Ayarlar").kelime_dili = "en"
+	await bekle(0.2)
+	denetle(not sahne.arkadas.govde.visible, "tek dilde papağan yok")
+	root.get_node("Ayarlar").kelime_dili = "iki"
+
 	od.veri = yedek
 	od.kaydet_simdi()
 	print("GECTI" if hata == 0 else "KALDI: %d hata" % hata)

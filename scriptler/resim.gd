@@ -1,10 +1,12 @@
 extends CanvasLayer
 ## "Resim yap": parmakla boyama tuvali. Renk balonuna dokununca renk seçilir ve adı söylenir;
 ## damgaya (yıldız, kalp, çiçek, kelebek) dokununca damga seçilir ve adı söylenir, tuvale her dokunuş bir damga basar.
-## Sabun tuvali temizler. Doğru ya da yanlış yoktur; resim oyun açıkken tuvalde kalır, kaydedilmez.
+## Sabun tuvali temizler. Doğru ya da yanlış yoktur. Tuval kapanınca resmin küçük bir kopyası cihazda saklanır
+## (user://cizim.png, yalnız son resim) ve yatak odasındaki şövalede durur (sovale.gd).
 
 signal acildi
 signal kapandi
+signal resim_saklandi
 
 const SAHNE := Vector2(1080, 1920)
 const TASMA := Vector2(900, 900)
@@ -21,6 +23,8 @@ const KALEM := 26.0
 const BUYUTME := {"cicek": 1.7}       # görselinde boşluk payı büyük olanlar
 const NOKTA_ARASI := 7.0
 const EN_COK := 420                  # tuvaldeki çizgi + damga sayısı; aşılınca en eskiler silinir
+const CIZIM_YOLU := "user://cizim.png"
+const KUCULTME := 0.4                # saklanan kopyanın tuvale oranı
 
 var dugme: Button
 var kok: Control
@@ -31,6 +35,7 @@ var secili := "kirmizi"
 var cizgi: Line2D
 var ciziyor := false
 var sayildi := false
+var degisti := false                 # son saklamadan beri tuvale bir şey eklendi
 var sayfa := 0
 var sayfa_resmi: TextureRect
 var sayfa_onizleme: TextureRect
@@ -151,10 +156,43 @@ func kapat() -> void:
 	SesYoneticisi.efekt("tik", 0.05)
 	ciziyor = false
 	Kelimeler.sus()
+	_resmi_sakla()
 	kok.visible = false
 	dugme.visible = true
 	OyunDurumu.kaydet()
 	kapandi.emit()
+
+
+## Tuvaldeki resmi şeffaf zeminli küçük bir görsele çizer ve saklar. Boş tuval eski resmin üstüne yazmaz.
+func _resmi_sakla() -> void:
+	if not degisti or cizim.get_child_count() == 0 or DisplayServer.get_name() == "headless":
+		return
+	degisti = false
+	var vp := SubViewport.new()
+	vp.size = Vector2i(TUVAL.size * KUCULTME)
+	vp.transparent_bg = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var kopya := Node2D.new()
+	kopya.scale = Vector2.ONE * KUCULTME
+	vp.add_child(kopya)
+	for c in cizim.get_children():
+		var k := c.duplicate()
+		if k is Control:
+			k.scale = Vector2.ONE            # basılırken büyüyen damga tam boyuyla çıksın
+		kopya.add_child(k)
+	if sayfa_resmi.texture:
+		var cizgi_kopya: TextureRect = sayfa_resmi.duplicate()
+		cizgi_kopya.position = sayfa_resmi.position - TUVAL.position
+		cizgi_kopya.modulate.a = 1.0
+		kopya.add_child(cizgi_kopya)
+	add_child(vp)
+	await RenderingServer.frame_post_draw
+	var im: Image = vp.get_texture().get_image()
+	vp.queue_free()
+	if im == null or im.is_invisible():
+		return
+	im.save_png(CIZIM_YOLU)
+	resim_saklandi.emit()
 
 
 func _secenek(ad: String, icerik: Control, yer: Vector2, boyut: float) -> void:
@@ -231,6 +269,7 @@ func _damga(yer: Vector2) -> void:
 
 
 func _eklendi() -> void:
+	degisti = true
 	if not sayildi:
 		sayildi = true
 		OyunDurumu.etkinlik_say("resim")

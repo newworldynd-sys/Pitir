@@ -64,6 +64,9 @@ var yaz                      # harf ve rakam yazma
 var dusun                    # farklı olan, örüntü, kaç tane
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
+var sovale                   # son resmin asılı durduğu, dokununca canlandığı şövale
+var arkadas                  # ikinci dili söyleyen papağan
+var egim                     # telefonu eğme ve sallama
 var menu_dugme: Button       # oyun düğmelerini açıp kapatan tek düğme
 var menu_acik := false
 var oturum_sn := 0.0
@@ -158,10 +161,29 @@ func _ready() -> void:
 	gun_dugumu = preload("res://scriptler/gun.gd").new()
 	gun_dugumu.ana = self
 	add_child(gun_dugumu)
+	sovale = preload("res://scriptler/sovale.gd").new()
+	sovale.ana = self
+	sovale.pitir = pitir
+	add_child(sovale)
+	for b in [["civciv", "res://scriptler/civciv.gd"], ["karahindiba", "res://scriptler/karahindiba.gd"]]:
+		var d: Node2D = load(b[1]).new()       # bahçenin kalıcı yuvası ve üflenen karahindibası
+		d.name = b[0].capitalize()
+		d.ana = self
+		d.pitir = pitir
+		if b[0] == "karahindiba":
+			d.bahce = bahce
+		bahce.add_child(d)
 	_menu_kur()
 	var canlilik := preload("res://scriptler/canlilik.gd").new()
 	canlilik.ana = self
 	add_child(canlilik)
+	arkadas = preload("res://scriptler/arkadas.gd").new()
+	arkadas.ana = self
+	add_child(arkadas)
+	egim = preload("res://scriptler/egim.gd").new()
+	egim.ana = self
+	egim.canlilik = canlilik
+	add_child(egim)
 	dis.kok.visibility_changed.connect(_oyun_dugmeleri)
 	for panel in [ebeveyn, album, gardrop] + oyunlar:
 		panel.acildi.connect(_panel_degisti)
@@ -187,7 +209,7 @@ func _ready() -> void:
 func _yerlesim() -> void:
 	var g: Vector2 = get_viewport().get_visible_rect().size
 	kayma = ((g - SAHNE) / 2.0).max(Vector2.ZERO)
-	for k in [ui, gardrop, dis, album, ebeveyn] + oyunlar:
+	for k in [ui, gardrop, dis, album, ebeveyn, arkadas] + oyunlar:
 		k.offset = kayma
 	yan_perde[0].size = Vector2(kayma.x, g.y)
 	yan_perde[1].position.x = kayma.x + SAHNE.x

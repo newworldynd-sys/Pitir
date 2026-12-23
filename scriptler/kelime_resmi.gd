@@ -19,6 +19,8 @@ const NESNE := {
 }
 ## Yalnız albümde: tek başına sorulunca karışır ama duyulduğu yerin hatırası olarak yeterlidir.
 const ALBUM_EK := {
+	"yumurta": "civciv/yumurta", "civciv": "civciv/civciv", "tavuk": "civciv/tavuk",
+	"karahindiba": "bahce/karahindiba", "papagan": "arkadas/papagan",
 	"tohum": "bahce/tohum", "kopuk": "efektler/kopuk", "ruzgar": "bahce/ruzgar_gulu", "su": "efektler/damla",
 	"can": "kozmetik/can_tasma", "oda_atolye": "ikonlar/oda_atolye", "oda_orman": "ikonlar/oda_orman", "oda_plaj": "ikonlar/oda_plaj",
 	"mutlu": "karakter/sevinc", "uzgun": "karakter/uzgun", "saskin": "karakter/sasirma", "uykulu": "karakter/uykulu",

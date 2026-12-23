@@ -278,14 +278,14 @@ Beach. [short pause] Sea. [short pause] Fish. [short pause] Crab. [short pause] 
 Plaj. [short pause] Deniz. [short pause] Balık. [short pause] Yengeç. [short pause] Deniz yıldızı. [short pause] Deniz kabuğu. [short pause] Kova. [short pause] Kum kalesi. [short pause] Martı. [short pause] Hediye.
 ```
 
-**Duygu ve boyut kelimeleri (7 yeni) — ÜRETİLECEK.** Sesler gelene kadar "Bul bakalım"ın duygu turu ve "Düşün"ün büyük–küçük sorusu oyunda hiç çıkmaz. Yöntem aynı (Bella, v4, `[short pause]`, tek mp3), sonra `python araclar/kelime_uret.py bol en duygu_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr duygu_tr.mp3 --eksik`.
+**Duygu, boyut ve bahçe kelimeleri (13 yeni) — ÜRETİLECEK.** İlk yedisi gelene kadar "Bul bakalım"ın duygu turu ve "Düşün"ün büyük–küçük sorusu oyunda hiç çıkmaz; son altısı (yuva, karahindiba, papağan, şövale) gelene kadar o nesnelere dokununca yalnız efekt çalar. Sıra önemlidir: `--eksik` kelimeleri bu sırayla eşler. Yöntem aynı (Bella, v4, `[short pause]`, dil başına tek mp3), sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`.
 
 ```
-Happy. [short pause] Sad. [short pause] Surprised. [short pause] Sleepy. [short pause] Angry. [short pause] Big. [short pause] Small.
+Happy. [short pause] Sad. [short pause] Surprised. [short pause] Sleepy. [short pause] Angry. [short pause] Big. [short pause] Small. [short pause] Egg. [short pause] Chick. [short pause] Hen. [short pause] Dandelion. [short pause] Parrot. [short pause] Picture.
 ```
 
 ```
-Mutlu. [short pause] Üzgün. [short pause] Şaşkın. [short pause] Uykulu. [short pause] Kızgın. [short pause] Büyük. [short pause] Küçük.
+Mutlu. [short pause] Üzgün. [short pause] Şaşkın. [short pause] Uykulu. [short pause] Kızgın. [short pause] Büyük. [short pause] Küçük. [short pause] Yumurta. [short pause] Civciv. [short pause] Tavuk. [short pause] Karahindiba. [short pause] Papağan. [short pause] Resim.
 ```
 
 **Hayvan sesleri (Sound Effects, 6 yeni)** — 22.12'de üretildi ve oyunda. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.

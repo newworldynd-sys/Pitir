@@ -1,6 +1,7 @@
 extends Node2D
 ## Görsel canlılık: oyunun kuralına dokunmayan süsler tek yerde.
 ## - Odaların havası: ışıkta süzülen tozlar, banyoda yükselen köpükler, bahçede polen, ormanda ateş böcekleri.
+##   Bahçenin havası mevsime göre değişir (cihazın takvimi): kışın kar, sonbaharda yaprak, ilkbahar ve yazın polen.
 ## - Dokunma parıltısı: parmağın değdiği yerden küçük yıldızlar saçılır, sürüklerken iz bırakır.
 ## - Konfeti: bir oyun bitince (Bul bakalım, Eşini bul, atölye) yukarıdan renkli kâğıtlar yağar.
 ## - Davet: oyun düğmeleri arada bir hafifçe sallanır.
@@ -11,6 +12,8 @@ const RENKLER := [Color(1.0, 0.84, 0.2), Color(1.0, 0.56, 0.76), Color(0.25, 0.5
 	Color(0.93, 0.24, 0.22), Color(0.62, 0.4, 0.86), Color(1.0, 0.58, 0.14)]
 ## Oda sırası ana.gd'deki ODA_RESMI ile aynıdır.
 const HAVA := ["toz", "toz", "kopuk", "polen", "toz", "ates_bocegi", "polen"]
+const BAHCE := 3
+const MEVSIM_HAVASI := {"kis": "kar", "ilkbahar": "polen", "yaz": "polen", "sonbahar": "yaprak"}
 const IZ_ARALIGI := 70.0
 const DAVET_SN := 11.0
 
@@ -36,7 +39,7 @@ func _ready() -> void:
 	katman.layer = 30
 	add_child(katman)
 	for i in HAVA.size():
-		var p := _hava(HAVA[i])
+		var p := _hava(MEVSIM_HAVASI[mevsim()] if i == BAHCE else HAVA[i])
 		p.position = Vector2(SAHNE.x * i, 0) + p.position
 		add_child(p)
 		havalar.append(p)
@@ -83,6 +86,12 @@ func _oklari_canlandir() -> void:
 		var tw: Tween = ok.create_tween().set_loops()
 		tw.tween_property(ok, "scale", Vector2(1.1, 1.1), 0.7).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(ok, "scale", Vector2.ONE, 0.7).set_trans(Tween.TRANS_SINE)
+
+
+## Telefon eğilince (egim.gd) görünen odanın havası o yana sürüklenir.
+func havayi_it(oda: int, itme: float) -> void:
+	if oda >= 0 and oda < havalar.size():
+		havalar[oda].gravity.x = itme
 
 
 ## Ekran koordinatında küçük yıldız patlaması.
@@ -141,6 +150,19 @@ func konfeti() -> void:
 	get_tree().create_timer(4.5).timeout.connect(p.queue_free)
 
 
+## Kuzey yarımküre mevsimi; ay verilmezse cihazın takvimi.
+static func mevsim(ay: int = 0) -> String:
+	if ay <= 0:
+		ay = int(Time.get_date_dict_from_system()["month"])
+	if ay == 12 or ay <= 2:
+		return "kis"
+	if ay <= 5:
+		return "ilkbahar"
+	if ay <= 8:
+		return "yaz"
+	return "sonbahar"
+
+
 func _hava(tur: String) -> CPUParticles2D:
 	var p := CPUParticles2D.new()
 	p.texture = benek
@@ -171,6 +193,37 @@ func _hava(tur: String) -> CPUParticles2D:
 			p.scale_amount_max = 0.22
 			p.color = Color(1.0, 1.0, 0.85)
 			p.color_ramp = _nabiz(0.7)
+		"kar":                       # yukarıdan yavaşça süzülen kar taneleri
+			p.amount = 34
+			p.lifetime = 12.0
+			p.position = Vector2(540, -30)
+			p.emission_rect_extents = Vector2(560, 10)
+			p.direction = Vector2(0.15, 1)
+			p.spread = 14.0
+			p.initial_velocity_min = 80.0
+			p.initial_velocity_max = 150.0
+			p.scale_amount_min = 0.22
+			p.scale_amount_max = 0.5
+			p.color = Color(1, 1, 1, 0.95)
+			p.color_ramp = _solma(1.0, 0.8)
+		"yaprak":                    # sonbahar: dönerek düşen sarı-turuncu yapraklar
+			p.texture = load("res://gorseller/efektler/yaprak.png")
+			p.amount = 7
+			p.lifetime = 11.0
+			p.position = Vector2(540, -40)
+			p.emission_rect_extents = Vector2(540, 10)
+			p.direction = Vector2(0.3, 1)
+			p.spread = 20.0
+			p.initial_velocity_min = 90.0
+			p.initial_velocity_max = 150.0
+			p.angle_min = 0.0
+			p.angle_max = 360.0
+			p.angular_velocity_min = -90.0
+			p.angular_velocity_max = 90.0
+			p.scale_amount_min = 0.14
+			p.scale_amount_max = 0.24
+			p.color_initial_ramp = _renk_secimi([Color(1.0, 0.72, 0.2), Color(0.95, 0.5, 0.15), Color(0.9, 0.8, 0.3)])
+			p.color_ramp = _solma(1.0, 0.8)
 		"kopuk":                     # küvetten yükselen köpükler
 			p.texture = load("res://gorseller/efektler/kopuk.png")
 			p.amount = 6

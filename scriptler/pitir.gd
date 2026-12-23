@@ -148,6 +148,8 @@ var _dokular := {}
 var son_burun_tepkisi := ""
 var duraklatildi_mi := false
 var mikrofon_acik := true       # Ayarlar'dan gelir
+var ufleme := false             # üfleme anı (karahindiba): taklit durur, mikrofon seviyesi mik_db'ye yazılır
+var mik_db := -80.0
 var dinleme_engeli := false     # ebeveyn paneli açıkken vb. geçici olarak dinleme
 var az_hareket := false         # Ayarlar'dan gelir
 var yon := 1.0                # yan pozlarda baktığı taraf: 1 sağ, -1 sol (kare aynalanır)
@@ -414,9 +416,11 @@ func _devam_et() -> void:
 # =====================================================================
 
 func _process(delta: float) -> void:
+	if ufleme:
+		mik_db = _seviye_db() if mikrofon_acik and not duraklatildi_mi else -80.0
 	match durum:
 		Durum.DINLIYOR, Durum.KAYDEDIYOR:
-			if mikrofon_acik and not dinleme_engeli and not Kelimeler.konusuyor():   # kendi sesini taklit etmesin
+			if mikrofon_acik and not dinleme_engeli and not ufleme and not Kelimeler.konusuyor():   # kendi sesini taklit etmesin
 				_dinle()
 			else:
 				capture.clear_buffer()
