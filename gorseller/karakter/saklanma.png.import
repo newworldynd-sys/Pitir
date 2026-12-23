@@ -3,23 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhyh1ys4uyij2"
-path.bptc="res://.godot/imported/saklanma.png-e7148a13a9d008ceee78c277ce630965.bptc.ctex"
-path.astc="res://.godot/imported/saklanma.png-e7148a13a9d008ceee78c277ce630965.astc.ctex"
+path="res://.godot/imported/saklanma.png-e7148a13a9d008ceee78c277ce630965.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://gorseller/karakter/saklanma.png"
-dest_files=["res://.godot/imported/saklanma.png-e7148a13a9d008ceee78c277ce630965.bptc.ctex", "res://.godot/imported/saklanma.png-e7148a13a9d008ceee78c277ce630965.astc.ctex"]
+dest_files=["res://.godot/imported/saklanma.png-e7148a13a9d008ceee78c277ce630965.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

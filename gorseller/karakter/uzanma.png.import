@@ -3,23 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcpyayrdtrdlo"
-path.bptc="res://.godot/imported/uzanma.png-dcdc4eebb30442697e4b905f813fe464.bptc.ctex"
-path.astc="res://.godot/imported/uzanma.png-dcdc4eebb30442697e4b905f813fe464.astc.ctex"
+path="res://.godot/imported/uzanma.png-dcdc4eebb30442697e4b905f813fe464.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://gorseller/karakter/uzanma.png"
-dest_files=["res://.godot/imported/uzanma.png-dcdc4eebb30442697e4b905f813fe464.bptc.ctex", "res://.godot/imported/uzanma.png-dcdc4eebb30442697e4b905f813fe464.astc.ctex"]
+dest_files=["res://.godot/imported/uzanma.png-dcdc4eebb30442697e4b905f813fe464.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

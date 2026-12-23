@@ -111,12 +111,14 @@ const KOZMETIK := {
 }
 const KOZMETIK_CAPA := {"sapka": 0.85, "gozluk": 0.5, "boyun": 0.25}   # tuval yüksekliğinin oranı
 const KARE_YOLU := "res://gorseller/karakter/%s.png"
+const KARE_ONBELLEK := 8
 const BOLGE_KELIME := {"burun": "burun", "gobek": "gobek", "kafa": "bas"}   # dokunulan yer -> kelimeler.gd
 const MASKE_YOLU := "res://gorseller/karakter/maske/%s.png"
 const ZEMIN_Y := 1610.0
 const SAPKA_YER_KONUMU := Vector2(250, -20)   # Pitir'e göre yerdeki konum
 
 enum Durum { DINLIYOR, KAYDEDIYOR, KONUSUYOR, BEKLIYOR, TEPKI, UYKU, RITIM, OYUN }
+var _kare_sirasi: Array[String] = []      # isteğe bağlı karelerin son kullanım sırası
 var durum: Durum = Durum.BEKLIYOR
 
 @onready var nefes: Node2D = $Nefes
@@ -309,11 +311,19 @@ func kozmetikleri_yukle() -> void:
 
 ## İsteğe bağlı kare: gorseller/karakter/<ad>.png varsa onu, yoksa yedeği verir.
 ## Yeni kare üretilip klasöre konunca kod değişmeden kullanılır.
+## Kareler bellekte açık durur (1024x1024, her biri 4 MB); bu yüzden yalnız son KARE_ONBELLEK tanesi tutulur,
+## eskisi bırakılır ve gerekince diskten yeniden okunur.
 func kare(ad: String, yedek: Texture2D) -> Texture2D:
-	if not _dokular.has("kare:" + ad):
+	var anahtar := "kare:" + ad
+	if not _dokular.has(anahtar):
 		var yol := KARE_YOLU % ad
-		_dokular["kare:" + ad] = load(yol) if ResourceLoader.exists(yol) else null
-	var t: Texture2D = _dokular["kare:" + ad]
+		_dokular[anahtar] = load(yol) if ResourceLoader.exists(yol) else null
+	var t: Texture2D = _dokular[anahtar]
+	if t:
+		_kare_sirasi.erase(anahtar)
+		_kare_sirasi.append(anahtar)
+		while _kare_sirasi.size() > KARE_ONBELLEK:
+			_dokular.erase(_kare_sirasi.pop_front())
 	return t if t else yedek
 
 

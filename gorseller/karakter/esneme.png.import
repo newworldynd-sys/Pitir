@@ -3,23 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyg27qwvifiq3"
-path.bptc="res://.godot/imported/esneme.png-f78f4509c4d550062c0a0411a4c62df7.bptc.ctex"
-path.astc="res://.godot/imported/esneme.png-f78f4509c4d550062c0a0411a4c62df7.astc.ctex"
+path="res://.godot/imported/esneme.png-f78f4509c4d550062c0a0411a4c62df7.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://gorseller/karakter/esneme.png"
-dest_files=["res://.godot/imported/esneme.png-f78f4509c4d550062c0a0411a4c62df7.bptc.ctex", "res://.godot/imported/esneme.png-f78f4509c4d550062c0a0411a4c62df7.astc.ctex"]
+dest_files=["res://.godot/imported/esneme.png-f78f4509c4d550062c0a0411a4c62df7.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

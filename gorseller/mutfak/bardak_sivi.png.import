@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/bardak_sivi.png-c5df116d8cb410d1a1c27b60c3621
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/tavsan.png-c347c6c9fb8c0f0e645d75edc4b54a04.c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

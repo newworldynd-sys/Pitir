@@ -6,7 +6,8 @@ extends Node2D
 ## - Trafik ışığına dokununca kırmızı ile yeşil arasında değişir ("dur", "geç"). Kırmızıda araba ve otobüs
 ##   dur çizgisinde bekler, yeşilde yürür.
 ## - Telefon eğilince araba eğildiği yana yuvarlanır (egim.gd); sallanınca hepsi korna çalar.
-## Süre, hedef, ceza yoktur. Pıtır halının ortasında durur; taşıtlar onun arkasından geçer.
+## Süre, hedef, ceza yoktur. Pıtır odaya girince halının soluna geçer; yolun sağ yarısı, park yeri ve ışık
+## açıkta kalır, taşıtlar soldan gelirken onun arkasından geçer.
 
 ## Oda pikseli (1080x1920). Arka plana (gorseller/odalar/yol.png) göre ayarlanır.
 const DENIZ := Rect2(170, 579, 910, 135)
@@ -17,7 +18,8 @@ const RAY := Rect2(0, 736, 1080, 110)
 const YOL := Rect2(0, 970, 1080, 178)
 const ARABA_Y := 1130.0                     # yakın şerit
 const OTOBUS_Y := 1052.0                    # uzak şerit
-const ARABA_PARK := 165.0
+const ARABA_PARK := 690.0                   # Pıtır sola çekildiği için yolun sağ yarısı açık kalır
+const PITIR_X := 385.0                      # odaya girince Pıtır'ın durduğu yer (halının solu)
 const ARABA_X := Vector2(110, 975)          # eğimle yuvarlanabildiği aralık
 const UCAK_Y := 300.0
 const ISIK_YERI := Vector2(940, 968)        # direğin dibi
@@ -48,6 +50,7 @@ var gemi_t := 0.0
 var gemi_yon := 1.0
 var sayac := {"otobus": 5.0, "tren": 9.0, "ucak": 3.0}
 var soz_sira := 0
+var yer_alacak := false
 
 
 func _ready() -> void:
@@ -111,16 +114,21 @@ func _isigi_ciz() -> void:
 
 func girildi() -> void:
 	acik = true
+	yer_alacak = true                                        # boşa çıktığı ilk anda sola geçer (_process)
 	sayac = {"otobus": 4.0, "tren": 8.0, "ucak": 2.5}
 
 
 func cikildi() -> void:
 	acik = false
+	yer_alacak = false
 
 
 func _process(delta: float) -> void:
 	if not acik:
 		return
+	if yer_alacak and pitir and ana and not ana.gecis and pitir.durum == pitir.Durum.DINLIYOR:
+		yer_alacak = false
+		pitir.git(global_position.x + PITIR_X)
 	# gemi ağır ağır gidip gelir ve hafifçe sallanır
 	gemi_t += delta
 	var gemi: Sprite2D = tasit["gemi"]

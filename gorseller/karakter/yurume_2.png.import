@@ -3,23 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bj8isbq2r2dn8"
-path.bptc="res://.godot/imported/yurume_2.png-de48a6cd2d3b52495342e027bf4eb26b.bptc.ctex"
-path.astc="res://.godot/imported/yurume_2.png-de48a6cd2d3b52495342e027bf4eb26b.astc.ctex"
+path="res://.godot/imported/yurume_2.png-de48a6cd2d3b52495342e027bf4eb26b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://gorseller/karakter/yurume_2.png"
-dest_files=["res://.godot/imported/yurume_2.png-de48a6cd2d3b52495342e027bf4eb26b.bptc.ctex", "res://.godot/imported/yurume_2.png-de48a6cd2d3b52495342e027bf4eb26b.astc.ctex"]
+dest_files=["res://.godot/imported/yurume_2.png-de48a6cd2d3b52495342e027bf4eb26b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

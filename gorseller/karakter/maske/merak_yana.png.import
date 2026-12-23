@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/merak_yana.png-3af7c0e60a8e24336aa0c7bb0b5dd2
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

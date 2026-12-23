@@ -3,23 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4mnq3xmcp5i6"
-path.bptc="res://.godot/imported/yan_yuru_2.png-0b35a52b6e98c20cb4da39b881984c6e.bptc.ctex"
-path.astc="res://.godot/imported/yan_yuru_2.png-0b35a52b6e98c20cb4da39b881984c6e.astc.ctex"
+path="res://.godot/imported/yan_yuru_2.png-0b35a52b6e98c20cb4da39b881984c6e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://gorseller/karakter/yan_yuru_2.png"
-dest_files=["res://.godot/imported/yan_yuru_2.png-0b35a52b6e98c20cb4da39b881984c6e.bptc.ctex", "res://.godot/imported/yan_yuru_2.png-0b35a52b6e98c20cb4da39b881984c6e.astc.ctex"]
+dest_files=["res://.godot/imported/yan_yuru_2.png-0b35a52b6e98c20cb4da39b881984c6e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

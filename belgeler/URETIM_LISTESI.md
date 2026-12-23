@@ -334,7 +334,7 @@ Road. [short pause] Car. [short pause] Bus. [short pause] Train. [short pause] P
 Yol. [short pause] Araba. [short pause] Otobüs. [short pause] Tren. [short pause] Uçak. [short pause] Gemi. [short pause] Dur. [short pause] Geç.
 ```
 
-**Taşıt sesleri (Sound Effects, 5 yeni) — ÜRETİLECEK.** Gelene kadar "pop" çalar. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet (tasit_araba.mp3 ...), sonra `python araclar/kelime_uret.py efekt klasor/`; yeni adlar için `EFEKT_AYAR` tablosuna satır eklenir.
+**Taşıt sesleri (5)** — 23.12'de kodla üretildi (`python araclar/tasit_sesi_uret.py`) ve oyunda; kulakla dinlenmedi. Aşağıdaki promptlar ElevenLabs'te daha iyisini üretmek istenirse diye duruyor: aynı dosya adıyla `ses/efekt/` içine konması yeter. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet (tasit_araba.mp3 ...), sonra `python araclar/kelime_uret.py efekt klasor/`; yeni adlar için `EFEKT_AYAR` tablosuna satır eklenir.
 
 | Dosya | Prompt | Süre |
 | --- | --- | --- |

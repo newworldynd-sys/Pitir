@@ -3,23 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c86ap7djixtes"
-path.bptc="res://.godot/imported/gosterme.png-15623f1d758dc9a901f5541b0a66b4e6.bptc.ctex"
-path.astc="res://.godot/imported/gosterme.png-15623f1d758dc9a901f5541b0a66b4e6.astc.ctex"
+path="res://.godot/imported/gosterme.png-15623f1d758dc9a901f5541b0a66b4e6.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://gorseller/karakter/gosterme.png"
-dest_files=["res://.godot/imported/gosterme.png-15623f1d758dc9a901f5541b0a66b4e6.bptc.ctex", "res://.godot/imported/gosterme.png-15623f1d758dc9a901f5541b0a66b4e6.astc.ctex"]
+dest_files=["res://.godot/imported/gosterme.png-15623f1d758dc9a901f5541b0a66b4e6.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

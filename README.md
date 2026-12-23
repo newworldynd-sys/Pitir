@@ -56,7 +56,7 @@ Godot 4.4 veya üstünde **Import** → `project.godot` → F5.
 | Hayvan bakımı | Bahçede civciv çıktıktan sonra iki kap durur: yem ve su. Boş kaba dokununca dolar, tavuk ve civcivler koşup yer ya da içer; kaplar her yeni gün boşalır. Girişte yem kabı boşsa civcivler öter ("aç"), yiyince "tok". İkisi de doldurulan günün ertesinde yuvanın yanında bir tüy bekler; dokununca çite takılır ve tüyler sayılır. Bakmamak bir şey kaybettirmez. "Düşün"ün zıt çiftlerine aç–tok eklendi |
 | Gün düzeni | Cihazın saatine göre Pıtır günün işini düşünür ve başının üstünde balonla gösterir: sabah (06–11) diş fırçası, öğle (11–15) yemek, akşam (17–20) banyo, gece (20–06) uyku. Balona dokununca o odaya gider. İş yapılınca sevinir, o gün bir daha istenmez. Balon kendiliğinden kaybolur ve seyrek geri gelir (oturumda en çok üç kez); yapmamak bir şey kaybettirmez, hiçbir oyun kilitlenmez |
 | Ebeveyn ayarları (eğme, üfleme) | Ebeveyn kapısının arkasında: "Eğme ve sallama" aç/kapa, "Eğme yönünü ters çevir" (cihazda ters çıkarsa), "Üfleme: kolay / orta / zor" (eşiği 6 dB kaydırır) |
-| Yol (taşıtlar odası) | Sekizinci oda, plajın sağında. Denizde gemi, rayda tren, yolda araba ve otobüs, gökte uçak. Taşıta dokununca sesi duyulur, adı söylenir ve bir hareket yapar (araba yola çıkıp dolanır, uçak takla atar, raya dokununca tren gelir). Otobüs, tren ve uçak arada bir kendiliğinden geçer. Trafik ışığına dokununca kırmızı ile yeşil arasında değişir ("dur", "geç"); kırmızıda araba ve otobüs dur çizgisinde bekler. Telefon eğilince araba yuvarlanır, sallanınca korna çalar |
+| Yol (taşıtlar odası) | Sekizinci oda, plajın sağında. Denizde gemi, rayda tren, yolda araba ve otobüs, gökte uçak. Taşıta dokununca sesi duyulur, adı söylenir ve bir hareket yapar (araba yola çıkıp dolanır, uçak takla atar, raya dokununca tren gelir). Otobüs, tren ve uçak arada bir kendiliğinden geçer. Trafik ışığına dokununca kırmızı ile yeşil arasında değişir ("dur", "geç"); kırmızıda araba ve otobüs dur çizgisinde bekler. Telefon eğilince araba yuvarlanır, sallanınca korna çalar. Odaya girince Pıtır halının soluna geçer; yolun sağ yarısı, park yeri ve ışık açıkta kalır |
 | Mevsim görünüşü | Bahçenin resmi cihazın takvimine göre değişir: kışın karlı, sonbaharda sarı-turuncu yapraklı, ilkbaharda çiçekli, yazın özgün hali. Resimler `araclar/mevsim_uret.py` ile özgün bahçe resminden yeniden boyanır; çizgiler ve yerleşim aynı kaldığı için nesnelerin yerleri değişmez |
 | Yaz | Oyun menüsünde. Ekranda büyük, soluk bir rakam ya da harf durur; çocuk parmağıyla üstünden geçer, büyük kısmı boyanınca harf renklenir ve adı söylenir (rakamda o kadar yıldız, harfte o harfle başlayan bir kelimenin resmi). Sıra 1–5, sonra alfabe; kalınan yer kayıtta tutulur. Yön ve süre denetimi yok |
 | Resim yap | Oyun menüsünde. Kâğıt düğmesi boyama sayfaları arasında gezer (boş kâğıt + mevcut görsellerin dış çizgilerinden üretilen on sayfa, `araclar/boyama_uret.py`); çizgiler boyanın üstünde durur, sayfanın adı söylenir. Parmakla boyama tuvali: renk balonuna dokununca renk seçilir ve adı söylenir; damga (yıldız, kalp, çiçek, kelebek) seçilince adı söylenir, tuvale her dokunuş bir damga basar. Sabun tuvali temizler. Resim oyun açıkken tuvalde kalır, kaydedilmez |
@@ -84,7 +84,7 @@ scriptler/  pitir.gd (karakter), ritim_oyunu.gd, mutfak.gd, banyo.gd, bahce.gd, 
 gorseller/  karakter/, odalar/, efektler/, ikonlar/, kozmetik/, yiyecek/, mutfak/, banyo/, bahce/, balon/, dis/
 ses/        muzik/, efekt/, LISANS.md
 araclar/    hizala.py, sapka_dene.py, ses_uret.py, efekt_ciz.py, mutfak_ciz.py,
-            banyo_bahce_ciz.py, kozmetik_ciz.py, dis_ciz.py, paket_isle.py, paket2_isle.py, kelime_uret.py, muzik_uret.py, gok_uret.py, mevsim_uret.py, ses_denetle.py (kelime seslerini Whisper ile dinler)  (Godot dışı, Python 3)
+            banyo_bahce_ciz.py, kozmetik_ciz.py, dis_ciz.py, paket_isle.py, paket2_isle.py, kelime_uret.py, muzik_uret.py, gok_uret.py, mevsim_uret.py, tasit_sesi_uret.py (korna ve düdükler, kodla), ses_denetle.py (kelime seslerini Whisper ile dinler)  (Godot dışı, Python 3)
 belgeler/   GDD.md, TASARIM_ONERILERI_V1.md, PITIR_TASARIM_ONERILERI_V2.md, PITIR_TASARIM_ONERILERI_V3.md, URETIM_LISTESI.md
 ```
 
@@ -163,3 +163,11 @@ Sesler ve görseller küçük olduğu için Git LFS şimdilik gerekmiyor.
 ## Sınama
 
 `godot --headless --path . --script araclar/sina.gd` oyunların temel akışını başsız koşar ve `GECTI` ya da `KALDI` yazar (menü, Bul bakalım, Eşini bul, Gölgesini bul, Düşün, müzik, Resim yap, Yaz sırası, günün sürprizi, ağaç, şövale, yuva, kum izleri, üfleme, eğme ve sallama, papağan). Mikrofon ve ivmeölçer değerleri sınamada elle verilir; gerçek üfleme ve eğme yalnız telefonda denenir. Görüntü, ses kalitesi ve gerçek dokunma sınanmaz. Kayıt dosyası sınamadan önceki haline döndürülür.
+
+## Paket boyutu
+
+APK yaklaşık 64 MB (23.12 ölçümü; aynı gün 115 MB idi): oyun motoru 26 MB, ilk altı oda resmi 14 MB, sesler 7,5 MB, kalan 250 görsel 12 MB.
+
+- Görseller kayıplı WebP olarak içe alınır (`.import` içinde `compress/mode=1`, `lossy_quality=0.92`). Yeni görsel eklerken aynı ayarı ver; Godot'nun varsayılanı kayıpsızdır ve üç kat yer tutar.
+- İlk altı oda resmi ve diş oyununun ağız resmi ekran kartı biçiminde kaldı (`compress/mode=2`, ASTC): hepsi aynı anda yüklü durduğu için bellekte dörtte bir yer kaplamaları, pakette tuttukları 14 MB'tan değerlidir.
+- Karakter pozları (39 adet, 1024x1024) WebP'ye çevrildi: paket 41 MB küçüldü, karşılığında doku belleği yaklaşık 70 MB arttı (masaüstü ölçümü: gezintide 169 MB → 241 MB). `pitir.gd` → `kare()` isteğe bağlı pozlardan yalnız son 8'ini bellekte tutar. Az bellekli telefonda sorun çıkarsa `gorseller/karakter/*.png.import` içinde `compress/mode=2` yapıp yeniden içe almak eski duruma döndürür.

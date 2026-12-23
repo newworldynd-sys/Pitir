@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/hediye.png-00d38df174660fe50dfcd48bd996a6dc.c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

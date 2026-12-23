@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/kis_beresi.png-16e24f9954bf39fe8726ff909de169
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

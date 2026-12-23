@@ -3,23 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5xyflk1n7eg0"
-path.bptc="res://.godot/imported/kasima.png-b5a4bb619973235d0fc62f7dff1bbe6f.bptc.ctex"
-path.astc="res://.godot/imported/kasima.png-b5a4bb619973235d0fc62f7dff1bbe6f.astc.ctex"
+path="res://.godot/imported/kasima.png-b5a4bb619973235d0fc62f7dff1bbe6f.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://gorseller/karakter/kasima.png"
-dest_files=["res://.godot/imported/kasima.png-b5a4bb619973235d0fc62f7dff1bbe6f.bptc.ctex", "res://.godot/imported/kasima.png-b5a4bb619973235d0fc62f7dff1bbe6f.astc.ctex"]
+dest_files=["res://.godot/imported/kasima.png-b5a4bb619973235d0fc62f7dff1bbe6f.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -3,23 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnc7af4l42lni"
-path.bptc="res://.godot/imported/yan_bak.png-64617535901ce29e0432147675b91832.bptc.ctex"
-path.astc="res://.godot/imported/yan_bak.png-64617535901ce29e0432147675b91832.astc.ctex"
+path="res://.godot/imported/yan_bak.png-64617535901ce29e0432147675b91832.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://gorseller/karakter/yan_bak.png"
-dest_files=["res://.godot/imported/yan_bak.png-64617535901ce29e0432147675b91832.bptc.ctex", "res://.godot/imported/yan_bak.png-64617535901ce29e0432147675b91832.astc.ctex"]
+dest_files=["res://.godot/imported/yan_bak.png-64617535901ce29e0432147675b91832.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=true
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
