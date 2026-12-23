@@ -66,6 +66,7 @@ var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
 var gok                      # pencerelerde ve açık havada gece, gündüz, yağmur (gok.gd)
 var giyin                    # havaya göre giyinme önerisi (giyin.gd)
+var rutin                    # gün düzeni: saate göre istek balonu (rutin.gd)
 var sovale                   # son resmin asılı durduğu, dokununca canlandığı şövale
 var arkadas                  # ikinci dili söyleyen papağan
 var egim                     # telefonu eğme ve sallama
@@ -170,6 +171,10 @@ func _ready() -> void:
 	giyin.ana = self
 	giyin.pitir = pitir
 	add_child(giyin)
+	rutin = preload("res://scriptler/rutin.gd").new()
+	rutin.ana = self
+	rutin.pitir = pitir
+	add_child(rutin)
 	sovale = preload("res://scriptler/sovale.gd").new()
 	sovale.ana = self
 	sovale.pitir = pitir

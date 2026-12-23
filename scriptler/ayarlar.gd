@@ -13,6 +13,9 @@ var dil_secildi := false      # ebeveyn elle seçti; seçmediyse dil cihazdan ge
 var mikrofon := true          # ses taklidi
 var az_hareket := false       # sallanma/titreme yumuşar, parçacıklar azalır
 var oturarak := false         # hareket oyunu oturarak yapılabilen hareketlerle
+var egme := true              # telefonu eğme ve sallama (ivmeölçer)
+var egim_ters := false        # eğme yönü cihazda ters çıkıyorsa
+var ufleme := 1               # karahindibayı üfleme: 0 kolay, 1 orta, 2 zor
 var sure_siniri := 0          # dakika; 0 = sınırsız. Dolunca Pıtır esneyip uyur.
 
 
@@ -37,6 +40,9 @@ func yukle() -> void:
 			kelime_dili = ""
 	az_hareket = c.get_value("erisim", "az_hareket", false)
 	oturarak = c.get_value("erisim", "oturarak", false)
+	egme = c.get_value("erisim", "egme", true)
+	egim_ters = c.get_value("erisim", "egim_ters", false)
+	ufleme = clampi(int(c.get_value("erisim", "ufleme", 1)), 0, 2)
 	sure_siniri = int(c.get_value("sure", "sinir_dk", 0))
 
 
@@ -49,6 +55,9 @@ func kaydet() -> void:
 		c.set_value("ses", "kelime_dili", kelime_dili)
 	c.set_value("erisim", "az_hareket", az_hareket)
 	c.set_value("erisim", "oturarak", oturarak)
+	c.set_value("erisim", "egme", egme)
+	c.set_value("erisim", "egim_ters", egim_ters)
+	c.set_value("erisim", "ufleme", ufleme)
 	c.set_value("sure", "sinir_dk", sure_siniri)
 	c.save(YOL)
 	uygula()

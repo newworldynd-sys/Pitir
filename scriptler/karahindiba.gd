@@ -62,13 +62,19 @@ func _process(delta: float) -> void:
 		return
 	kalan -= delta
 	if dolu and pitir and pitir.mikrofon_acik:
-		var esik := maxf(ESIK_DB, pitir.zemin_db + ZEMIN_PAYI_DB)
+		var esik := ufleme_esigi(pitir.zemin_db, Ayarlar.ufleme)
 		ses_sn = ses_sn + delta if pitir.mik_db > esik else 0.0
 		if ses_sn >= SUREKLI_SN:
 			uflendi()
 			return
 	if kalan <= 0.0:
 		_geri_don()
+
+
+## Üfleme sayılacak ses seviyesi; ebeveyn ayarı (0 kolay, 1 orta, 2 zor) eşiği 6 dB kaydırır.
+static func ufleme_esigi(zemin_db: float, zorluk: int) -> float:
+	var kayma := (zorluk - 1) * 6.0
+	return maxf(ESIK_DB + kayma, zemin_db + ZEMIN_PAYI_DB + kayma)
 
 
 func _unhandled_input(event: InputEvent) -> void:

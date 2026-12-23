@@ -30,7 +30,11 @@ func oku(ivme: Vector3, delta: float) -> void:
 	if ivme == Vector3.ZERO:
 		return
 	var_mi = true
-	egim = lerpf(egim, clampf(ivme.x / YERCEKIMI, -1.0, 1.0), minf(1.0, delta * 6.0))
+	if not Ayarlar.egme:                     # ebeveyn kapattı
+		egim = 0.0
+		return
+	var yon := -1.0 if Ayarlar.egim_ters else 1.0
+	egim = lerpf(egim, clampf(yon * ivme.x / YERCEKIMI, -1.0, 1.0), minf(1.0, delta * 6.0))
 	if ana.gecis or ana._oyun_acik() or ana.album.acik_mi() or ana.ebeveyn.acik_mi() \
 			or ana.pitir.durum == ana.pitir.Durum.UYKU or ana.pitir.duraklatildi_mi:
 		return

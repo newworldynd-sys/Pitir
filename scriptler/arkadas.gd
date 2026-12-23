@@ -7,8 +7,8 @@ extends CanvasLayer
 
 const YER := Vector2(905, 430)            # sahne pikseli: dalın ortası
 const BOY := 210.0
-const BAHCE := 3
-const BAHCE_KAYMA := 250.0                # bahçede güneşin (gece ayın) önünde durmasın: çitin üstüne iner
+## Oda -> aşağı kayma: bahçede güneşin (gece ayın), ormanda baykuşun önünde durmasın.
+const ODA_KAYMA := {3: 250.0, 5: 250.0}
 const DOKU := "res://gorseller/arkadas/%s.png"
 
 var ana
@@ -53,7 +53,7 @@ func _gorunurluk() -> void:
 
 
 func _process(delta: float) -> void:
-	var k := BAHCE_KAYMA if ana and ana.oda == BAHCE else 0.0
+	var k: float = ODA_KAYMA.get(ana.oda, 0.0) if ana else 0.0
 	if k != kayma:
 		kayma = k
 		govde.position.y = YER.y - BOY * 0.72 + kayma

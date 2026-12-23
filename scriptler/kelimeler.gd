@@ -140,6 +140,10 @@ const KELIMELER := {
 	"ac": {"en": "hungry", "tr": "aç"},
 	"tok": {"en": "full", "tr": "tok"},
 	"tuy": {"en": "feather", "tr": "tüy"},
+	# gün düzeni (gece yukarıda)
+	"sabah": {"en": "morning", "tr": "sabah"},
+	"oglen": {"en": "noon", "tr": "öğle"},
+	"aksam": {"en": "evening", "tr": "akşam"},
 }
 const SAYILAR := ["bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on"]
 const YOL := "res://ses/kelime/%s/%s.ogg"

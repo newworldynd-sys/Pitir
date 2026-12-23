@@ -179,6 +179,18 @@ func _ayar_kur() -> void:
 	v.add_child(_onay("Mikrofon (ses taklidi)", "mikrofon"))
 	v.add_child(_onay("Az hareket", "az_hareket"))
 	v.add_child(_onay("Hareketler oturarak", "oturarak"))
+	v.add_child(_onay("Eğme ve sallama", "egme"))
+	v.add_child(_onay("Eğme yönünü ters çevir", "egim_ters"))
+	var ufle := OptionButton.new()
+	ufle.add_theme_font_size_override("font_size", YAZI)
+	ufle.custom_minimum_size = Vector2(0, 96)
+	for u in ["Üfleme: kolay", "Üfleme: orta", "Üfleme: zor"]:
+		ufle.add_item(u)
+	ufle.selected = Ayarlar.ufleme
+	ufle.item_selected.connect(func(i: int):
+		Ayarlar.ufleme = i
+		Ayarlar.kaydet())
+	v.add_child(ufle)
 	v.add_child(_etiket("Pıtır nesnelerin adını söylesin", 40))
 	var dil := OptionButton.new()
 	dil.add_theme_font_size_override("font_size", YAZI)

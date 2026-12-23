@@ -308,6 +308,22 @@ Six. [short pause] Seven. [short pause] Eight. [short pause] Nine. [short pause]
 Altı. [short pause] Yedi. [short pause] Sekiz. [short pause] Dokuz. [short pause] On. [short pause] Bere. [short pause] Kar. [short pause] Aç. [short pause] Tok. [short pause] Tüy.
 ```
 
+**Yeniden üretilen Türkçe kelimeler (8)** — 23.12'de yeniden üretildi ve oyunda. Tarama (`araclar/ses_denetle.py`) bu sekiz kaydı tek tek dinleyince Türkçe duymamıştı; yeni kayıt bütün olarak doğru okunuyor, tek tek kliplerde Whisper yine İngilizce yazıma kayıyor (mor → more, taç → touch). Kısa ve İngilizceye benzeyen kelimelerde aracın hükmü güvenilir değil: bu sekizi kulakla dinle. Metin yeniden üretmek gerekirse diye duruyor.
+
+```
+Ağaç. [short pause] Mor. [short pause] Kase. [short pause] Atkı. [short pause] Taç. [short pause] Kare. [short pause] Plaj. [short pause] Papağan.
+```
+
+**Gün düzeni kelimeleri (3 yeni)** — 23.12'de iki dilde üretildi ve oyunda (toplam 119 kelime); Whisper ile doğrulandı. Yöntem aynı (Bella, v4, `[short pause]`, dil başına tek mp3), sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`. Bölünen kayıtları `python araclar/ses_denetle.py` ile dinlet.
+
+```
+Morning. [short pause] Noon. [short pause] Evening.
+```
+
+```
+Sabah. [short pause] Öğle. [short pause] Akşam.
+```
+
 **Hayvan sesleri (Sound Effects, 6 yeni)** — 22.12'de üretildi ve oyunda. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.
 
 | Dosya | Prompt | Süre |

@@ -41,7 +41,7 @@ func _initialize() -> void:
 	print("Kelimeler")
 	var sessiz: Array = kelimeler.KELIMELER.keys().filter(func(a): return not kelimeler.sesi_var(a))
 	print("  bilgi  sesi bekleyen kelimeler: %s" % str(sessiz))
-	denetle(kelimeler.KELIMELER.size() - sessiz.size() >= 116, "en az 116 kelimenin sesi var")
+	denetle(kelimeler.KELIMELER.size() - sessiz.size() >= 119, "en az 119 kelimenin sesi var")
 	denetle(kelimeler.harfler().size() >= 26, "harf sesleri var")
 
 	print("Menü")
@@ -428,6 +428,72 @@ func _initialize() -> void:
 		denetle(not bk.tuy_bekliyor, "bakılmayan günün ertesinde tüy yok, başka bir şey de kaybolmuyor")
 	else:
 		print("  bilgi  bakım görselleri yok, akış sınanmadı")
+
+	print("Gün düzeni")
+	var rt = sahne.rutin
+	var RT = load("res://scriptler/rutin.gd")
+	denetle(RT.saatin_isi(7) == "dis" and RT.saatin_isi(12) == "yemek" and RT.saatin_isi(18) == "banyo" and RT.saatin_isi(22) == "uyku"
+		and RT.saatin_isi(3) == "uyku" and RT.saatin_isi(15) == "" and RT.saatin_isi(16) == "", "saatin işi: sabah diş, öğle yemek, akşam banyo, gece uyku")
+	gok.mevsim_zorla = "yaz"
+	gok.durum_zorla("gunduz")
+	rt.gun_zorla = "sinama-1"
+	rt.saat_zorla = 12
+	rt.soruldu = {}
+	od.veri["rutin"] = {}
+	sayac_yaz("rutin", 0)
+	sahne.oda_degistir(0)
+	rt.bekleme = 1.0
+	await bekle(7.0)
+	denetle(rt.balon.visible and rt.is_adi == "yemek", "öğle vakti boştayken yemek balonu çıkıyor")
+	rt.dokun()
+	await bekle(4.5)
+	denetle(sahne.oda == 1 and not rt.balon.visible, "balona dokununca Pıtır mutfağa gidiyor")
+	sahne.pitir.beslendi.emit("elma")
+	denetle(rt.yapildi_mi("yemek") and sayac("rutin") == 1 and rt.istek() == "", "yiyince iş bitiyor, bir daha istenmiyor")
+	sahne.pitir.beslendi.emit("elma")
+	denetle(sayac("rutin") == 1, "aynı iş günde bir kez sayılıyor")
+	rt.saat_zorla = 7
+	denetle(rt.istek() == "dis", "sabah diş isteniyor")
+	sayac_yaz("dis", sayac("dis") + 1)
+	await bekle(0.3)
+	denetle(rt.yapildi_mi("dis") and sayac("rutin") == 2, "diş fırçalanınca sabah işi bitiyor")
+	rt.saat_zorla = 18
+	sahne.pitir.beslendi.emit("elma")
+	denetle(not rt.yapildi_mi("banyo") and sayac("rutin") == 2, "saati olmayan iş sayılmıyor")
+	rt.gun_zorla = "sinama-2"
+	rt.saat_zorla = 12
+	denetle(rt.istek() == "yemek", "ertesi gün yeniden isteniyor")
+	rt.saat_zorla = 15
+	denetle(rt.istek() == "", "ara saatlerde istek yok")
+	rt.saat_zorla = -1
+	rt.gun_zorla = ""
+	gok.mevsim_zorla = ""
+	gok.durum_zorla("")
+
+	print("Ebeveyn ayarları")
+	var ay = root.get_node("Ayarlar")
+	var KH = load("res://scriptler/karahindiba.gd")
+	denetle(KH.ufleme_esigi(-60.0, 0) < KH.ufleme_esigi(-60.0, 1) and KH.ufleme_esigi(-60.0, 1) < KH.ufleme_esigi(-60.0, 2), "üfleme eşiği kolaydan zora yükseliyor")
+	var eski_egme: bool = ay.egme
+	var eski_ters: bool = ay.egim_ters
+	ay.egme = true
+	ay.egim_ters = false
+	eg.egim = 0.0
+	for i in 20:
+		eg.oku(Vector3(5.0, -8.4, 0.0), 0.016)
+	var duz_egim: float = eg.egim
+	ay.egim_ters = true
+	eg.egim = 0.0
+	for i in 20:
+		eg.oku(Vector3(5.0, -8.4, 0.0), 0.016)
+	denetle(duz_egim > 0.1 and eg.egim < -0.1, "eğme yönü ayarla ters dönüyor")
+	ay.egme = false
+	sayac_yaz("salla", 0)
+	eg.bekleme = 0.0
+	eg.oku(Vector3(20.0, -20.0, 5.0), 0.016)
+	denetle(is_zero_approx(eg.egim) and sayac("salla") == 0, "eğme kapalıyken eğim ve sallama okunmuyor")
+	ay.egme = eski_egme
+	ay.egim_ters = eski_ters
 
 	od.veri = yedek
 	od.kaydet_simdi()
