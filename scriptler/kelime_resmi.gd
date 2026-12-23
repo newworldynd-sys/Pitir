@@ -30,7 +30,8 @@ const ALBUM_EK := {
 	"hizli": "orman/tavsan", "yavas": "zit/salyangoz", "bos": "mutfak/bardak",
 	"gunduz": "zit/gunduz", "gece": "zit/gece", "yagmur": "zit/yagmur",
 	"mutlu": "karakter/sevinc", "uzgun": "karakter/uzgun", "saskin": "karakter/sasirma", "uykulu": "karakter/uykulu",
-	"kizgin": "karakter/kizgin",
+	"kizgin": "karakter/kizgin", "korkmus": "karakter/korkmus",
+	"isik": "duygu/lamba", "yatak": "duygu/yatak",
 	"oda_yatak": "ikonlar/oda_yatak", "oda_mutfak": "ikonlar/oda_mutfak", "oda_banyo": "ikonlar/oda_banyo",
 	"oda_bahce": "ikonlar/oda_bahce",
 }
@@ -44,7 +45,7 @@ const SAYI := ["bir", "iki", "uc", "dort", "bes"]
 ## Zıt anlamlı çiftler: "Düşün"ün zıt sorusunda iki resim yan yana durur, Pıtır birini söyler.
 const ZIT := [["sicak", "soguk"], ["dolu", "bos"], ["acik", "kapali"], ["hizli", "yavas"], ["gunduz", "gece"],
 	["ac", "tok"]]
-const DUYGU := ["mutlu", "uzgun", "saskin", "uykulu", "kizgin"]
+const DUYGU := ["mutlu", "uzgun", "saskin", "uykulu", "kizgin", "korkmus"]
 const YILDIZ_YERI := [
 	[Vector2(0, 0)],
 	[Vector2(-58, 0), Vector2(58, 0)],

@@ -2,12 +2,14 @@ extends CanvasLayer
 ## "Düşün": üç tür akıl sorusu, sırayla. Beş soru bir settir.
 ## - farkli: dört karttan üçü aynıdır; çocuk farklı olana dokunur.
 ## - oruntu: bir sıra yinelenir (elma, muz, elma, muz, elma, ?); çocuk boşluğa geleni seçer.
+## - sirala: aynı nesnenin üç (sonra dört) boyu karışık durur; çocuk küçükten büyüğe sırayla dokunur, her biri basamağına uçar.
+##   Üç setten sonra kimi zaman rakamlar sıralanır (2, 3, 4): her dokunuşta sayı söylenir.
 ## - kac: ekranda bir ile beş arası nesne durur; çocuk doğru rakama dokunur. Üç setten sonra (sesleri hazırsa) ona kadar.
 ## - boyut: aynı nesnenin üç boyu durur; Pıtır "büyük" ya da "küçük" der (sesleri hazırsa setin son sorusu).
 ## - zit: zıt anlamlı iki resim durur (sıcak–soğuk, dolu–boş, açık–kapalı, hızlı–yavaş, gündüz–gece); Pıtır birini söyler.
 ##   Setin son sorusu boyut ile zıt arasında dönüşür; sesleri hazır olmayan çift sorulmaz.
 ## Doğru cevabın adı (ya da sayısı) söylenir. Yanlışta kart sallanıp solar; ceza, süre, puan yoktur.
-## Bitirilen set arttıkça örüntüler uzar (AB, sonra AAB/ABB, sonra ABC) ve seçenek sayısı artar.
+## Bitirilen set arttıkça örüntüler uzar (AB, sonra AAB/ABB, sonra ABC) ve seçenek sayısı artar; dört setten sonra örüntünün boşluğu ortada da olabilir.
 
 signal acildi
 signal kapandi
@@ -19,7 +21,7 @@ const CIZGI := Color(0.31, 0.11, 0.02)
 const YAZI_TIPI := "res://yazitipi/harf.ttf"
 const R := preload("res://scriptler/kelime_resmi.gd")
 const SET_TURU := 5
-const SIRA := ["farkli", "oruntu", "kac", "oruntu", "farkli"]
+const SIRA := ["farkli", "oruntu", "kac", "sirala", "farkli"]
 const ORUNTULER := [[[0, 1]], [[0, 1], [0, 0, 1], [0, 1, 1]], [[0, 0, 1], [0, 1, 1], [0, 1, 2]]]
 const ORUNTU_BOYU := 6                 # son yuva soru işaretidir
 const SORU_Y := 690.0                  # soru alanının ortası
@@ -35,6 +37,9 @@ var tur := "farkli"
 var cevap := ""                        # doğru kartın adı
 var soylenecek := ""                   # doğru bilinince söylenen kelime
 var yuva: Control                      # örüntüdeki boş yer
+var basamaklar: Array[Control] = []    # sıralamanın yuvaları, küçükten büyüğe
+var sira_sozleri: Array = []           # sıralamada her dokunuşta söylenen kelime ("" = sessiz)
+var sira_adim := 0
 var tur_no := 0
 var kilitli := true
 var sira := 0
@@ -141,6 +146,7 @@ func _tur_basla() -> void:
 		c.queue_free()
 	kartlar.clear()
 	yuva = null
+	basamaklar.clear()
 	tur = SIRA[tur_no % SIRA.size()]
 	if tur_no == SET_TURU - 1:         # son soru: sesleri hazırsa büyük–küçük ya da bir zıt çift, setten sete dönüşümlü
 		var boyut_hazir: bool = Kelimeler.sesi_var("buyuk") and Kelimeler.sesi_var("kucuk")
@@ -154,6 +160,7 @@ func _tur_basla() -> void:
 		"zit": _zit_kur()
 		"farkli": _farkli_kur()
 		"oruntu": _oruntu_kur()
+		"sirala": _sirala_kur()
 		"kac": _kac_kur()
 	for i in kartlar.size():
 		var k := kartlar[i]
@@ -226,9 +233,12 @@ func _oruntu_kur() -> void:
 	var boyut := 150.0
 	var ara := 12.0
 	var sol := (SAHNE.x - ORUNTU_BOYU * boyut - (ORUNTU_BOYU - 1) * ara) / 2.0
+	var bos := ORUNTU_BOYU - 1                       # dört setten sonra boşluk ortada da olabilir
+	if _biten_set() >= 4 and randf() < 0.5:
+		bos = randi_range(kalip.size(), ORUNTU_BOYU - 2)
 	for i in ORUNTU_BOYU:
 		var yer := Vector2(sol + i * (boyut + ara), SORU_Y - boyut / 2.0)
-		if i < ORUNTU_BOYU - 1:
+		if i != bos:
 			var r := R.yap(ogeler[kalip[i % kalip.size()]], boyut)
 			r.position = yer
 			kutu.add_child(r)
@@ -247,7 +257,7 @@ func _oruntu_kur() -> void:
 			var tw := p.create_tween().set_loops()
 			tw.tween_property(p, "scale", Vector2(1.08, 1.08), 0.5).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(p, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_SINE)
-	cevap = ogeler[kalip[(ORUNTU_BOYU - 1) % kalip.size()]]
+	cevap = ogeler[kalip[bos % kalip.size()]]
 	soylenecek = cevap
 	var adet := 2 if _biten_set() < 2 else 3
 	var secenekler: Array = []
@@ -256,6 +266,72 @@ func _oruntu_kur() -> void:
 			secenekler.append(ogeler[i])
 	secenekler.shuffle()
 	_secenekleri_diz(secenekler.map(func(a): return [R.yap(a, 230.0), a]), 300.0)
+
+
+## Küçükten büyüğe sıralama: üstte yükselen basamaklar, altta karışık kartlar.
+func _sirala_kur() -> void:
+	var adet := 3 if _biten_set() < 2 else 4
+	var rakam := _biten_set() >= 3 and randf() < 0.4
+	var ad: String = _nesneler(1)[0]
+	var ilk := randi_range(1, kac_ust_siniri() - adet + 1)
+	var gen := 300.0 if adet == 3 else 232.0
+	var ara := 34.0 if adet == 3 else 22.0
+	var sol := (SAHNE.x - adet * gen - (adet - 1) * ara) / 2.0
+	var taban := SORU_Y + 150.0
+	sira_sozleri.clear()
+	sira_adim = 0
+	var liste: Array = []
+	for i in adet:
+		var ic: float = (gen - 70.0) * (1.0 if rakam else lerpf(0.5, 1.0, float(i) / (adet - 1)))   # karttaki resmin boyu
+		var boy: float = gen if rakam else ic + 44.0
+		var p := Panel.new()
+		p.size = Vector2(boy, boy)
+		p.position = Vector2(sol + i * (gen + ara) + (gen - boy) / 2.0, taban - boy)
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_theme_stylebox_override("panel", _stil(Color(1, 1, 1, 0.6), int(boy * 0.14), 6))
+		kutu.add_child(p)
+		basamaklar.append(p)
+		if rakam:
+			for yer in kac_yerleri(ilk + i):              # yuvada o kadar nokta: sayı ile rakam eşleşir
+				var n := _resim_renkli("balon/yuvarlak_dolgu", 26.0, Color(0.31, 0.11, 0.02, 0.3))
+				n.position = p.size / 2.0 + yer * 0.42 - Vector2(13, 13)
+				p.add_child(n)
+			var e := _etiket(str(ilk + i), 150)
+			e.size = Vector2(gen - 50.0, gen - 50.0)
+			liste.append([e, "s%d" % i])
+			sira_sozleri.append(Kelimeler.SAYILAR[ilk + i - 1])
+		else:
+			liste.append([R.yap(ad, ic), "s%d" % i])
+			sira_sozleri.append("kucuk" if i == 0 else "buyuk" if i == adet - 1 else "")
+	var karisik := liste.duplicate()
+	while karisik == liste:                           # zaten sıralı gelmesin
+		karisik.shuffle()
+	_secenekleri_diz(karisik, gen)
+	for i in kartlar.size():
+		kartlar[i].position.x = sol + i * (gen + ara)
+	cevap = "s0"
+	soylenecek = sira_sozleri[adet - 1]
+
+
+## Sıradaki kart basamağına uçar; sonuncusu soruyu bitirir.
+func _sirala_adim(k: Button) -> void:
+	var p := basamaklar[sira_adim]
+	k.disabled = true
+	k.z_index = 1
+	var tw := k.create_tween()
+	tw.tween_property(k, "position", p.position + (p.size - k.size) / 2.0, 0.28).set_trans(Tween.TRANS_SINE)
+	if p.size.x < k.size.x - 1.0:                    # boy sıralaması: kartın çerçevesi erir, resim basamağa oturur
+		tw.parallel().tween_property(k, "self_modulate:a", 0.0, 0.28)
+	else:
+		tw.parallel().tween_property(k, "scale", Vector2.ONE * (p.size.x - 16.0) / k.size.x, 0.28)
+	sira_adim += 1
+	if sira_adim >= basamaklar.size():
+		_dogru(k)
+		return
+	SesYoneticisi.efekt("pop", 0.1 + 0.08 * sira_adim, -4.0)
+	if sira_sozleri[sira_adim - 1] != "":
+		Kelimeler.hemen(sira_sozleri[sira_adim - 1])
+	cevap = "s%d" % sira_adim
 
 
 func _kac_kur() -> void:
@@ -333,9 +409,11 @@ func _secildi(k: Button) -> void:
 	if kilitli or k.disabled:
 		return
 	if k.get_meta("ad") == cevap:
-		_dogru(k)
+		if tur == "sirala":
+			_sirala_adim(k)
+		else:
+			_dogru(k)
 	else:
-		k.disabled = true
 		SesYoneticisi.efekt("boing", 0.1, -6.0)
 		_poz("yan_bak")
 		var x := k.position.x
@@ -344,6 +422,9 @@ func _secildi(k: Button) -> void:
 			tw.tween_property(k, "position:x", x + 16.0, 0.05)
 			tw.tween_property(k, "position:x", x - 16.0, 0.05)
 		tw.tween_property(k, "position:x", x, 0.05)
+		if tur == "sirala":                            # sırası gelince yine gerekecek: solmaz
+			return
+		k.disabled = true
 		tw.parallel().tween_property(k, "modulate", Color(1, 1, 1, 0.35), 0.3)
 		if tur in ["boyut", "zit"]:
 			Kelimeler.hemen(soylenecek)
@@ -361,12 +442,12 @@ func _dogru(k: Button) -> void:
 		tw.tween_property(k, "position", yuva.position + (yuva.size - k.size) / 2.0, 0.3).set_trans(Tween.TRANS_SINE)
 		tw.parallel().tween_property(k, "scale", Vector2(olcek, olcek), 0.3)
 		yuva.create_tween().tween_property(yuva, "modulate:a", 0.0, 0.2)
-	else:
+	elif tur != "sirala":
 		var tw := k.create_tween()
 		tw.tween_property(k, "scale", Vector2(1.15, 1.15), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(k, "scale", Vector2.ONE, 0.2)
 	for d in kartlar:
-		if d != k and tur != "farkli":
+		if d != k and tur not in ["farkli", "sirala"]:
 			d.create_tween().tween_property(d, "modulate:a", 0.0, 0.25)
 	var y := yildizlar[tur_no]
 	var ty := y.create_tween()

@@ -62,6 +62,7 @@ var golge                    # "Gölgesini bul" oyunu
 var muzik                    # ksilofon
 var yaz                      # harf ve rakam yazma
 var dusun                    # farklı olan, örüntü, kaç tane
+var duygu                    # iyi gel: Pıtır'ın derdine çare
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
 var gok                      # pencerelerde ve açık havada gece, gündüz, yağmur (gok.gd)
@@ -161,7 +162,9 @@ func _ready() -> void:
 	add_child(yaz)
 	dusun = preload("res://scriptler/dusun.gd").new()
 	add_child(dusun)
-	oyunlar = [bul, esle, golge, dusun, yaz, resim, muzik]
+	duygu = preload("res://scriptler/duygu.gd").new()
+	add_child(duygu)
+	oyunlar = [bul, esle, golge, dusun, duygu, yaz, resim, muzik]
 	gun_dugumu = preload("res://scriptler/gun.gd").new()
 	gun_dugumu.ana = self
 	add_child(gun_dugumu)

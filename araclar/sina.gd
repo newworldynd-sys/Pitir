@@ -19,6 +19,15 @@ func bekle(sn: float) -> void:
 	await create_timer(sn).timeout
 
 
+## Düşün'de doğru kartı seçer; sıralama sorusunda bütün kartları sırayla.
+func dusun_cevapla(d) -> void:
+	for i in 6:
+		d._secildi(d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap)[0])
+		if d.tur != "sirala" or d.kilitli:
+			return
+		await bekle(0.45)
+
+
 func sayac(ad: String) -> int:
 	return int(od.veri.get("etkinlik", {}).get(ad, 0))
 
@@ -132,6 +141,8 @@ func _initialize() -> void:
 	sayac_yaz("dusun", 4)
 	d.ac()
 	var tek := true
+	var sirala_goruldu := false
+	var sirala_saglam := true
 	for t in d.SET_TURU:
 		await bekle(0.9)
 		for i in 30:                  # büyük–küçük sorusunda Pıtır kelimeyi söyleyene kadar kilitli
@@ -139,12 +150,56 @@ func _initialize() -> void:
 				break
 			await bekle(0.1)
 		tek = tek and d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap).size() == 1
-		d._secildi(d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap)[0])
+		if d.tur == "sirala":
+			sirala_goruldu = true
+			var yanlis = d.kartlar.filter(func(k): return k.get_meta("ad") != d.cevap)[0]
+			d._secildi(yanlis)
+			sirala_saglam = sirala_saglam and not yanlis.disabled and d.sira_adim == 0
+			await bekle(0.5)
+		await dusun_cevapla(d)
+		if d.tur == "sirala":
+			await bekle(0.5)
+			sirala_saglam = sirala_saglam and d.sira_adim == d.basamaklar.size() and d.kartlar.all(func(k): return k.disabled)
 		await bekle(3.0)
 	await bekle(1.0)
 	denetle(tek, "her soruda tam bir doğru kart var")
+	denetle(sirala_goruldu and sirala_saglam, "sıralama: yanlış kart solmuyor, bütün kartlar basamağına oturuyor")
 	denetle(sayac("dusun") == 5, "beş soru bir set sayılıyor")
 	d.kapat()
+
+	print("İyi gel")
+	var iy = sahne.duygu
+	denetle(iy.DERTLER.all(func(x): return kelimeler.KELIMELER.has(x["duygu"]) and kelimeler.KELIMELER.has(x["care"])), "her derdin ve çarenin kelimesi var")
+	print("  bilgi  hazır dertler: %s" % str(iy.hazir_dertler().map(func(x): return x["duygu"])))
+	denetle(iy.hazir_dertler().size() >= 3, "en az üç derdin pozu ve çare kartı hazır")
+	sayac_yaz("duygu", 1)
+	iy.ac()
+	var iy_tek := true
+	var gorulen := {}
+	for t in iy.SET_TURU:
+		for i in 60:
+			if not iy.kilitli:
+				break
+			await bekle(0.1)
+		gorulen[iy.dert["duygu"]] = true
+		iy_tek = iy_tek and iy.kartlar.size() == 3 and iy.kartlar.filter(func(k): return k.get_meta("ad") == iy.dert["resim"]).size() == 1
+		if t == 0:
+			var yk = iy.kartlar.filter(func(k): return k.get_meta("ad") != iy.dert["resim"])[0]
+			iy._secildi(yk)
+			await bekle(0.4)
+			denetle(yk.disabled and iy.tur_no == 0, "yanlış çare turu geçirmiyor")
+		var once: int = iy.tur_no
+		iy._secildi(iy.kartlar.filter(func(k): return k.get_meta("ad") == iy.dert["resim"])[0])
+		for i in 120:
+			if iy.tur_no != once or sayac("duygu") == 2:
+				break
+			await bekle(0.1)
+	await bekle(1.0)
+	denetle(iy_tek, "her dertte üç kart, tam bir doğru çare")
+	denetle(gorulen.size() >= 2, "art arda aynı dert gelmiyor")
+	denetle(sayac("duygu") == 2, "dört dert bir set sayılıyor")
+	iy.kapat()
+	denetle(not iy.acik_mi() and iy.dugme.visible, "iyi gel kapanıyor")
 
 	print("Müzik")
 	var m = sahne.muzik
@@ -323,7 +378,7 @@ func _initialize() -> void:
 		d.ac()
 		for t in d.SET_TURU - 1:
 			await bekle(0.9)
-			d._secildi(d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap)[0])
+			await dusun_cevapla(d)
 			await bekle(3.0)
 		await bekle(0.9)
 		for i in 30:

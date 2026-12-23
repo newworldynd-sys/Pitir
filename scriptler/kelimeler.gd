@@ -153,6 +153,12 @@ const KELIMELER := {
 	"gemi": {"en": "ship", "tr": "gemi"},
 	"dur": {"en": "stop", "tr": "dur"},
 	"gec": {"en": "go", "tr": "geç"},
+	# iyi gel (duygular ve çareleri)
+	"korkmus": {"en": "scared", "tr": "korkmuş"},
+	"saril": {"en": "hug", "tr": "sarıl"},
+	"isik": {"en": "light", "tr": "ışık"},
+	"nefes": {"en": "breathe", "tr": "nefes"},
+	"yatak": {"en": "bed", "tr": "yatak"},
 }
 const SAYILAR := ["bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on"]
 const YOL := "res://ses/kelime/%s/%s.ogg"

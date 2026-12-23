@@ -334,6 +334,13 @@ Road. [short pause] Car. [short pause] Bus. [short pause] Train. [short pause] P
 Yol. [short pause] Araba. [short pause] Otobüs. [short pause] Tren. [short pause] Uçak. [short pause] Gemi. [short pause] Dur. [short pause] Geç.
 ```
 
+**İyi gel kelimeleri (5 yeni)** — 23.12'de iki dilde üretildi ve oyunda (toplam 132 kelime); Whisper ile doğrulandı. Metin yeniden üretmek gerekirse diye duruyor (duygu adlarından üzgün, kızgın, uykulu, soğuk ve "mutlu" zaten var). Sıra önemlidir. Yöntem aynı (Bella, v4, `[short pause]`, dil başına tek mp3), sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`.
+
+```
+EN: scared [short pause] hug [short pause] light [short pause] breathe [short pause] bed
+TR: korkmuş [short pause] sarıl [short pause] ışık [short pause] nefes [short pause] yatak
+```
+
 **Taşıt sesleri (5)** — 23.12'de kodla üretildi (`python araclar/tasit_sesi_uret.py`) ve oyunda; kulakla dinlenmedi. Aşağıdaki promptlar ElevenLabs'te daha iyisini üretmek istenirse diye duruyor: aynı dosya adıyla `ses/efekt/` içine konması yeter. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet (tasit_araba.mp3 ...), sonra `python araclar/kelime_uret.py efekt klasor/`; yeni adlar için `EFEKT_AYAR` tablosuna satır eklenir.
 
 | Dosya | Prompt | Süre |
