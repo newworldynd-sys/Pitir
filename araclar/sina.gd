@@ -41,7 +41,7 @@ func _initialize() -> void:
 	print("Kelimeler")
 	var sessiz: Array = kelimeler.KELIMELER.keys().filter(func(a): return not kelimeler.sesi_var(a))
 	print("  bilgi  sesi bekleyen kelimeler: %s" % str(sessiz))
-	denetle(kelimeler.KELIMELER.size() - sessiz.size() >= 79, "en az 79 kelimenin sesi var")
+	denetle(kelimeler.KELIMELER.size() - sessiz.size() >= 92, "en az 92 kelimenin sesi var")
 	denetle(kelimeler.harfler().size() >= 26, "harf sesleri var")
 
 	print("Menü")
@@ -129,6 +129,10 @@ func _initialize() -> void:
 	var tek := true
 	for t in d.SET_TURU:
 		await bekle(0.9)
+		for i in 30:                  # büyük–küçük sorusunda Pıtır kelimeyi söyleyene kadar kilitli
+			if not d.kilitli:
+				break
+			await bekle(0.1)
 		tek = tek and d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap).size() == 1
 		d._secildi(d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap)[0])
 		await bekle(3.0)
