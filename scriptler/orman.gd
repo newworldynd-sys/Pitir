@@ -12,6 +12,10 @@ const HAYVANLAR := [
 const DERE := Rect2(640, 780, 440, 250)
 const MANTARLAR := [Vector2(150, 850), Vector2(950, 1060), Vector2(915, 1130)]
 const EN_COK_GORUNEN := 2
+## Salyangoz çayırda çok yavaş gidip gelir (zıt anlamlar: tavşan hızlı, salyangoz yavaş).
+const SALYANGOZ_YOLU := [Vector2(130, 1800), Vector2(400, 1830)]
+const SALYANGOZ_BOY := 150.0
+const SALYANGOZ_SN := 26.0                 # yolun bir ucundan öbürüne
 const KALMA_SN := 7.0
 const YAPRAK_ARA := Vector2(2.2, 4.5)
 
@@ -25,6 +29,12 @@ var cikis_sayac := 1.5
 var yaprak_sayac := 2.0
 var yaprak_sayi := 0
 var yaprak_an := -100.0
+var salyangoz: Sprite2D
+var salyangoz_t := 0.0
+var salyangoz_yon := 1.0
+var salyangoz_durdu := 0.0
+var salyangoz_soz := 0
+var tavsan_soz := 0
 
 
 func _ready() -> void:
@@ -39,6 +49,13 @@ func _ready() -> void:
 		s.set_meta("olcek", h[2])
 		add_child(s)
 		hayvanlar.append({"ad": h[0], "dugum": s, "disarida": false, "kalan": 0.0})
+	if ResourceLoader.exists("res://gorseller/zit/salyangoz.png"):
+		salyangoz = Sprite2D.new()
+		salyangoz.texture = load("res://gorseller/zit/salyangoz.png")
+		salyangoz.scale = Vector2.ONE * (SALYANGOZ_BOY / 512.0)
+		salyangoz.offset = Vector2(0, -200)
+		salyangoz.position = SALYANGOZ_YOLU[0]
+		add_child(salyangoz)
 	agac = preload("res://scriptler/agac.gd").new()
 	agac.ana = ana
 	agac.pitir = pitir
@@ -72,6 +89,7 @@ func cikildi() -> void:
 func _process(delta: float) -> void:
 	if not acik:
 		return
+	_salyangozu_yurut(delta)
 	cikis_sayac -= delta
 	if cikis_sayac <= 0.0:
 		cikis_sayac = randf_range(2.5, 4.5)
@@ -104,7 +122,57 @@ func _sakla(h: Dictionary) -> void:
 	s.create_tween().tween_property(s, "scale", Vector2.ZERO, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 
 
+func _salyangozu_yurut(delta: float) -> void:
+	if salyangoz == null:
+		return
+	if salyangoz_durdu > 0.0:
+		salyangoz_durdu -= delta
+		return
+	salyangoz_t += salyangoz_yon * delta / SALYANGOZ_SN
+	if salyangoz_t >= 1.0 or salyangoz_t <= 0.0:
+		salyangoz_t = clampf(salyangoz_t, 0.0, 1.0)
+		salyangoz_yon = -salyangoz_yon
+	salyangoz.flip_h = salyangoz_yon < 0.0           # resim sağa bakar
+	salyangoz.position = SALYANGOZ_YOLU[0].lerp(SALYANGOZ_YOLU[1], salyangoz_t)
+
+
+## Salyangoz kabuğuna büzülür, biraz durur; adı ve "yavaş" sırayla söylenir.
+func salyangoza_dokun() -> void:
+	salyangoz_durdu = 1.6
+	var o := SALYANGOZ_BOY / 512.0
+	var tw := salyangoz.create_tween()
+	tw.tween_property(salyangoz, "scale", Vector2(o * 0.78, o * 0.9), 0.15).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(0.8)
+	tw.tween_property(salyangoz, "scale", Vector2.ONE * o, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	SesYoneticisi.efekt("pop", 0.15, -6.0)
+	Kelimeler.soyle(["salyangoz", "yavas"][salyangoz_soz % 2], 0.2)
+	salyangoz_soz += 1
+	if pitir.durum == pitir.Durum.DINLIYOR or pitir.durum == pitir.Durum.TEPKI:
+		pitir.ilgilen()
+
+
+## Tavşan her ikinci dokunuşta hızla bir koşu atıp döner; "hızlı" söylenir.
+func _tavsan_kossun(h: Dictionary) -> void:
+	h["kalan"] = 4.0
+	var s: Sprite2D = h["dugum"]
+	var x := s.position.x
+	var tw := s.create_tween()
+	tw.tween_property(s, "position:x", x + 520.0, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func(): s.flip_h = not s.flip_h)
+	tw.tween_property(s, "position:x", x, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func(): s.flip_h = not s.flip_h)
+	SesYoneticisi.efekt_ya("vuu", "pop", 0.05, -4.0)
+	Kelimeler.soyle("hizli", 0.3)
+	if pitir.durum == pitir.Durum.DINLIYOR or pitir.durum == pitir.Durum.TEPKI:
+		pitir.ilgilen()
+
+
 func _hayvana_dokun(h: Dictionary) -> void:
+	if h["ad"] == "tavsan":
+		tavsan_soz += 1
+		if tavsan_soz % 2 == 0 and Kelimeler.sesi_var("hizli"):
+			_tavsan_kossun(h)
+			return
 	h["kalan"] = 3.5
 	var s: Sprite2D = h["dugum"]
 	var o: float = s.get_meta("olcek")
@@ -174,6 +242,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_hayvana_dokun(h)
 			return
+	if salyangoz and p.distance_to(salyangoz.position + Vector2(0, -60)) < 100.0:
+		get_viewport().set_input_as_handled()
+		salyangoza_dokun()
+		return
 	for m in MANTARLAR:
 		if p.distance_to(m) < 75.0:
 			get_viewport().set_input_as_handled()

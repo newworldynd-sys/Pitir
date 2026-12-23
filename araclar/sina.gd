@@ -286,6 +286,67 @@ func _initialize() -> void:
 	denetle(not sahne.arkadas.govde.visible, "tek dilde papağan yok")
 	root.get_node("Ayarlar").kelime_dili = "iki"
 
+	print("Gökyüzü")
+	var gok = sahne.gok
+	var G = load("res://scriptler/gok.gd")
+	denetle(G.durum_bul(22, "2026-01-01") == "gece" and G.durum_bul(3, "2026-01-01") == "gece", "akşam sekizden sabah altıya gece")
+	var yagmurlu := 0
+	for gn in 60:
+		yagmurlu += int(G.yagmurlu_mu("2026-03-%02d" % gn))
+	denetle(yagmurlu > 3 and yagmurlu < 30, "yağmurlu günler takvimden çıkıyor, her gün değil (60 günde %d)" % yagmurlu)
+	gok.durum_zorla("gece")
+	denetle(gok.katmanlar[0]["gece"].visible and gok.katmanlar[0]["gece"].modulate.a > 0.99 and not gok.katmanlar[0]["yagmur"].visible,
+		"gece yatak odası penceresinde ay katmanı görünür")
+	denetle(gok.katmanlar[5].is_empty() and gok.katmanlar[3].has("gece") and gok.katmanlar[6].has("gece"), "bahçe ve plajın göğü var, ormanınki yok")
+	denetle(gok.dokun(0) == "ay" and gok.dokun(0) == "yildiz" and gok.dokun(0) == "gece", "gece pencereye dokununca ay, yıldız, gece")
+	denetle(gok.dokun(3) == "ay", "bahçede aya dokununca ay")
+	gok.durum_zorla("yagmur")
+	denetle(gok.katmanlar[1]["yagmur"].visible and not gok.katmanlar[1]["gece"].visible and gok.dokun(1) == "yagmur", "yağmurda pencere gri, kelime yağmur")
+	gok.durum_zorla("gunduz")
+	denetle(not gok.katmanlar[0]["gece"].visible and gok.dokun(0) == "gunes" and gok.dokun(0) == "bulut", "gündüz boyalı gök, kelime güneş ve bulut")
+	denetle(gok.gokte_mi(0, Vector2(700, 520)) and not gok.gokte_mi(0, Vector2(200, 1500)) and gok.gokte_mi(3, Vector2(880, 320))
+		and not gok.gokte_mi(3, Vector2(300, 300)) and not gok.gokte_mi(5, Vector2(600, 100)), "dokunma alanı pencere camı ve güneş")
+	gok.durum_zorla("")
+
+	print("Zıt anlamlar")
+	var KR = load("res://scriptler/kelime_resmi.gd")
+	denetle(KR.ZIT.all(func(c): return c.all(func(a): return KR.var_mi(a) and kelimeler.KELIMELER.has(a))), "her zıt çiftin resmi ve kelimesi var")
+	var zitlar: Array = d.hazir_zitlar()
+	print("  bilgi  sesi hazır zıt çiftler: %s" % str(zitlar))
+	if not zitlar.is_empty():
+		sayac_yaz("dusun", 5)
+		d.ac()
+		for t in d.SET_TURU - 1:
+			await bekle(0.9)
+			d._secildi(d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap)[0])
+			await bekle(3.0)
+		await bekle(0.9)
+		for i in 30:
+			if not d.kilitli:
+				break
+			await bekle(0.1)
+		denetle(d.tur == "zit" and d.kartlar.size() == 2 and zitlar.any(func(c): return c.has(d.cevap)), "tek sayılı sette son soru zıt çift, iki kart")
+		d._secildi(d.kartlar.filter(func(k): return k.get_meta("ad") != d.cevap)[0])
+		await bekle(0.5)
+		denetle(sayac("dusun") == 5, "yanlış kart seti bitirmiyor")
+		d._secildi(d.kartlar.filter(func(k): return k.get_meta("ad") == d.cevap)[0])
+		await bekle(4.0)
+		denetle(sayac("dusun") == 6, "doğru kartla set bitiyor")
+		d.kapat()
+	var orman = sahne.odalar[5]
+	denetle(orman.salyangoz != null, "ormanda salyangoz var")
+	if orman.salyangoz != null:
+		sahne.oda_degistir(5)
+		await bekle(3.5)
+		var sx: float = orman.salyangoz.position.x
+		await bekle(1.5)
+		var ilerledi: float = orman.salyangoz.position.x - sx
+		denetle(ilerledi > 2.0 and ilerledi < 30.0, "salyangoz yavaş yürüyor (1,5 sn'de %.0f piksel)" % ilerledi)
+		orman.salyangoza_dokun()
+		sx = orman.salyangoz.position.x
+		await bekle(1.0)
+		denetle(is_equal_approx(orman.salyangoz.position.x, sx), "dokununca kabuğuna çekilip duruyor")
+
 	od.veri = yedek
 	od.kaydet_simdi()
 	print("GECTI" if hata == 0 else "KALDI: %d hata" % hata)

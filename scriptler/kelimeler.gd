@@ -106,6 +106,22 @@ const KELIMELER := {
 	"karahindiba": {"en": "dandelion", "tr": "karahindiba"},
 	"papagan": {"en": "parrot", "tr": "papağan"},
 	"resim": {"en": "picture", "tr": "resim"},
+	# zıt anlamlar ("Düşün"ün zıt sorusu, orman, mutfak)
+	"sicak": {"en": "hot", "tr": "sıcak"},
+	"soguk": {"en": "cold", "tr": "soğuk"},
+	"dolu": {"en": "full", "tr": "dolu"},
+	"bos": {"en": "empty", "tr": "boş"},
+	"acik": {"en": "open", "tr": "açık"},
+	"kapali": {"en": "closed", "tr": "kapalı"},
+	"hizli": {"en": "fast", "tr": "hızlı"},
+	"yavas": {"en": "slow", "tr": "yavaş"},
+	"gunduz": {"en": "day", "tr": "gündüz"},
+	"gece": {"en": "night", "tr": "gece"},
+	# gökyüzü (pencereler, bahçe, plaj) ve salyangoz
+	"gunes": {"en": "sun", "tr": "güneş"},
+	"bulut": {"en": "cloud", "tr": "bulut"},
+	"yagmur": {"en": "rain", "tr": "yağmur"},
+	"salyangoz": {"en": "snail", "tr": "salyangoz"},
 	# sayılar (sesleri hazır dursun; sayarak oynama bağlanınca kullanılır)
 	"bir": {"en": "one", "tr": "bir"},
 	"iki": {"en": "two", "tr": "iki"},

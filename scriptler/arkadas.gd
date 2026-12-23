@@ -7,6 +7,8 @@ extends CanvasLayer
 
 const YER := Vector2(905, 430)            # sahne pikseli: dalın ortası
 const BOY := 210.0
+const BAHCE := 3
+const BAHCE_KAYMA := 250.0                # bahçede güneşin (gece ayın) önünde durmasın: çitin üstüne iner
 const DOKU := "res://gorseller/arkadas/%s.png"
 
 var ana
@@ -14,6 +16,7 @@ var govde: TextureButton
 var dokular := {}
 var konusuyor := false
 var agiz := 0.0
+var kayma := 0.0
 var poz_sira := 0
 
 
@@ -50,6 +53,10 @@ func _gorunurluk() -> void:
 
 
 func _process(delta: float) -> void:
+	var k := BAHCE_KAYMA if ana and ana.oda == BAHCE else 0.0
+	if k != kayma:
+		kayma = k
+		govde.position.y = YER.y - BOY * 0.72 + kayma
 	if ana and govde.visible != (aktif() and ana.pitir.durum != ana.pitir.Durum.UYKU):
 		_gorunurluk()
 	if not konusuyor:
@@ -88,7 +95,7 @@ func konfeti() -> void:
 
 
 func _hopla() -> void:
-	var y := YER.y - BOY * 0.72
+	var y := YER.y - BOY * 0.72 + kayma
 	var tw := govde.create_tween()
 	tw.tween_property(govde, "position:y", y - 26.0, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(govde, "position:y", y, 0.2).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)

@@ -64,6 +64,7 @@ var yaz                      # harf ve rakam yazma
 var dusun                    # farklı olan, örüntü, kaç tane
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
+var gok                      # pencerelerde ve açık havada gece, gündüz, yağmur (gok.gd)
 var sovale                   # son resmin asılı durduğu, dokununca canlandığı şövale
 var arkadas                  # ikinci dili söyleyen papağan
 var egim                     # telefonu eğme ve sallama
@@ -161,6 +162,9 @@ func _ready() -> void:
 	gun_dugumu = preload("res://scriptler/gun.gd").new()
 	gun_dugumu.ana = self
 	add_child(gun_dugumu)
+	gok = preload("res://scriptler/gok.gd").new()
+	gok.ana = self
+	add_child(gok)
 	sovale = preload("res://scriptler/sovale.gd").new()
 	sovale.ana = self
 	sovale.pitir = pitir

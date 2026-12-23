@@ -192,7 +192,7 @@ func karistir() -> void:
 	add_child(bardak)
 	SesYoneticisi.efekt("ding", 0.0, -4.0)
 	# aralık kısa: her tarifte ikisinden biri söylenir
-	Kelimeler.soyle(["meyve_suyu", "bardak"][_raftaki_icecek_sayisi() % 2], 0.3)
+	Kelimeler.soyle(["meyve_suyu", "bardak", "dolu"][_raftaki_icecek_sayisi() % 3], 0.3)
 	var b := bardak.create_tween()
 	b.tween_property(bardak, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await b.finished

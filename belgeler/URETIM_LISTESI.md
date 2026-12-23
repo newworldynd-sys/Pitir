@@ -288,6 +288,16 @@ Happy. [short pause] Sad. [short pause] Surprised. [short pause] Sleepy. [short 
 Mutlu. [short pause] Üzgün. [short pause] Şaşkın. [short pause] Uykulu. [short pause] Kızgın. [short pause] Büyük. [short pause] Küçük. [short pause] Yumurta. [short pause] Civciv. [short pause] Tavuk. [short pause] Karahindiba. [short pause] Papağan. [short pause] Resim.
 ```
 
+**Zıt anlam ve gökyüzü kelimeleri (14 yeni) — ÜRETİLECEK.** İlk onu gelene kadar "Düşün"ün zıt sorusu hiç çıkmaz; kalan dördü gelene kadar pencere, güneş, ay ve salyangoz dokununca yalnız efekt çalar. Sıra önemlidir. Yöntem aynı (Bella, v4, `[short pause]`, dil başına tek mp3), sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`.
+
+```
+Hot. [short pause] Cold. [short pause] Full. [short pause] Empty. [short pause] Open. [short pause] Closed. [short pause] Fast. [short pause] Slow. [short pause] Day. [short pause] Night. [short pause] Sun. [short pause] Cloud. [short pause] Rain. [short pause] Snail.
+```
+
+```
+Sıcak. [short pause] Soğuk. [short pause] Dolu. [short pause] Boş. [short pause] Açık. [short pause] Kapalı. [short pause] Hızlı. [short pause] Yavaş. [short pause] Gündüz. [short pause] Gece. [short pause] Güneş. [short pause] Bulut. [short pause] Yağmur. [short pause] Salyangoz.
+```
+
 **Hayvan sesleri (Sound Effects, 6 yeni)** — 22.12'de üretildi ve oyunda. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.
 
 | Dosya | Prompt | Süre |

@@ -4,6 +4,8 @@ extends CanvasLayer
 ## - oruntu: bir sıra yinelenir (elma, muz, elma, muz, elma, ?); çocuk boşluğa geleni seçer.
 ## - kac: ekranda bir ile beş arası nesne durur; çocuk doğru rakama dokunur.
 ## - boyut: aynı nesnenin üç boyu durur; Pıtır "büyük" ya da "küçük" der (sesleri hazırsa setin son sorusu).
+## - zit: zıt anlamlı iki resim durur (sıcak–soğuk, dolu–boş, açık–kapalı, hızlı–yavaş, gündüz–gece); Pıtır birini söyler.
+##   Setin son sorusu boyut ile zıt arasında dönüşür; sesleri hazır olmayan çift sorulmaz.
 ## Doğru cevabın adı (ya da sayısı) söylenir. Yanlışta kart sallanıp solar; ceza, süre, puan yoktur.
 ## Bitirilen set arttıkça örüntüler uzar (AB, sonra AAB/ABB, sonra ABC) ve seçenek sayısı artar.
 
@@ -140,10 +142,16 @@ func _tur_basla() -> void:
 	kartlar.clear()
 	yuva = null
 	tur = SIRA[tur_no % SIRA.size()]
-	if tur_no == SET_TURU - 1 and Kelimeler.sesi_var("buyuk") and Kelimeler.sesi_var("kucuk"):
-		tur = "boyut"                  # son soru: sesleri hazırsa büyük–küçük
+	if tur_no == SET_TURU - 1:         # son soru: sesleri hazırsa büyük–küçük ya da bir zıt çift, setten sete dönüşümlü
+		var boyut_hazir: bool = Kelimeler.sesi_var("buyuk") and Kelimeler.sesi_var("kucuk")
+		var zit_hazir := not hazir_zitlar().is_empty()
+		if zit_hazir and (_biten_set() % 2 == 1 or not boyut_hazir):
+			tur = "zit"
+		elif boyut_hazir:
+			tur = "boyut"
 	match tur:
 		"boyut": _boyut_kur()
+		"zit": _zit_kur()
 		"farkli": _farkli_kur()
 		"oruntu": _oruntu_kur()
 		"kac": _kac_kur()
@@ -158,7 +166,7 @@ func _tur_basla() -> void:
 	await get_tree().create_timer(0.55).timeout
 	if benim != sira:
 		return
-	if tur == "boyut":                 # bu soruda ne arandığını Pıtır söyler
+	if tur in ["boyut", "zit"]:        # bu soruda ne arandığını Pıtır söyler
 		await get_tree().create_timer(Kelimeler.hemen(soylenecek) + 0.1).timeout
 		if benim != sira:
 			return
@@ -175,6 +183,22 @@ func _boyut_kur() -> void:
 	_secenekleri_diz(boylar.map(func(b): return [R.yap(ad, b[1]), b[0]]), 310.0)
 	for k in kartlar:
 		k.position.y = SORU_Y - 60.0
+
+
+## Resmi ve iki sesi de hazır zıt çiftler.
+func hazir_zitlar() -> Array:
+	return R.ZIT.filter(func(c): return c.all(func(a): return R.var_mi(a) and Kelimeler.sesi_var(a)))
+
+
+## Zıt anlamlı iki resim; Pıtır birini söyler.
+func _zit_kur() -> void:
+	var cift: Array = hazir_zitlar().pick_random().duplicate()
+	cevap = cift.pick_random()
+	soylenecek = cevap
+	cift.shuffle()
+	_secenekleri_diz(cift.map(func(a): return [R.yap(a, 320.0), a]), 400.0)
+	for k in kartlar:
+		k.position.y = SORU_Y + 40.0
 
 
 func _farkli_kur() -> void:
@@ -299,7 +323,7 @@ func _secildi(k: Button) -> void:
 			tw.tween_property(k, "position:x", x - 16.0, 0.05)
 		tw.tween_property(k, "position:x", x, 0.05)
 		tw.parallel().tween_property(k, "modulate", Color(1, 1, 1, 0.35), 0.3)
-		if tur == "boyut":
+		if tur in ["boyut", "zit"]:
 			Kelimeler.hemen(soylenecek)
 
 
