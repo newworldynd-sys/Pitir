@@ -34,14 +34,19 @@ func _initialize() -> void:
 	kelimeler = root.get_node("Kelimeler")
 	sahne = load("res://sahneler/ana.tscn").instantiate()
 	root.add_child(sahne)
+	# Sınama uzun sürer: saate, mevsime ve geçen süreye bağlı ipuçları (açlık, esneme, gün düzeni balonu)
+	# araya girip başka bölümlerin akışını bozmasın. Her biri kendi bölümünde ayrıca sınanır.
 	await bekle(1.5)
+	sahne.aclik_ipucu = true
+	sahne.uyku_ipucu = true
+	sahne.rutin.saat_zorla = 15
 	var yedek: Dictionary = od.veri.duplicate(true)
 	root.get_node("Ayarlar").kelime_dili = "iki"
 
 	print("Kelimeler")
 	var sessiz: Array = kelimeler.KELIMELER.keys().filter(func(a): return not kelimeler.sesi_var(a))
 	print("  bilgi  sesi bekleyen kelimeler: %s" % str(sessiz))
-	denetle(kelimeler.KELIMELER.size() - sessiz.size() >= 119, "en az 119 kelimenin sesi var")
+	denetle(kelimeler.KELIMELER.size() - sessiz.size() >= 127, "en az 127 kelimenin sesi var")
 	denetle(kelimeler.harfler().size() >= 26, "harf sesleri var")
 
 	print("Menü")
@@ -494,6 +499,53 @@ func _initialize() -> void:
 	denetle(is_zero_approx(eg.egim) and sayac("salla") == 0, "eğme kapalıyken eğim ve sallama okunmuyor")
 	ay.egme = eski_egme
 	ay.egim_ters = eski_ters
+
+	print("Mevsim görünüşü")
+	var CL = load("res://scriptler/canlilik.gd")
+	sahne.bahce_mevsimi("kis")
+	denetle(sahne.arka_planlar[3].texture.resource_path.ends_with("bahce_kis.png"), "kışın bahçe karlı resimle açılıyor")
+	sahne.bahce_mevsimi("sonbahar")
+	var bant_tamam := true
+	for c in sahne.arka_planlar[3].get_children():
+		if c is Sprite2D and c.region_enabled and c.z_index == -1:
+			bant_tamam = bant_tamam and c.texture == sahne.arka_planlar[3].texture
+	denetle(sahne.arka_planlar[3].texture.resource_path.ends_with("bahce_sonbahar.png") and bant_tamam, "sonbahar resmi ve taşan bantlar aynı resimden")
+	sahne.bahce_mevsimi("yaz")
+	denetle(sahne.arka_planlar[3].texture.resource_path.ends_with("bahce.png"), "yazın özgün resim")
+	sahne.bahce_mevsimi(CL.mevsim())
+
+	print("Taşıtlar odası")
+	denetle(sahne.odalar.size() == 8 and sahne.ODA_RESMI[7] == "yol" and gok.katmanlar[7].has("gece"), "sekizinci oda yol, göğü var")
+	var yl = sahne.odalar[7]
+	if yl.tasit["araba"].texture != null:
+		ay.egme = true
+		sahne.oda_degistir(7)
+		await bekle(7.0)
+		denetle(sahne.oda == 7 and yl.acik and yl.yesil, "yola girildi, ışık yeşil")
+		sayac_yaz("tasit", 0)
+		yl.isiga_dokun()
+		yl.tasita_dokun("araba")
+		await bekle(2.5)
+		var burun: float = yl.tasit["araba"].position.x + yl.BOY["araba"] * 0.44
+		denetle(not yl.yesil and yl.araba_suruyor and absf(burun - yl.DUR_X) < 2.0, "kırmızıda araba dur çizgisinde bekliyor")
+		yl.isiga_dokun()
+		await bekle(4.5)
+		denetle(yl.yesil and not yl.araba_suruyor and absf(yl.tasit["araba"].position.x - yl.ARABA_PARK) < 2.0 and sayac("tasit") == 1,
+			"yeşilde yürüyor, dolanıp park yerine dönüyor")
+		var ax: float = yl.tasit["araba"].position.x
+		for i in 30:
+			eg.oku(Vector3(7.0, -7.0, 0.0), 0.016)
+			await bekle(0.016)
+		denetle(yl.tasit["araba"].position.x > ax + 30.0, "telefon eğilince araba yuvarlanıyor")
+		yl.tren_gelsin()
+		var tx: float = yl.tasit["tren"].position.x
+		await bekle(0.6)
+		denetle(yl.tren_yolda and yl.tasit["tren"].position.x > tx + 100.0, "raya dokununca tren geliyor")
+		yl.tasita_dokun("ucak")
+		denetle(yl.takla, "uçak takla atıyor")
+		ay.egme = eski_egme
+	else:
+		print("  bilgi  taşıt görselleri yok, akış sınanmadı")
 
 	od.veri = yedek
 	od.kaydet_simdi()

@@ -15,6 +15,7 @@ const NESNE := {
 	"tavsan": "orman/tavsan", "sincap": "orman/sincap", "kus": "orman/kus", "kirpi": "orman/kirpi",
 	"baykus": "orman/baykus", "kurbaga": "orman/kurbaga", "agac": "agac/agac_5",
 	"balik": "plaj/balik", "yengec": "plaj/yengec", "deniz_yildizi": "plaj/deniz_yildizi", "kabuk": "plaj/kabuk",
+	"araba": "yol/araba", "otobus": "yol/otobus", "tren": "yol/tren", "ucak": "yol/ucak", "gemi": "yol/gemi",
 	"salyangoz": "zit/salyangoz", "tuy": "civciv/tuy",
 	"kova": "plaj/kova", "kum_kalesi": "plaj/kale", "marti": "plaj/marti", "hediye": "efektler/hediye",
 }
@@ -23,7 +24,7 @@ const ALBUM_EK := {
 	"yumurta": "civciv/yumurta", "civciv": "civciv/civciv", "tavuk": "civciv/tavuk",
 	"karahindiba": "bahce/karahindiba", "papagan": "arkadas/papagan",
 	"tohum": "bahce/tohum", "kopuk": "efektler/kopuk", "ruzgar": "bahce/ruzgar_gulu", "su": "efektler/damla",
-	"can": "kozmetik/can_tasma", "oda_atolye": "ikonlar/oda_atolye", "oda_orman": "ikonlar/oda_orman", "oda_plaj": "ikonlar/oda_plaj",
+	"can": "kozmetik/can_tasma", "oda_atolye": "ikonlar/oda_atolye", "oda_orman": "ikonlar/oda_orman", "oda_plaj": "ikonlar/oda_plaj", "oda_yol": "ikonlar/oda_yol",
 	"sicak": "zit/sicak", "soguk": "zit/soguk", "acik": "zit/kapi_acik", "kapali": "zit/kapi_kapali",
 	"ac": "civciv/civciv_ac", "tok": "civciv/civciv_tok",
 	"hizli": "orman/tavsan", "yavas": "zit/salyangoz", "bos": "mutfak/bardak",

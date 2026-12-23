@@ -144,6 +144,15 @@ const KELIMELER := {
 	"sabah": {"en": "morning", "tr": "sabah"},
 	"oglen": {"en": "noon", "tr": "öğle"},
 	"aksam": {"en": "evening", "tr": "akşam"},
+	# taşıtlar (yol)
+	"oda_yol": {"en": "road", "tr": "yol"},
+	"araba": {"en": "car", "tr": "araba"},
+	"otobus": {"en": "bus", "tr": "otobüs"},
+	"tren": {"en": "train", "tr": "tren"},
+	"ucak": {"en": "plane", "tr": "uçak"},
+	"gemi": {"en": "ship", "tr": "gemi"},
+	"dur": {"en": "stop", "tr": "dur"},
+	"gec": {"en": "go", "tr": "geç"},
 }
 const SAYILAR := ["bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on"]
 const YOL := "res://ses/kelime/%s/%s.ogg"

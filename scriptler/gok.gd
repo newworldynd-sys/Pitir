@@ -14,10 +14,11 @@ const YER := {
 	"atolye": [Vector2(587, 411), Vector2(353, 361), Vector2(836, 508)],
 	"bahce": [Vector2(0, 0), Vector2(1080, 730), Vector2(877, 318)],
 	"plaj": [Vector2(0, 0), Vector2(1080, 652), Vector2(743, 170)],
+	"yol": [Vector2(0, 0), Vector2(1080, 577), Vector2(771, 130)],
 }
 ## Oda sırası ana.gd'deki ODA_RESMI ile aynıdır; "" = gökyüzü katmanı yok.
-const ODA_GOK := ["yatak_odasi", "mutfak", "banyo", "bahce", "atolye", "", "plaj"]
-const ACIK_HAVA := [3, 5, 6]                 # yağmurun yağdığı odalar
+const ODA_GOK := ["yatak_odasi", "mutfak", "banyo", "bahce", "atolye", "", "plaj", "yol"]
+const ACIK_HAVA := [3, 5, 6, 7]                # yağmurun yağdığı odalar
 const SOZLER := {
 	"gunduz": ["gunes", "bulut", "gunduz"],
 	"gece": ["ay", "yildiz", "gece"],

@@ -20,6 +20,7 @@ ODALAR = {
     "atolye": (540, 360, 940, 810),
     "bahce": (0, 0, 1080, 760),
     "plaj": (0, 0, 1080, 652),
+    "yol": (0, 0, 1080, 577),
 }
 
 
@@ -127,7 +128,7 @@ def main():
         boyut = (int(x1 - x0), int(y1 - y0))
         alfa = Image.fromarray((maske * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
         g = (gunes_yeri[0] - int(x0), gunes_yeri[1] - int(y0))
-        acik = oda in ("bahce", "plaj")
+        acik = oda in ("bahce", "plaj", "yol")
         for ad, resim in (("gece", gece(boyut, g, oda)), ("yagmur", yagmur(boyut, oda, not acik))):
             resim = resim.convert("RGBA")
             resim.putalpha(alfa)

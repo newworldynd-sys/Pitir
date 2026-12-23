@@ -14,10 +14,10 @@ const SURE_YOLU := "user://sure.cfg"
 const ZEMIN_UST := 1290.0      # bunun altı zemin: dokununca Pıtır yürür
 const YURU_SOL := 380.0
 const YURU_SAG := 700.0
-const ODA_RESMI := ["yatak", "mutfak", "banyo", "bahce", "atolye", "orman", "plaj"]
+const ODA_RESMI := ["yatak", "mutfak", "banyo", "bahce", "atolye", "orman", "plaj", "yol"]
 ## Sahne dosyasında olmayan, kodla kurulan odalar: [ad, betik]. Sıra ODA_RESMI ile aynıdır.
 const EK_ODALAR := [["atolye", "res://scriptler/atolye.gd"], ["orman", "res://scriptler/orman.gd"],
-	["plaj", "res://scriptler/plaj.gd"]]
+	["plaj", "res://scriptler/plaj.gd"], ["yol", "res://scriptler/yol.gd"]]
 const ACLIK_SN := 240.0       # bu kadar süre yemeden oynanınca tek bir açlık ipucu (oturum içi)
 const UYKU_SN := 480.0        # bu kadar uyanık kalınca tek bir esneme ipucu
 const YIYECEK_DOKU := {
@@ -115,6 +115,7 @@ func _ready() -> void:
 		$Odalar.add_child(d)
 		odalar.append(d)
 		arka_planlar.append(a)
+	bahce_mevsimi(preload("res://scriptler/canlilik.gd").mevsim())
 	sag_ok.pressed.connect(func(): oda_degistir(oda + 1))
 	sol_ok.pressed.connect(func(): oda_degistir(oda - 1))
 	for ok in [sag_ok, sol_ok]:             # okun üstünde gidilecek odanın resmi
@@ -367,6 +368,18 @@ func _unhandled_input(event: InputEvent) -> void:
 				pitir.ilgilen()          # küvette ya da tarif sürerken: yürümez ama dokunuş cevapsız kalmaz
 			return
 		pitir.git(ODA_GENISLIK * oda + clampf(p.x - ODA_GENISLIK * oda, YURU_SOL, YURU_SAG))
+
+
+## Bahçenin resmi mevsime göre değişir (araclar/mevsim_uret.py): kış karlı, sonbahar sarı, ilkbahar çiçekli.
+func bahce_mevsimi(mevsim: String) -> void:
+	var yol := "res://gorseller/odalar/bahce_%s.png" % mevsim
+	if mevsim == "yaz" or not ResourceLoader.exists(yol):
+		yol = "res://gorseller/odalar/bahce.png"
+	var arka: Sprite2D = arka_planlar[3]
+	arka.texture = load(yol)
+	for c in arka.get_children():              # sahnenin dışına taşan bantlar da aynı resimden
+		if c is Sprite2D and c.region_enabled and c.z_index == -1:
+			c.texture = arka.texture
 
 
 func _yuruyebilir() -> bool:

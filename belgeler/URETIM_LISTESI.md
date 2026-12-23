@@ -324,6 +324,26 @@ Morning. [short pause] Noon. [short pause] Evening.
 Sabah. [short pause] Öğle. [short pause] Akşam.
 ```
 
+**Taşıt kelimeleri (8 yeni)** — 23.12'de iki dilde üretildi ve oyunda (toplam 127 kelime); Whisper ile doğrulandı. Aşağıdaki metin yeniden üretmek gerekirse diye duruyor. Sıra önemlidir. Yöntem aynı (Bella, v4, `[short pause]`, dil başına tek mp3), sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`.
+
+```
+Road. [short pause] Car. [short pause] Bus. [short pause] Train. [short pause] Plane. [short pause] Ship. [short pause] Stop. [short pause] Go.
+```
+
+```
+Yol. [short pause] Araba. [short pause] Otobüs. [short pause] Tren. [short pause] Uçak. [short pause] Gemi. [short pause] Dur. [short pause] Geç.
+```
+
+**Taşıt sesleri (Sound Effects, 5 yeni) — ÜRETİLECEK.** Gelene kadar "pop" çalar. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet (tasit_araba.mp3 ...), sonra `python araclar/kelime_uret.py efekt klasor/`; yeni adlar için `EFEKT_AYAR` tablosuna satır eklenir.
+
+| Dosya | Prompt | Süre |
+| --- | --- | --- |
+| tasit\_araba | `Cute toy car horn, two short friendly beeps` | 0,8 sn |
+| tasit\_otobus | `Friendly cartoon bus horn, one soft low honk` | 0,9 sn |
+| tasit\_tren | `Cartoon steam train whistle, choo choo, cheerful` | 1,2 sn |
+| tasit\_ucak | `Soft cartoon airplane whoosh passing by` | 1,0 sn |
+| tasit\_gemi | `Cartoon ship horn, one short deep toot` | 1,0 sn |
+
 **Hayvan sesleri (Sound Effects, 6 yeni)** — 22.12'de üretildi ve oyunda. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.
 
 | Dosya | Prompt | Süre |
