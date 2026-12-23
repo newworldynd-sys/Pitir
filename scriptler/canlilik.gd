@@ -26,6 +26,7 @@ var son_iz := Vector2.ZERO
 var basili := false
 var davet := 0.0
 var davet_sira := 0
+var rakam_sayisi := 0             # sınama için: gösterilen rakamlar
 
 
 func _ready() -> void:
@@ -43,6 +44,7 @@ func _ready() -> void:
 		p.position = Vector2(SAHNE.x * i, 0) + p.position
 		add_child(p)
 		havalar.append(p)
+	Kelimeler.sayildi.connect(_rakam)
 	_oklari_canlandir.call_deferred()
 
 
@@ -75,6 +77,39 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and basili and not (ana and ana.resim.acik_mi()) and event.position.distance_to(son_iz) > IZ_ARALIGI:
 		son_iz = event.position
 		_sacil(event.position, 2, 120.0, 0.2)
+
+
+## Sayarken söylenen sayının rakamı son dokunulan yerin üstünde belirir, yükselip solar.
+func _rakam(n: int) -> Label:
+	var e := Label.new()
+	e.text = str(n)
+	e.add_theme_font_size_override("font_size", 210)
+	if ResourceLoader.exists("res://yazitipi/harf.ttf"):
+		var f := FontVariation.new()
+		f.base_font = load("res://yazitipi/harf.ttf")
+		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+		e.add_theme_font_override("font", f)
+	e.add_theme_color_override("font_color", RENKLER[n % RENKLER.size()])
+	e.add_theme_color_override("font_outline_color", Color(0.31, 0.11, 0.02))
+	e.add_theme_constant_override("outline_size", 22)
+	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	e.size = Vector2(360, 280)
+	e.pivot_offset = e.size / 2.0
+	e.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var g: Vector2 = get_viewport().get_visible_rect().size
+	var yer := Vector2(clampf(son_iz.x, 190.0, maxf(190.0, g.x - 190.0)), maxf(son_iz.y - 230.0, 190.0))
+	e.position = yer - e.size / 2.0
+	e.scale = Vector2.ONE * 0.3
+	katman.add_child(e)
+	rakam_sayisi += 1
+	var tw := e.create_tween()
+	tw.tween_property(e, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.55)
+	tw.tween_property(e, "position:y", e.position.y - 120.0, 0.5).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(e, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(e.queue_free)
+	return e
 
 
 ## Oda okları hafifçe nefes alır: "buradan başka yere gidilir".

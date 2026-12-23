@@ -347,6 +347,53 @@ func _initialize() -> void:
 		await bekle(1.0)
 		denetle(is_equal_approx(orman.salyangoz.position.x, sx), "dokununca kabuğuna çekilip duruyor")
 
+	print("Sayma")
+	var can = root.get_tree().get_first_node_in_group("canlilik")
+	denetle(kelimeler.SAYILAR.size() == 10, "sayılar ona kadar")
+	var r0: int = can.rakam_sayisi
+	kelimeler.say(3)
+	kelimeler.say(11)
+	denetle(can.rakam_sayisi == r0 + 1, "sayılan sayının rakamı ekranda beliriyor, on biri sayılmıyor")
+	var yer_tamam := true
+	for n in range(1, 11):
+		var yl: Array = d.kac_yerleri(n)
+		yer_tamam = yer_tamam and yl.size() == n and yl.all(func(y): return absf(y.x) <= 430.0 and absf(y.y) <= 220.0)
+	denetle(yer_tamam, "kaç tane sorusunda bir ile on arası nesne alana sığıyor")
+	sayac_yaz("dusun", 0)
+	denetle(d.kac_ust_siniri() == 5, "ilk setlerde kaç tane sorusu beşe kadar")
+	sayac_yaz("dusun", 3)
+	var on_hazir: bool = ["alti", "yedi", "sekiz", "dokuz", "on"].all(func(x): return kelimeler.sesi_var(x))
+	denetle(d.kac_ust_siniri() == (10 if on_hazir else 5), "üç setten sonra sesler hazırsa ona kadar (şu an %d)" % d.kac_ust_siniri())
+	var civ2 = sahne.bahce.get_node("Civciv")
+	od.veri["civciv"] = {"asama": 4, "gun": "2000-01-01", "yavru": 3, "yumurta": false}
+	civ2.gunu_isle("2000-01-01")
+	r0 = can.rakam_sayisi
+	civ2.dokun()
+	await bekle(3.0)
+	denetle(can.rakam_sayisi == r0 + 3 and not civ2.sayiyor, "tavuğa dokununca üç civciv sayılıyor")
+
+	print("Havaya göre giyinme")
+	var gy = sahne.giyin
+	gok.mevsim_zorla = "kis"
+	od.veri["giyilen"] = {"sapka": "kasket", "gozluk": "", "boyun": ""}
+	sayac_yaz("giyin", 0)
+	denetle(gy.gerekenler(0).is_empty() and gy.gerekenler(5).is_empty() and gy.eksikler(3).size() == 2, "kışın yalnız bahçe bere ve atkı ister")
+	sahne.oda_degistir(3)
+	await bekle(6.0)
+	denetle(gy.balon.visible and gy.onerilen.size() == 3 and gy.onerilen[1] == "kis_beresi", "karlı bahçede balonda bere beliriyor")
+	gy.giy()
+	denetle(od.giyilen("sapka") == "kis_beresi" and gy.balon.visible and gy.onerilen[1] == "atki" and "kis_beresi" in od.veri["kozmetik_acik"],
+		"bere giyiliyor ve gardroba giriyor, balon atkıyı gösteriyor")
+	gy.giy()
+	denetle(od.giyilen("boyun") == "atki" and not gy.balon.visible and sayac("giyin") == 1, "atkıyla giyinme tamamlanıyor, balon kapanıyor")
+	gok.mevsim_zorla = "yaz"
+	gok.durum_zorla("yagmur")
+	denetle(gy.eksikler(5).size() == 1 and gy.eksikler(5)[0][1] == "yagmur_sapkasi" and gy.gerekenler(1).is_empty(), "yağmurda açık hava yağmur şapkası ister")
+	gok.durum_zorla("gunduz")
+	denetle(gy.gerekenler(3).is_empty(), "güneşli günde öneri yok")
+	gok.mevsim_zorla = ""
+	gok.durum_zorla("")
+
 	od.veri = yedek
 	od.kaydet_simdi()
 	print("GECTI" if hata == 0 else "KALDI: %d hata" % hata)

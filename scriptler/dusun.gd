@@ -2,7 +2,7 @@ extends CanvasLayer
 ## "Düşün": üç tür akıl sorusu, sırayla. Beş soru bir settir.
 ## - farkli: dört karttan üçü aynıdır; çocuk farklı olana dokunur.
 ## - oruntu: bir sıra yinelenir (elma, muz, elma, muz, elma, ?); çocuk boşluğa geleni seçer.
-## - kac: ekranda bir ile beş arası nesne durur; çocuk doğru rakama dokunur.
+## - kac: ekranda bir ile beş arası nesne durur; çocuk doğru rakama dokunur. Üç setten sonra (sesleri hazırsa) ona kadar.
 ## - boyut: aynı nesnenin üç boyu durur; Pıtır "büyük" ya da "küçük" der (sesleri hazırsa setin son sorusu).
 ## - zit: zıt anlamlı iki resim durur (sıcak–soğuk, dolu–boş, açık–kapalı, hızlı–yavaş, gündüz–gece); Pıtır birini söyler.
 ##   Setin son sorusu boyut ile zıt arasında dönüşür; sesleri hazır olmayan çift sorulmaz.
@@ -259,18 +259,19 @@ func _oruntu_kur() -> void:
 
 
 func _kac_kur() -> void:
-	var n := randi_range(1, 5)
+	var ust := kac_ust_siniri()
+	var n := randi_range(1, 5) if ust <= 5 or randf() < 0.4 else randi_range(6, ust)
 	var ad: String = _nesneler(1)[0]
 	cevap = str(n)
 	soylenecek = Kelimeler.SAYILAR[n - 1]
-	var boyut := 190.0
-	for yer in R.YILDIZ_YERI[n - 1]:
+	var boyut := 190.0 if n <= 5 else 150.0
+	for yer in kac_yerleri(n):
 		var r := R.yap(ad, boyut)
-		r.position = Vector2(540, SORU_Y) + yer * 1.75 - Vector2(boyut, boyut) / 2.0
+		r.position = Vector2(540, SORU_Y) + yer - Vector2(boyut, boyut) / 2.0
 		kutu.add_child(r)
 	var rakamlar: Array = [n]
 	var adet := 2 if _biten_set() < 2 else 3
-	var diger := [1, 2, 3, 4, 5]
+	var diger: Array = [1, 2, 3, 4, 5] if n <= 5 else range(maxi(1, n - 3), mini(ust, n + 3) + 1)
 	diger.shuffle()
 	for d in diger:
 		if rakamlar.size() < adet and not rakamlar.has(d):
@@ -280,6 +281,27 @@ func _kac_kur() -> void:
 		var e := _etiket(str(d), 190)
 		e.size = Vector2(230, 230)
 		return [e, str(d)]), 300.0)
+
+
+## "Kaç tane" sorusunun üst sınırı: ilk üç sette 5; sonra, altıdan ona sesler hazırsa 10.
+func kac_ust_siniri() -> int:
+	if _biten_set() < 3 or not ["alti", "yedi", "sekiz", "dokuz", "on"].all(func(a): return Kelimeler.sesi_var(a)):
+		return 5
+	return 10
+
+
+## n nesnenin soru alanındaki yerleri (ortaya göre). Beşe kadar zar düzeni, sonrası iki sıra.
+func kac_yerleri(n: int) -> Array:
+	if n <= 5:
+		return R.YILDIZ_YERI[n - 1].map(func(y): return y * 1.75)
+	var l: Array = []
+	var ustte := ceili(n / 2.0)
+	for i in n:
+		var sira_no := 0 if i < ustte else 1
+		var adet := ustte if sira_no == 0 else n - ustte
+		var k := i if sira_no == 0 else i - ustte
+		l.append(Vector2((k - (adet - 1) / 2.0) * 170.0, -90.0 + sira_no * 180.0))
+	return l
 
 
 ## [[içerik, ad], ...] kartlarını alt sıraya dizer.

@@ -105,6 +105,7 @@ const KOZMETIK_YERI := {
 const KOZMETIK := {
 	"kasket": ["sapka", 0.68], "davulcu_sapkasi": ["sapka", 0.68], "asci_sapkasi": ["sapka", 0.68],
 	"cicek_taci": ["sapka", 0.68], "tac": ["sapka", 0.68], "kurbaga_sapka": ["sapka", 0.68], "kis_beresi": ["sapka", 0.68],
+	"yagmur_sapkasi": ["sapka", 0.68],
 	"gozluk_yuvarlak": ["gozluk", 0.98], "gozluk_yildiz": ["gozluk", 0.98],
 	"papyon": ["boyun", 0.42], "atki": ["boyun", 0.62], "can_tasma": ["boyun", 0.5],
 }
@@ -1151,6 +1152,13 @@ func silkelen() -> void:
 	_tepki(goz_kapali_tex, 1.0, _titre, "silkelenme")
 	SesYoneticisi.efekt("su", 0.08)
 	_patlama("damla", 10, Vector2(512, 560), 420.0, 0.7, 0.3)
+
+
+## Dışarıda üşüyünce ya da ıslanınca ürperir (giyin.gd).
+func urper() -> void:
+	if durum == Durum.UYKU or durum == Durum.OYUN:
+		return
+	_tepki(kare("uzgun", goz_kapali_tex), 1.0, _titre, "urperme")
 
 
 ## Bir işi birlikte bitirmenin sevinci (kurulanma, çiçek açması...).

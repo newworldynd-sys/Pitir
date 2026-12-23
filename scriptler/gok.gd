@@ -33,6 +33,7 @@ var zorla := ""                              # sınama için: boş değilse saat
 var katmanlar: Array = []                    # oda sırasıyla {"gece": Sprite2D, "yagmur": Sprite2D} ya da {}
 var damlalar: Array[CPUParticles2D] = []
 var soz_sira := 0
+var mevsim_zorla := ""                       # sınama için
 var sayac := 0.0
 
 
@@ -104,6 +105,8 @@ static func durum_bul(saat: int, tarih: String) -> String:
 
 ## Kışın bahçeye zaten kar yağar; üstüne yağmur damlası eklenmez.
 func kis_mi() -> bool:
+	if mevsim_zorla != "":
+		return mevsim_zorla == "kis"
 	return preload("res://scriptler/canlilik.gd").mevsim() == "kis"
 
 

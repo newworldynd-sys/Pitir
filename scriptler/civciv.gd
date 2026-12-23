@@ -21,6 +21,7 @@ var asama := 1
 var yavru := 0                   # tavuğun yanındaki civcivler
 var yumurta := false             # bugünün yumurtası yuvada
 var buyudu := false
+var sayiyor := false
 
 
 func _ready() -> void:
@@ -133,12 +134,30 @@ func dokun() -> void:
 		SesYoneticisi.efekt("tik", 0.2, -2.0)
 		if asama == 2:
 			SesYoneticisi.efekt_ya("vik", "pop", 0.25, -8.0)
+	elif asama >= SON and yavru >= 2 and not sayiyor:
+		civcivleri_say()                         # tavuk yavrularını sayar: bir, iki, üç
+		return
 	else:
 		_hopla(govde)
 		SesYoneticisi.efekt_ya("vik", "pop", 0.25 if asama == 3 else 0.05, -4.0)
 	Kelimeler.soyle(KELIME[asama - 1], 0.25)
 	if pitir and pitir.durum == pitir.Durum.DINLIYOR:
 		pitir.ilgilen()
+
+
+## Civcivler sırayla hoplar, her biri sayılır.
+func civcivleri_say() -> void:
+	sayiyor = true
+	_hopla(govde)
+	SesYoneticisi.efekt_ya("vik", "pop", 0.05, -4.0)
+	for i in yavrular.size():
+		await get_tree().create_timer(0.75 if i > 0 else 0.5).timeout
+		if not is_inside_tree() or i >= yavrular.size():
+			break
+		_hopla(yavrular[i])
+		SesYoneticisi.efekt_ya("vik", "pop", 0.25, -7.0)
+		Kelimeler.say(i + 1)
+	sayiyor = false
 
 
 ## Günün yumurtası: çatlar, içinden çıkan civciv tavuğun yanına gider.

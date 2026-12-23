@@ -23,7 +23,7 @@ var hediye_oynuyor := false
 ## Giyilince söylenen kelime (kelimeler.gd anahtarı). Listede olmayan şapkalar "şapka" olarak söylenir.
 const KELIME := {
 	"gozluk_yuvarlak": "gozluk", "gozluk_yildiz": "gozluk", "atki": "atki", "papyon": "papyon",
-	"tac": "tac", "kurbaga_sapka": "kurbaga", "can_tasma": "can",
+	"tac": "tac", "kis_beresi": "bere", "kurbaga_sapka": "kurbaga", "can_tasma": "can",
 }
 
 

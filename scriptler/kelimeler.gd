@@ -128,8 +128,16 @@ const KELIMELER := {
 	"uc": {"en": "three", "tr": "üç"},
 	"dort": {"en": "four", "tr": "dört"},
 	"bes": {"en": "five", "tr": "beş"},
+	"alti": {"en": "six", "tr": "altı"},
+	"yedi": {"en": "seven", "tr": "yedi"},
+	"sekiz": {"en": "eight", "tr": "sekiz"},
+	"dokuz": {"en": "nine", "tr": "dokuz"},
+	"on": {"en": "ten", "tr": "on"},
+	# havaya göre giyinme
+	"bere": {"en": "beanie", "tr": "bere"},
+	"kar": {"en": "snow", "tr": "kar"},
 }
-const SAYILAR := ["bir", "iki", "uc", "dort", "bes"]
+const SAYILAR := ["bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on"]
 const YOL := "res://ses/kelime/%s/%s.ogg"
 ## Harfler: ses/harf/<dil>/<ad>.ogg. Türkçeye özgü harflerin dosya adı: ç c2, ğ g2, ı i2, ö o2, ş s2, ü u2.
 const HARFLER := {"tr": "abcçdefgğhıijklmnoöprsştuüvyz", "en": "abcdefghijklmnopqrstuvwxyz"}
@@ -144,6 +152,7 @@ const ARKADAS_PERDE := 1.2    # arkadaşın (papağan) sesi: aynı kayıt, daha 
 
 signal soylendi(anahtar: String)
 signal arkadas_konusuyor(acik: bool)
+signal sayildi(n: int)
 
 var oynatici: AudioStreamPlayer
 var pitir                      # pitir.gd kendini tanıtır
@@ -337,10 +346,13 @@ func harfle_baslayanlar(h: String) -> Array:
 	return KELIMELER.keys().filter(func(k): return KELIMELER[k][dil].begins_with(h))
 
 
-## Sayarak oynama: n. şeyi sayar (1-5). Hızlı gelen sayılar birbirini keser, hız sınırı yoktur.
+## Sayarak oynama: n. şeyi sayar (1-10); sayının rakamı da ekranda belirir (canlilik.gd, sayildi sinyali). Hızlı gelen sayılar birbirini keser, hız sınırı yoktur.
 ## İki dil seçiliyken sayı tek dilde söylenir; her yeni sayışta (n = 1) dil değişir.
 func say(n: int) -> void:
-	if n < 1 or n > SAYILAR.size() or Ayarlar.kelime_dili == "":
+	if n < 1 or n > SAYILAR.size():
+		return
+	sayildi.emit(n)
+	if Ayarlar.kelime_dili == "":
 		return
 	if pitir and (pitir.duraklatildi_mi or pitir.durum in [pitir.Durum.KAYDEDIYOR, pitir.Durum.BEKLIYOR, pitir.Durum.KONUSUYOR]):
 		return
