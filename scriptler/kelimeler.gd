@@ -136,6 +136,10 @@ const KELIMELER := {
 	# havaya göre giyinme
 	"bere": {"en": "beanie", "tr": "bere"},
 	"kar": {"en": "snow", "tr": "kar"},
+	# hayvan bakımı (bahçe)
+	"ac": {"en": "hungry", "tr": "aç"},
+	"tok": {"en": "full", "tr": "tok"},
+	"tuy": {"en": "feather", "tr": "tüy"},
 }
 const SAYILAR := ["bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on"]
 const YOL := "res://ses/kelime/%s/%s.ogg"

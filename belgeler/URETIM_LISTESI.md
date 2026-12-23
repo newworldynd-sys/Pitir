@@ -298,14 +298,14 @@ Hot. [short pause] Cold. [short pause] Full. [short pause] Empty. [short pause] 
 Sıcak. [short pause] Soğuk. [short pause] Dolu. [short pause] Boş. [short pause] Açık. [short pause] Kapalı. [short pause] Hızlı. [short pause] Yavaş. [short pause] Gündüz. [short pause] Gece. [short pause] Güneş. [short pause] Bulut. [short pause] Yağmur. [short pause] Salyangoz.
 ```
 
-**Sayı ve giyinme kelimeleri (7 yeni) — ÜRETİLECEK.** İlk beşi gelene kadar sayma beşte susar (rakam yine görünür) ve "kaç tane" sorusu beşi geçmez; son ikisi gelene kadar bere ve kar sessiz geçer. Sıra önemlidir. Yöntem aynı (Bella, v4, `[short pause]`, dil başına tek mp3), sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`.
+**Sayı, giyinme ve bakım kelimeleri (10 yeni)** — 23.12'de iki dilde üretildi ve oyunda (toplam 116 kelime); sıra Whisper ile doğrulandı. Aşağıdaki metin yeniden üretmek gerekirse diye duruyor. İngilizcede "tok" ile "dolu" aynı kelimedir (full), o yüzden İngilizce liste bir kısa. Sıra önemlidir. Yöntem aynı (Bella, v4, `[short pause]`, dil başına tek mp3), sonra `python araclar/kelime_uret.py bol en yeni_en.mp3 --eksik` ve `python araclar/kelime_uret.py bol tr yeni_tr.mp3 --eksik`.
 
 ```
-Six. [short pause] Seven. [short pause] Eight. [short pause] Nine. [short pause] Ten. [short pause] Beanie. [short pause] Snow.
+Six. [short pause] Seven. [short pause] Eight. [short pause] Nine. [short pause] Ten. [short pause] Beanie. [short pause] Snow. [short pause] Hungry. [short pause] Feather.
 ```
 
 ```
-Altı. [short pause] Yedi. [short pause] Sekiz. [short pause] Dokuz. [short pause] On. [short pause] Bere. [short pause] Kar.
+Altı. [short pause] Yedi. [short pause] Sekiz. [short pause] Dokuz. [short pause] On. [short pause] Bere. [short pause] Kar. [short pause] Aç. [short pause] Tok. [short pause] Tüy.
 ```
 
 **Hayvan sesleri (Sound Effects, 6 yeni)** — 22.12'de üretildi ve oyunda. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet, sonra `python araclar/kelime_uret.py efekt klasor/`. Ses yokken hayvana dokununca "pop" çalar.

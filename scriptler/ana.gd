@@ -174,13 +174,15 @@ func _ready() -> void:
 	sovale.ana = self
 	sovale.pitir = pitir
 	add_child(sovale)
-	for b in [["civciv", "res://scriptler/civciv.gd"], ["karahindiba", "res://scriptler/karahindiba.gd"]]:
+	for b in [["civciv", "res://scriptler/civciv.gd"], ["karahindiba", "res://scriptler/karahindiba.gd"], ["bakim", "res://scriptler/bakim.gd"]]:
 		var d: Node2D = load(b[1]).new()       # bahçenin kalıcı yuvası ve üflenen karahindibası
 		d.name = b[0].capitalize()
 		d.ana = self
 		d.pitir = pitir
 		if b[0] == "karahindiba":
 			d.bahce = bahce
+		if b[0] == "bakim":
+			d.civciv = bahce.get_node("Civciv")
 		bahce.add_child(d)
 	_menu_kur()
 	var canlilik := preload("res://scriptler/canlilik.gd").new()

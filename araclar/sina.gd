@@ -41,7 +41,7 @@ func _initialize() -> void:
 	print("Kelimeler")
 	var sessiz: Array = kelimeler.KELIMELER.keys().filter(func(a): return not kelimeler.sesi_var(a))
 	print("  bilgi  sesi bekleyen kelimeler: %s" % str(sessiz))
-	denetle(kelimeler.KELIMELER.size() - sessiz.size() >= 106, "en az 106 kelimenin sesi var")
+	denetle(kelimeler.KELIMELER.size() - sessiz.size() >= 116, "en az 116 kelimenin sesi var")
 	denetle(kelimeler.harfler().size() >= 26, "harf sesleri var")
 
 	print("Menü")
@@ -393,6 +393,41 @@ func _initialize() -> void:
 	denetle(gy.gerekenler(3).is_empty(), "güneşli günde öneri yok")
 	gok.mevsim_zorla = ""
 	gok.durum_zorla("")
+
+	print("Hayvan bakımı")
+	var bk = sahne.bahce.get_node("Bakim")
+	var bugun: String = Time.get_date_string_from_system()
+	od.veri["civciv"] = {"asama": 2, "gun": bugun, "yavru": 0, "yumurta": false}
+	civ2.gunu_isle(bugun)
+	od.veri["bakim"] = {}
+	bk.gunu_isle()
+	denetle(not bk.kaplar["yem"].visible, "civciv çıkmadan kaplar görünmüyor")
+	od.veri["civciv"] = {"asama": 4, "gun": bugun, "yavru": 2, "yumurta": false}
+	civ2.gunu_isle(bugun)
+	bk.gunu_isle()
+	if bk.hazir_mi():
+		denetle(bk.kaplar["yem"].visible and not bk.dolu["yem"] and not bk.tuy.visible, "tavukla birlikte boş kaplar geliyor, tüy yok")
+		sayac_yaz("bakim", 0)
+		var tavuk_yeri: Vector2 = civ2.govde.position
+		bk.kaba_dokun("yem")
+		await bekle(1.2)
+		denetle(bk.dolu["yem"] and civ2.govde.position.distance_to(tavuk_yeri) > 100.0, "yem kabı doluyor, tavuk kaba koşuyor")
+		await bekle(2.6)
+		denetle(civ2.govde.position.distance_to(tavuk_yeri) < 2.0 and not bk.mesgul, "yedikten sonra yerine dönüyor")
+		bk.kaba_dokun("yem")
+		bk.kaba_dokun("su")
+		await bekle(4.0)
+		denetle(bk.dolu["su"] and sayac("bakim") == 2, "dolu kap yeniden sayılmıyor, su da doluyor")
+		bk.gunu_isle("2999-01-01")
+		denetle(not bk.dolu["yem"] and not bk.dolu["su"] and bk.tuy_bekliyor and bk.tuy.visible, "ertesi gün kaplar boş, tüy bekliyor")
+		bk.tuyu_al()
+		bk.tuyu_al()
+		await bekle(1.0)
+		denetle(bk.tuy_sayisi == 1 and not bk.tuy.visible and bk.cit_tuyleri.size() == 1, "tüy bir kez alınıyor ve çite takılıyor")
+		bk.gunu_isle("2999-01-02")
+		denetle(not bk.tuy_bekliyor, "bakılmayan günün ertesinde tüy yok, başka bir şey de kaybolmuyor")
+	else:
+		print("  bilgi  bakım görselleri yok, akış sınanmadı")
 
 	od.veri = yedek
 	od.kaydet_simdi()

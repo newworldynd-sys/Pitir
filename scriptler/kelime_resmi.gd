@@ -15,7 +15,7 @@ const NESNE := {
 	"tavsan": "orman/tavsan", "sincap": "orman/sincap", "kus": "orman/kus", "kirpi": "orman/kirpi",
 	"baykus": "orman/baykus", "kurbaga": "orman/kurbaga", "agac": "agac/agac_5",
 	"balik": "plaj/balik", "yengec": "plaj/yengec", "deniz_yildizi": "plaj/deniz_yildizi", "kabuk": "plaj/kabuk",
-	"salyangoz": "zit/salyangoz",
+	"salyangoz": "zit/salyangoz", "tuy": "civciv/tuy",
 	"kova": "plaj/kova", "kum_kalesi": "plaj/kale", "marti": "plaj/marti", "hediye": "efektler/hediye",
 }
 ## Yalnız albümde: tek başına sorulunca karışır ama duyulduğu yerin hatırası olarak yeterlidir.
@@ -25,6 +25,7 @@ const ALBUM_EK := {
 	"tohum": "bahce/tohum", "kopuk": "efektler/kopuk", "ruzgar": "bahce/ruzgar_gulu", "su": "efektler/damla",
 	"can": "kozmetik/can_tasma", "oda_atolye": "ikonlar/oda_atolye", "oda_orman": "ikonlar/oda_orman", "oda_plaj": "ikonlar/oda_plaj",
 	"sicak": "zit/sicak", "soguk": "zit/soguk", "acik": "zit/kapi_acik", "kapali": "zit/kapi_kapali",
+	"ac": "civciv/civciv_ac", "tok": "civciv/civciv_tok",
 	"hizli": "orman/tavsan", "yavas": "zit/salyangoz", "bos": "mutfak/bardak",
 	"gunduz": "zit/gunduz", "gece": "zit/gece", "yagmur": "zit/yagmur",
 	"mutlu": "karakter/sevinc", "uzgun": "karakter/uzgun", "saskin": "karakter/sasirma", "uykulu": "karakter/uykulu",
@@ -40,7 +41,8 @@ const RENK := {
 const SAYI := ["bir", "iki", "uc", "dort", "bes"]
 ## Duygular: Pıtır'ın yüzleri (resimleri ALBUM_EK'te). "Bul bakalım"ın duygu turunda sorulur.
 ## Zıt anlamlı çiftler: "Düşün"ün zıt sorusunda iki resim yan yana durur, Pıtır birini söyler.
-const ZIT := [["sicak", "soguk"], ["dolu", "bos"], ["acik", "kapali"], ["hizli", "yavas"], ["gunduz", "gece"]]
+const ZIT := [["sicak", "soguk"], ["dolu", "bos"], ["acik", "kapali"], ["hizli", "yavas"], ["gunduz", "gece"],
+	["ac", "tok"]]
 const DUYGU := ["mutlu", "uzgun", "saskin", "uykulu", "kizgin"]
 const YILDIZ_YERI := [
 	[Vector2(0, 0)],

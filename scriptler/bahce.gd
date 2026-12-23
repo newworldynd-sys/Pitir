@@ -79,7 +79,7 @@ func _ready() -> void:
 
 func girildi() -> void:
 	acik = true
-	for ad in ["Civciv"]:
+	for ad in ["Civciv", "Bakim"]:
 		if has_node(ad):
 			get_node(ad).girildi()
 	kelebek_sayac = randf_range(3.0, 6.0)
