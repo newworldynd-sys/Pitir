@@ -73,6 +73,9 @@ var terazi                   # kaç tane daha (toplamaya giriş)
 var seksek                   # taşlara sırayla bas (sayı sırası)
 var balik                    # söylenen rakamı taşıyan balığı tut
 var yapboz                   # parçaları yerine sürükle
+var labirent                 # Pıtır'ı hedefe götür
+var ses_treni                # harfle başlayan resim vagona biner
+var sayi_boya                # rakama göre boya
 var ruya                     # uyurken günün kelimeleri
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
@@ -194,7 +197,13 @@ func _ready() -> void:
 	add_child(balik)
 	yapboz = preload("res://scriptler/yapboz.gd").new()
 	add_child(yapboz)
-	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, yaz, resim, muzik, soyle]
+	labirent = preload("res://scriptler/labirent.gd").new()
+	add_child(labirent)
+	ses_treni = preload("res://scriptler/tren.gd").new()
+	add_child(ses_treni)
+	sayi_boya = preload("res://scriptler/boya.gd").new()
+	add_child(sayi_boya)
+	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, labirent, ses_treni, sayi_boya, yaz, resim, muzik, soyle]
 	dukkan = preload("res://scriptler/dukkan.gd").new()
 	add_child(dukkan)
 	dukkan.alindi.connect(_dukkandan_alindi)

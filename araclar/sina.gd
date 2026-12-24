@@ -856,6 +856,95 @@ func _initialize() -> void:
 	denetle(sayac("yapboz") == 1, "üç resim bir set sayılıyor")
 	ypz.kapat()
 
+	print("Labirent")
+	var lbr = sahne.labirent
+	sayac_yaz("labirent", 0)
+	lbr.ac()
+	for t in lbr.set_turu:
+		for i in 60:
+			if not lbr.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			denetle(lbr.sutun == 4 and lbr.satir == 5 and lbr.gecit.size() == 19 and lbr.hedef != lbr.konum, "4×5 labirent, her kareye tek yol")
+			var lbr_duvar := Vector2i(-1, -1)
+			for lbr_yon in [Vector2i(1, 0), Vector2i(0, -1)]:
+				if not lbr.acik(lbr.konum, lbr.konum + lbr_yon):
+					lbr_duvar = lbr.konum + lbr_yon
+			var lbr_bas: Vector2i = lbr.konum
+			denetle(lbr_duvar == Vector2i(-1, -1) or (not lbr.git(lbr_duvar) and lbr.konum == lbr_bas), "duvardan geçilmiyor")
+		var lbr_once: int = lbr.tur_no
+		for lbr_h in lbr.yol():
+			lbr.git(lbr_h)
+		if t == 0:
+			denetle(lbr.konum == lbr.hedef and lbr.kilitli, "yolu izleyince hedefe varılıyor")
+		for i in 80:
+			if lbr.tur_no != lbr_once or sayac("labirent") == 1:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("labirent") == 1, "üç labirent bir set sayılıyor")
+	lbr.kapat()
+
+	print("İlk ses treni")
+	var trn = sahne.ses_treni
+	if trn.gizli_mi():
+		print("  bilgi  sesi hazır harf yok: tren sınanmadı")
+	else:
+		sayac_yaz("ses_treni", 0)
+		trn.ac()
+		for t in trn.set_turu:
+			for i in 80:
+				if not trn.kilitli:
+					break
+				await bekle(0.1)
+			if t == 0:
+				var trn_dil: String = kelimeler.harf_dili()
+				denetle(trn.kartlar.size() == 3 and kelimeler.KELIMELER[trn.cevap][trn_dil].begins_with(trn.harf), "üç resim, doğrusu harfle başlıyor")
+				denetle(trn.kartlar.filter(func(k): return kelimeler.KELIMELER[k.get_meta("ad")][trn_dil].begins_with(trn.harf)).size() == 1, "öbür resimler başka harfle başlıyor")
+				var trn_y = trn.kartlar.filter(func(k): return k.get_meta("ad") != trn.cevap)[0]
+				trn._secildi(trn_y)
+				denetle(trn_y.disabled and trn.tur_no == 0 and not trn.kilitli, "yanlış resim binmiyor")
+			var trn_once: int = trn.tur_no
+			trn._secildi(trn.kartlar.filter(func(k): return k.get_meta("ad") == trn.cevap)[0])
+			for i in 100:
+				if trn.tur_no != trn_once or sayac("ses_treni") == 1:
+					break
+				await bekle(0.1)
+		await bekle(0.5)
+		denetle(sayac("ses_treni") == 1, "beş vagon bir set sayılıyor")
+		trn.kapat()
+
+	print("Sayıyla boya")
+	var syb = sahne.sayi_boya
+	sayac_yaz("sayi_boya", 0)
+	syb.ac()
+	for t in syb.set_turu:
+		for i in 60:
+			if not syb.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			denetle(syb.kareler.size() == 25 and syb.boyalar.size() == 2 and syb.desen["ad"] == "kalp", "ilk resim kalp: 25 kare, iki boya")
+			denetle(not syb.boya(0) and syb.kalan == 25, "boya seçilmeden kare boyanmıyor")
+			syb._boya_secildi(syb.boyalar[0])
+			var syb_y: int = range(25).filter(func(i): return syb.kareler[i]["sayi"] != 1)[0]
+			denetle(not syb.boya(syb_y) and not syb.kareler[syb_y]["boyali"], "başka rakamlı kare boyanmıyor")
+		var syb_once: int = syb.tur_no
+		for syb_b in syb.boyalar:
+			syb._boya_secildi(syb_b)
+			for i in syb.kareler.size():
+				syb.boya(i, false)
+		if t == 0:
+			denetle(syb.kalan == 0 and syb.kilitli and syb.kareler.all(func(k): return k["boyali"]), "bütün kareler boyanınca resim bitiyor")
+		for i in 80:
+			if syb.tur_no != syb_once or sayac("sayi_boya") == 1:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("sayi_boya") == 1, "üç resim bir set sayılıyor")
+	syb.kapat()
+
 	print("Akıllı tekrar")
 	var ODz = root.get_node("OyunDurumu")
 	ODz.veri["zor"] = {}

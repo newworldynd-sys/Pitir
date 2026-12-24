@@ -19,7 +19,7 @@ const BASTA_ACIK := ["kasket", "papyon", "gozluk_yuvarlak"]
 const KAYIT_GECIKME := 2.0
 ## Dükkânın parası: bitirilen her etkinlik şu kadar yıldız kazandırır. Yıldız yalnız oynayarak kazanılır.
 const YILDIZ_KAZANCI := {
-	"bul": 3, "esle": 3, "dusun": 3, "ogret": 3, "duygu": 3, "paylas": 3, "soyle": 3, "yakala": 3, "eksik": 3, "terazi": 3, "balik": 3, "seksek": 2, "yapboz": 2, "golge": 2, "yaz": 2,
+	"bul": 3, "esle": 3, "dusun": 3, "ogret": 3, "duygu": 3, "paylas": 3, "soyle": 3, "yakala": 3, "eksik": 3, "terazi": 3, "balik": 3, "seksek": 2, "yapboz": 2, "labirent": 2, "ses_treni": 3, "sayi_boya": 2, "golge": 2, "yaz": 2,
 	"dis": 2, "hareket": 2, "ritim": 2, "resim": 1, "ezgi": 1, "rutin": 1, "bakim": 1, "giyin": 1,
 }
 const BASLANGIC_YILDIZI := 5
