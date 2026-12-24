@@ -348,6 +348,13 @@ EN: yes [short pause] no [short pause] share
 TR: evet [short pause] hayır [short pause] paylaş
 ```
 
+**Eksik ve terazi kelimeleri (2 yeni) — ÜRETİLECEK.** Gelene kadar oyun bu iki kelimede sessiz geçer. Yöntem aynı (Bella, v4, `[short pause]`); iki dil tek mp3'te gelebilir.
+
+```
+EN: missing [short pause] equal
+TR: eksik [short pause] eşit
+```
+
 **Baykuş ötüşü (`vuu.ogg`)** — 24.12'de kodla üretildi (`python araclar/tasit_sesi_uret.py`); kulakla dinlenmedi.
 
 **Taşıt sesleri (5)** — 23.12'de kodla üretildi (`python araclar/tasit_sesi_uret.py`) ve oyunda; kulakla dinlenmedi. Aşağıdaki promptlar ElevenLabs'te daha iyisini üretmek istenirse diye duruyor: aynı dosya adıyla `ses/efekt/` içine konması yeter. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet (tasit_araba.mp3 ...), sonra `python araclar/kelime_uret.py efekt klasor/`; yeni adlar için `EFEKT_AYAR` tablosuna satır eklenir.

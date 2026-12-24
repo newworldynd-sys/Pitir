@@ -163,6 +163,9 @@ const KELIMELER := {
 	"evet": {"en": "yes", "tr": "evet"},
 	"hayir": {"en": "no", "tr": "hayır"},
 	"paylas": {"en": "share", "tr": "paylaş"},
+	# hangisi eksik, terazi
+	"eksik": {"en": "missing", "tr": "eksik"},
+	"esit": {"en": "equal", "tr": "eşit"},
 }
 const SAYILAR := ["bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on"]
 const YOL := "res://ses/kelime/%s/%s.ogg"

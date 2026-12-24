@@ -67,6 +67,9 @@ var ogret                    # Pıtır'a öğret: evet / hayır
 var paylas                   # eşit paylaştırma
 var dukkan                   # yıldızla alışveriş
 var soyle                    # söyle, Pıtır tekrar etsin
+var yakala                   # düşenleri sepetle yakala
+var eksik                    # hangisi eksik (görsel hafıza)
+var terazi                   # kaç tane daha (toplamaya giriş)
 var ruya                     # uyurken günün kelimeleri
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
@@ -176,7 +179,13 @@ func _ready() -> void:
 	soyle = preload("res://scriptler/soyle.gd").new()
 	soyle.pitir = pitir
 	add_child(soyle)
-	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yaz, resim, muzik, soyle]
+	yakala = preload("res://scriptler/yakala.gd").new()
+	add_child(yakala)
+	eksik = preload("res://scriptler/eksik.gd").new()
+	add_child(eksik)
+	terazi = preload("res://scriptler/terazi.gd").new()
+	add_child(terazi)
+	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, yaz, resim, muzik, soyle]
 	dukkan = preload("res://scriptler/dukkan.gd").new()
 	add_child(dukkan)
 	dukkan.alindi.connect(_dukkandan_alindi)
@@ -230,6 +239,7 @@ func _ready() -> void:
 	egim = preload("res://scriptler/egim.gd").new()
 	egim.ana = self
 	egim.canlilik = canlilik
+	yakala.egim_dugumu = egim
 	add_child(egim)
 	dis.kok.visibility_changed.connect(_oyun_dugmeleri)
 	for panel in [ebeveyn, album, gardrop, dukkan] + oyunlar:

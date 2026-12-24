@@ -655,6 +655,106 @@ func _initialize() -> void:
 	pt.yanki_farki = eski_fark
 	pt.cikis_db = -80.0
 
+	print("Yakala")
+	var yk = sahne.yakala
+	sayac_yaz("yakala", 0)
+	sahne.egim.egim = 0.0             # önceki eğme sınamasından kalan eğim sepeti sürüklemesin
+	yk.ac()
+	for i in 80:
+		if not yk.kilitli:
+			break
+		await bekle(0.1)
+	denetle(yk.havuz.has(yk.hedef) and yk.havuz.size() == 3, "aranan şey düşenlerin arasında")
+	yk.set_process(false)              # düşüşü elle yönet
+	var yanlis_ad: String = yk.havuz.filter(func(a): return a != yk.hedef)[0]
+	yk._yakalandi(yk.dusur(yanlis_ad, 540.0))
+	denetle(yk.sayi == 0, "aranmayan şey sayılmıyor")
+	for i in yk.GEREKEN:
+		yk._yakalandi(yk.dusur(yk.hedef, 540.0))
+	denetle(yk.sayi == yk.GEREKEN and yk.sayac.text == "5" and yk.kilitli, "beş doğru yakalayınca tur bitiyor")
+	yk.set_process(true)
+	yk.hedef_x = 300.0
+	await bekle(0.6)
+	denetle(absf(yk.sepet.position.x - 300.0) < 20.0, "sepet parmağın gösterdiği yere gidiyor")
+	for i in 60:
+		if yk.tur_no == 1 and not yk.kilitli:
+			break
+		await bekle(0.1)
+	denetle(yk.tur_no == 1 and yk.sayi == 0, "sonraki tur sıfırdan başlıyor")
+	var d0 = yk.dusur(yk.hedef, 700.0)
+	yk.hedef_x = 700.0
+	yk.sepet_x = 700.0
+	for i in 60:
+		if yk.sayi == 1:
+			break
+		await bekle(0.1)
+	denetle(yk.sayi == 1, "düşen meyve sepete değince yakalanıyor")
+	yk.kapat()
+	denetle(yk.dusenler.is_empty() and not yk.acik_mi(), "kapanınca düşenler temizleniyor")
+
+	print("Hangisi eksik")
+	var ek = sahne.eksik
+	sayac_yaz("eksik", 4)
+	ek.ac()
+	for t in ek.set_turu:
+		for i in 120:
+			if not ek.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			denetle(ek.nesneler.size() == 5 and ek.nesneler.has(ek.eksik) and ek.kartlar.size() == 3, "beş nesne, biri eksik, üç seçenek")
+			denetle(ek.kartlar.filter(func(k): return k.get_meta("ad") == ek.eksik).size() == 1 and ek.kartlar.all(func(k): return k.get_meta("ad") == ek.eksik or not ek.nesneler.has(k.get_meta("ad"))), "çeldiriciler rafta olmayanlardan")
+			var ek_y = ek.kartlar.filter(func(k): return k.get_meta("ad") != ek.eksik)[0]
+			ek._secildi(ek_y)
+			await bekle(0.4)
+			denetle(ek_y.disabled and ek.tur_no == 0, "yanlış kart turu geçirmiyor")
+		var ek_once: int = ek.tur_no
+		ek._secildi(ek.kartlar.filter(func(k): return k.get_meta("ad") == ek.eksik)[0])
+		for i in 80:
+			if ek.tur_no != ek_once or sayac("eksik") == 5:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("eksik") == 5, "beş soru bir set sayılıyor")
+	ek.kapat()
+
+	print("Terazi")
+	var tz = sahne.terazi
+	sayac_yaz("terazi", 1)
+	tz.ac()
+	for t in tz.set_turu:
+		for i in 60:
+			if not tz.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			denetle(tz.sayilar[0] - tz.sayilar[1] == tz.cevap and tz.cevap >= 1 and tz.kol.rotation < -0.02, "sol kefe ağır, terazi sola eğik")
+			denetle(tz.kartlar.size() == 3 and tz.kartlar.filter(func(k): return int(k.get_meta("ad")) == tz.cevap).size() == 1, "üç rakam, biri doğru")
+			var tz_y = tz.kartlar.filter(func(k): return int(k.get_meta("ad")) != tz.cevap)[0]
+			var tz_sag: int = tz.sayilar[1]
+			tz._secildi(tz_y)
+			for i in 60:
+				if not tz.kilitli:
+					break
+				await bekle(0.1)
+			denetle(tz.sayilar[1] == tz_sag and tz_y.disabled and tz.tur_no == 0, "yanlış rakamda eklenenler geri alınıyor")
+		var tz_once: int = tz.tur_no
+		tz._secildi(tz.kartlar.filter(func(k): return int(k.get_meta("ad")) == tz.cevap)[0])
+		for i in 30:
+			if tz.sayilar[0] == tz.sayilar[1]:
+				break
+			await bekle(0.1)
+		if t == 0:
+			await bekle(1.0)
+			denetle(tz.sayilar[0] == tz.sayilar[1] and absf(tz.kol.rotation) < 0.02, "doğru rakamda kefeler eşit, terazi düz")
+		for i in 80:
+			if tz.tur_no != tz_once or sayac("terazi") == 2:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("terazi") == 2, "beş soru bir set sayılıyor")
+	tz.kapat()
+
 	print("Akıllı tekrar")
 	var ODz = root.get_node("OyunDurumu")
 	ODz.veri["zor"] = {}
