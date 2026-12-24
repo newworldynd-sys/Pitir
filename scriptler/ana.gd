@@ -70,6 +70,9 @@ var soyle                    # söyle, Pıtır tekrar etsin
 var yakala                   # düşenleri sepetle yakala
 var eksik                    # hangisi eksik (görsel hafıza)
 var terazi                   # kaç tane daha (toplamaya giriş)
+var seksek                   # taşlara sırayla bas (sayı sırası)
+var balik                    # söylenen rakamı taşıyan balığı tut
+var yapboz                   # parçaları yerine sürükle
 var ruya                     # uyurken günün kelimeleri
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
@@ -185,7 +188,13 @@ func _ready() -> void:
 	add_child(eksik)
 	terazi = preload("res://scriptler/terazi.gd").new()
 	add_child(terazi)
-	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, yaz, resim, muzik, soyle]
+	seksek = preload("res://scriptler/seksek.gd").new()
+	add_child(seksek)
+	balik = preload("res://scriptler/balik.gd").new()
+	add_child(balik)
+	yapboz = preload("res://scriptler/yapboz.gd").new()
+	add_child(yapboz)
+	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, yaz, resim, muzik, soyle]
 	dukkan = preload("res://scriptler/dukkan.gd").new()
 	add_child(dukkan)
 	dukkan.alindi.connect(_dukkandan_alindi)

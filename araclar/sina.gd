@@ -755,6 +755,107 @@ func _initialize() -> void:
 	denetle(sayac("terazi") == 2, "beş soru bir set sayılıyor")
 	tz.kapat()
 
+	print("Seksek")
+	var sek = sahne.seksek
+	sayac_yaz("seksek", 0)
+	sek.ac()
+	for t in sek.set_turu:
+		for i in 60:
+			if not sek.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			denetle(sek.taslar.size() == 5 and sek.dizi == [1, 2, 3, 4, 5], "beş taş, birden beşe")
+			sek._secildi(sek.tas(3))
+			denetle(sek.siradaki == 0 and not sek.tas(3).disabled, "sırası gelmeyen taş sayılmıyor")
+		var sek_once: int = sek.tur_no
+		for n in sek.dizi.duplicate():
+			sek._secildi(sek.tas(n))
+		if t == 0:
+			denetle(sek.kilitli and sek.taslar.all(func(k): return k.disabled), "sırayla basınca tur bitiyor")
+		for i in 80:
+			if sek.tur_no != sek_once or sayac("seksek") == 1:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("seksek") == 1, "üç tur bir set sayılıyor")
+	for i in 60:
+		if not sek.kilitli and sek.tur_no == 0:
+			break
+		await bekle(0.1)
+	sek.tur_no = sek.set_turu - 1
+	sek._tur_basla()
+	for i in 60:
+		if not sek.kilitli:
+			break
+		await bekle(0.1)
+	denetle(sek.geri and sek.dizi == [5, 4, 3, 2, 1], "ilk setten sonra son tur geriye sayılıyor")
+	sek.kapat()
+
+	print("Balık tut")
+	var blk = sahne.balik
+	sayac_yaz("balik", 0)
+	blk.ac()
+	for t in blk.set_turu:
+		for i in 80:
+			if not blk.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			denetle(blk.baliklar.size() == 3 and blk.balik(blk.hedef) != null and blk.hedef <= 5, "üç balık, biri aranan rakamı taşıyor")
+			denetle(blk.balon.get_child_count() == blk.hedef, "balonda sayı kadar yıldız")
+			var blk_y = blk.baliklar.filter(func(b): return int(b["dugum"].get_meta("ad")) != blk.hedef)[0]["dugum"]
+			var blk_x: float = blk.balik(blk.hedef).position.x
+			await bekle(0.3)
+			denetle(not is_equal_approx(blk.balik(blk.hedef).position.x, blk_x), "balıklar yüzüyor")
+			blk._secildi(blk_y)
+			denetle(blk_y.disabled and blk.tur_no == 0 and not blk.kilitli, "yanlış balık kaçıyor, tur sürüyor")
+		var blk_once: int = blk.tur_no
+		blk._secildi(blk.balik(blk.hedef))
+		for i in 80:
+			if blk.tur_no != blk_once or sayac("balik") == 1:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("balik") == 1, "beş balık bir set sayılıyor")
+	blk.kapat()
+	denetle(blk.baliklar.is_empty(), "kapanınca balıklar temizleniyor")
+
+	print("Yapboz")
+	var ypz = sahne.yapboz
+	sayac_yaz("yapboz", 0)
+	ypz.ac()
+	for t in ypz.set_turu:
+		for i in 80:
+			if not ypz.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			denetle(ypz.parcalar.size() == 4 and ypz.parcalar.all(func(p): return p.position.y > 1100.0), "dört parça tepside")
+			var ypz_p = ypz.parcalar[0]
+			ypz_p.position = ypz.yuva_yeri(3) + Vector2(10, 10)
+			ypz.birak(ypz_p)
+			await bekle(0.5)
+			denetle(not ypz_p.get_meta("oturdu") and ypz_p.position.distance_to(ypz_p.get_meta("ev")) < 2.0, "yanlış yuvaya bırakılan parça tepsiye dönüyor")
+			ypz_p.position = ypz.yuva_yeri(0) + Vector2(40, -30)
+			ypz.birak(ypz_p)
+			await bekle(0.3)
+			denetle(ypz_p.get_meta("oturdu") and ypz_p.position.distance_to(ypz.yuva_yeri(0)) < 2.0 and ypz.oturan == 1, "yuvasına yaklaşan parça oturuyor")
+		var ypz_once: int = ypz.tur_no
+		for p in ypz.parcalar:
+			if not p.get_meta("oturdu"):
+				p.position = ypz.yuva_yeri(p.get_meta("yuva"))
+				ypz.birak(p)
+		if t == 0:
+			denetle(ypz.kilitli and ypz.oturan == 4, "bütün parçalar oturunca resim tamamlanıyor")
+		for i in 80:
+			if ypz.tur_no != ypz_once or sayac("yapboz") == 1:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("yapboz") == 1, "üç resim bir set sayılıyor")
+	ypz.kapat()
+
 	print("Akıllı tekrar")
 	var ODz = root.get_node("OyunDurumu")
 	ODz.veri["zor"] = {}
