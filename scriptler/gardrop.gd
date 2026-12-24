@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Gardrop: odada, Pıtır'ın önünde açılan alt panel. Dokun = giy, tekrar dokun = çıkar.
 ## Yalnızca açılmış kozmetikler görünür; kilit, soru işareti, sayı ya da fiyat yoktur (GDD D03).
+## Kozmetikler oynayarak (hediye) ya da dükkândan yıldızla alınarak açılır; fiyat yalnız dükkânda görünür.
 ## Yeni bir kozmetik açılınca kısa bir hediye animasyonu da buradan oynar.
 
 signal acildi
@@ -24,6 +25,7 @@ var hediye_oynuyor := false
 const KELIME := {
 	"gozluk_yuvarlak": "gozluk", "gozluk_yildiz": "gozluk", "atki": "atki", "papyon": "papyon",
 	"tac": "tac", "kis_beresi": "bere", "kurbaga_sapka": "kurbaga", "can_tasma": "can",
+	"gozluk_gunes": "gozluk", "gozluk_kalp": "gozluk",
 }
 
 

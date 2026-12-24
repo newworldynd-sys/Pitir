@@ -65,6 +65,7 @@ var dusun                    # farklı olan, örüntü, kaç tane
 var duygu                    # iyi gel: Pıtır'ın derdine çare
 var ogret                    # Pıtır'a öğret: evet / hayır
 var paylas                   # eşit paylaştırma
+var dukkan                   # yıldızla alışveriş
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
 var gok                      # pencerelerde ve açık havada gece, gündüz, yağmur (gok.gd)
@@ -171,6 +172,15 @@ func _ready() -> void:
 	paylas = preload("res://scriptler/paylas.gd").new()
 	add_child(paylas)
 	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yaz, resim, muzik]
+	dukkan = preload("res://scriptler/dukkan.gd").new()
+	add_child(dukkan)
+	dukkan.alindi.connect(_dukkandan_alindi)
+	var sus := Node2D.new()                    # dükkândan alınan oda süsleri
+	sus.name = "Sus"
+	sus.position = -SAHNE / 2.0
+	sus.set_script(preload("res://scriptler/sus.gd"))
+	yatak_odasi.add_child(sus)
+	yatak_odasi.move_child(sus, 0)
 	gun_dugumu = preload("res://scriptler/gun.gd").new()
 	gun_dugumu.ana = self
 	add_child(gun_dugumu)
@@ -211,7 +221,7 @@ func _ready() -> void:
 	egim.canlilik = canlilik
 	add_child(egim)
 	dis.kok.visibility_changed.connect(_oyun_dugmeleri)
-	for panel in [ebeveyn, album, gardrop] + oyunlar:
+	for panel in [ebeveyn, album, gardrop, dukkan] + oyunlar:
 		panel.acildi.connect(_panel_degisti)
 		panel.kapandi.connect(_panel_degisti)
 	Ayarlar.degisti.connect(_ayarlar_degisti)
@@ -235,7 +245,7 @@ func _ready() -> void:
 func _yerlesim() -> void:
 	var g: Vector2 = get_viewport().get_visible_rect().size
 	kayma = ((g - SAHNE) / 2.0).max(Vector2.ZERO)
-	for k in [ui, gardrop, dis, album, ebeveyn, arkadas] + oyunlar:
+	for k in [ui, gardrop, dis, album, dukkan, ebeveyn, arkadas] + oyunlar:
 		k.offset = kayma
 	yan_perde[0].size = Vector2(kayma.x, g.y)
 	yan_perde[1].position.x = kayma.x + SAHNE.x
@@ -268,6 +278,7 @@ func _bantlari_kur() -> void:
 	ebeveyn.perde.position = -TASMA
 	ebeveyn.perde.size = SAHNE + TASMA * 2.0
 	_dolgu(album, album.perde, album.perde.color)
+	_dolgu(dukkan, dukkan.perde, dukkan.perde.color)
 	_dolgu(dis, dis.kok, Color(0.99, 0.61, 0.34))
 
 
@@ -292,7 +303,7 @@ func _dunya_ui(p: Vector2) -> Vector2:
 
 
 func _panel_degisti() -> void:
-	pitir.dinleme_engeli = ebeveyn.acik_mi() or album.acik_mi() or gardrop.acik_mi() or _oyun_acik()
+	pitir.dinleme_engeli = ebeveyn.acik_mi() or album.acik_mi() or gardrop.acik_mi() or dukkan.acik_mi() or _oyun_acik()
 	if not gecis:
 		_oda_arayuzu()
 
@@ -392,12 +403,20 @@ func bahce_mevsimi(mevsim: String) -> void:
 
 
 func _yuruyebilir() -> bool:
-	return not (gecis or gardrop.acik_mi() or album.acik_mi() or banyo.iceride or mutfak.mesgul or mutfak.teklif != null \
+	return not (gecis or gardrop.acik_mi() or album.acik_mi() or dukkan.acik_mi() or banyo.iceride or mutfak.mesgul or mutfak.teklif != null \
 		or bahce.top_durum != "yerde")
 
 
 func _gecis_suresi(oda_farki: int) -> float:
 	return GECIS_SURE + 0.45 * (oda_farki - 1)
+
+
+## Dükkândan alınan giysiyi Pıtır hemen giyer.
+func _dukkandan_alindi(raf: String, ad: String) -> void:
+	if raf == "giysi" and pitir.KOZMETIK.has(ad):
+		var yuva: String = pitir.KOZMETIK[ad][0]
+		OyunDurumu.giy(yuva, ad)
+		pitir.kozmetik_degisti(yuva, true)
 
 
 func _oyun_acik() -> bool:
@@ -459,8 +478,9 @@ func _menu_degistir() -> void:
 ## Menü ve oyun düğmeleri: uyku, geçiş ve açık panel sırasında görünmez.
 func _oyun_dugmeleri() -> void:
 	var g: bool = pitir.durum != pitir.Durum.UYKU and not gecis and not _oyun_acik() \
-		and not album.acik_mi() and not ebeveyn.acik_mi() and not dis.acik_mi()
+		and not album.acik_mi() and not ebeveyn.acik_mi() and not dis.acik_mi() and not dukkan.acik_mi()
 	menu_dugme.visible = g
+	dukkan.dugme.visible = g
 	for o in oyunlar:
 		o.dugme.visible = g and menu_acik
 

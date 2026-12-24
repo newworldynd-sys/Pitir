@@ -7,6 +7,8 @@ extends Node
 signal degisti
 signal sifirlandi
 signal kozmetik_acildi(ad: String)
+signal yildiz_degisti(n: int)
+signal sus_alindi(ad: String)
 
 const YOL := "user://kayit.json"
 const YEDEK := "user://kayit.yedek.json"      # bir önceki geçerli kayıt
@@ -15,6 +17,12 @@ const BOZUK := "user://kayit.bozuk.json"      # okunamayan kayıt silinmez, kena
 const SURUM := 2
 const BASTA_ACIK := ["kasket", "papyon", "gozluk_yuvarlak"]
 const KAYIT_GECIKME := 2.0
+## Dükkânın parası: bitirilen her etkinlik şu kadar yıldız kazandırır. Yıldız yalnız oynayarak kazanılır.
+const YILDIZ_KAZANCI := {
+	"bul": 3, "esle": 3, "dusun": 3, "ogret": 3, "duygu": 3, "paylas": 3, "golge": 2, "yaz": 2,
+	"dis": 2, "hareket": 2, "ritim": 2, "resim": 1, "ezgi": 1, "rutin": 1, "bakim": 1, "giyin": 1,
+}
+const BASLANGIC_YILDIZI := 5
 
 var veri := {}
 var _kayit_bekliyor := false
@@ -125,7 +133,16 @@ func uretim_ekle(kayit: Dictionary) -> void:
 
 
 ## Duyulan kelime albüme çıkartma olur (ilk duyuluş sırasıyla).
+## Ayrıca o günün listesine girer (ebeveyn ekranındaki "Bugün" kartı).
 func kelime_duyuldu(anahtar: String) -> void:
+	var gun := Time.get_date_string_from_system()
+	var b: Dictionary = veri.get("bugun", {})
+	if b.get("gun", "") != gun:
+		b = {"gun": gun, "kelimeler": []}
+	if not b["kelimeler"].has(anahtar):
+		b["kelimeler"].append(anahtar)
+		veri["bugun"] = b
+		kaydet()
 	var l: Array = veri.get("kelimeler", [])
 	if l.has(anahtar):
 		return
@@ -139,6 +156,39 @@ func etkinlik_say(ad: String) -> void:
 	e[ad] = int(e.get(ad, 0)) + 1
 	veri["etkinlik"] = e
 	kaydet()
+	if YILDIZ_KAZANCI.has(ad):
+		yildiz_ekle(YILDIZ_KAZANCI[ad])
+
+
+func yildiz() -> int:
+	return int(veri.get("yildiz", BASLANGIC_YILDIZI))
+
+
+func yildiz_ekle(n: int) -> void:
+	veri["yildiz"] = yildiz() + n
+	kaydet()
+	yildiz_degisti.emit(yildiz())
+
+
+## Yetiyorsa düşer ve true döner.
+func yildiz_harca(n: int) -> bool:
+	if yildiz() < n:
+		return false
+	veri["yildiz"] = yildiz() - n
+	kaydet()
+	yildiz_degisti.emit(yildiz())
+	return true
+
+
+## Dükkândan alınan oda süsü (sus.gd odaya koyar).
+func sus_al(ad: String) -> void:
+	var l: Array = veri.get("susler", [])
+	if ad in l:
+		return
+	l.append(ad)
+	veri["susler"] = l
+	kaydet()
+	sus_alindi.emit(ad)
 
 
 ## Gecikmeli kayıt: art arda değişiklikler tek yazıma toplanır.

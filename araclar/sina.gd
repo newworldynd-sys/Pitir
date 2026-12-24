@@ -655,6 +655,75 @@ func _initialize() -> void:
 	pt.yanki_farki = eski_fark
 	pt.cikis_db = -80.0
 
+	print("Dükkân")
+	var dk = sahne.dukkan
+	var ODd = root.get_node("OyunDurumu")
+	ODd.veri["yildiz"] = 0
+	ODd.veri["susler"] = []
+	ODd.veri["kozmetik_acik"] = ["kasket", "papyon", "gozluk_yuvarlak"]
+	sayac_yaz("bul", 0)
+	ODd.etkinlik_say("bul")
+	denetle(ODd.yildiz() == 3 and dk.rozet.text == "3", "set bitince yıldız kazanılıyor, düğmede yazıyor")
+	ODd.etkinlik_say("top")
+	denetle(ODd.yildiz() == 3, "listede olmayan etkinlik yıldız vermiyor")
+	denetle(dk.hazir("giysi").size() >= 4 and dk.hazir("sus").size() >= 3, "iki rafta da eşya var (%d giysi, %d süs)" % [dk.hazir("giysi").size(), dk.hazir("sus").size()])
+	denetle(dk.RAFLAR["giysi"].all(func(e): return sahne.pitir.KOZMETIK.has(e[0])) and dk.RAFLAR["sus"].all(func(e): return load("res://scriptler/sus.gd").YERLER.has(e[0])), "her eşyanın giyileceği ya da konacağı yer tanımlı")
+	dk.ac()
+	await bekle(0.6)
+	denetle(dk.acik_mi() and not sahne.menu_dugme.visible and dk.kartlar.size() == dk.hazir("giysi").size(), "dükkân açılıyor, giysi rafı dolu")
+	var pahali = dk.kartlar.filter(func(k): return k.get_meta("fiyat") > 3)[0]
+	dk._dokunuldu(pahali)
+	await bekle(0.8)
+	denetle(ODd.yildiz() == 3 and not dk.alinmis("giysi", pahali.get_meta("ad")) and pahali.modulate.a < 0.9, "yıldız yetmeyince alınmıyor, kart soluk")
+	ODd.yildiz_ekle(20)
+	await bekle(0.2)
+	denetle(pahali.modulate.a > 0.9, "yıldız yetince kart canlanıyor")
+	var alinan: String = pahali.get_meta("ad")
+	var fiyat: int = pahali.get_meta("fiyat")
+	dk._dokunuldu(pahali)
+	await bekle(1.6)
+	denetle(ODd.yildiz() == 23 - fiyat and dk.alinmis("giysi", alinan), "alınca yıldız düşüyor, eşya açılıyor")
+	denetle(ODd.giyilen(sahne.pitir.KOZMETIK[alinan][0]) == alinan, "Pıtır aldığı giysiyi hemen giyiyor")
+	dk._dokunuldu(pahali)
+	await bekle(0.3)
+	denetle(ODd.yildiz() == 23 - fiyat, "alınmış eşya ikinci kez satılmıyor")
+	dk.raf_sec("sus")
+	await bekle(0.5)
+	var once_y: int = ODd.yildiz()
+	var sk = dk.kartlar[0]
+	dk._dokunuldu(sk)
+	await bekle(1.6)
+	denetle(ODd.veri["susler"].has(sk.get_meta("ad")) and ODd.yildiz() == once_y - sk.get_meta("fiyat"), "oda süsü alınıyor")
+	denetle(sahne.yatak_odasi.get_node("Sus").get_child_count() >= 1, "alınan süs yatak odasında duruyor")
+	dk.kapat()
+	await bekle(4.0)                   # gardrobun hediye animasyonu bitsin
+	denetle(not dk.acik_mi() and dk.dugme.visible and sahne.menu_dugme.visible, "dükkân kapanıyor")
+
+	print("Bugün kartı")
+	var eb = sahne.ebeveyn
+	var OD = root.get_node("OyunDurumu")
+	OD.veri["bugun"] = {}
+	var bos: Dictionary = eb.gun_karti()
+	denetle(bos["adet"] == 0 and bos["kelimeler"].is_empty() and bos["oneri"].contains("henüz"), "kelime duyulmadıysa kart bunu söylüyor")
+	OD.veri["bugun"] = {"gun": "2000-01-01", "kelimeler": ["elma"]}
+	denetle(eb.gun_karti()["adet"] == 0, "dünün kelimeleri bugüne sayılmıyor")
+	for a in ["kirmizi", "elma", "kirmizi", "bes", "uzgun", "top", "muz", "ay"]:
+		OD.kelime_duyuldu(a)
+	var kart: Dictionary = eb.gun_karti()
+	denetle(kart["adet"] == 7, "bugünün kelimeleri bir kez sayılıyor (%d)" % kart["adet"])
+	denetle(kart["kelimeler"].size() == 6 and kart["kelimeler"][0] == ["ay", "moon"], "son altı kelime iki dilde, en yenisi üstte")
+	denetle(kart["oneri"].length() > 20 and not kart["oneri"].contains("henüz"), "evde denenecek bir öneri var")
+	print("  bilgi  öneri: %s" % kart["oneri"])
+	eb._gun_doldur()
+	eb.gun_panel.visible = true
+	await bekle(0.3)
+	denetle(eb.gun_kutu.get_child_count() >= 8 and eb.gun_panel.size.y < 1500.0, "kart ekrana sığıyor (%d px)" % int(eb.gun_panel.size.y))
+	eb._ayarlari_ac()
+	denetle(eb.ayar_panel.visible and not eb.gun_panel.visible, "karttan ayarlara geçiliyor")
+	eb.perde.visible = true
+	eb._hepsini_kapat()
+	denetle(not eb.gun_panel.visible and not eb.ayar_panel.visible, "kapatınca ikisi de gizleniyor")
+
 	print("Ebeveyn ayarları")
 	var ay = root.get_node("Ayarlar")
 	var KH = load("res://scriptler/karahindiba.gd")

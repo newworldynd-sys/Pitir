@@ -25,6 +25,8 @@ var basili_sure := -1.0
 var perde: ColorRect
 var kapi_panel: PanelContainer
 var ayar_panel: PanelContainer
+var gun_panel: PanelContainer           # kapıdan geçince ilk görünen "Bugün" kartı
+var gun_kutu: VBoxContainer
 var soru_etiket: Label
 var giris_etiket: Label
 var hedef := ""
@@ -43,6 +45,7 @@ func _ready() -> void:
 	_perde_kur()
 	_kapi_kur()
 	_ayar_kur()
+	_gun_kur()
 	_hepsini_kapat()
 
 
@@ -282,10 +285,8 @@ func _tus(t: String) -> void:
 	if giris.length() == 2:
 		if giris == hedef:
 			kapi_panel.visible = false
-			ayar_panel.visible = true
-			sure_etiket.text = "Bugün %d dakika oynandı. Süre dolunca Pıtır uyur, ertesi gün yeniden uyanır. Süreyi uzatırsanız hemen uyandırılabilir." % bugun_dk.call()
-			sifirla_onay = false
-			sifirla_dugme.text = "İlerlemeyi sıfırla"
+			_gun_doldur()
+			gun_panel.visible = true
 		else:
 			var tw := create_tween()
 			for i in 4:
@@ -297,6 +298,90 @@ func _tus(t: String) -> void:
 				_hepsini_kapat()
 				return
 			_yeni_soru()
+
+
+# ---------------------------------------------------------------------
+# "Bugün" kartı: çocuğun bugün duyduğu kelimeler ve evde denenecek bir öneri.
+# Öğrenilen ekrandan eve taşınsın diye; kapıdan geçen ebeveyn önce bunu görür.
+# ---------------------------------------------------------------------
+
+func _gun_kur() -> void:
+	gun_panel = _panel(880)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 26)
+	gun_panel.add_child(v)
+	v.add_child(_etiket("Bugün", 56))
+	gun_kutu = VBoxContainer.new()
+	gun_kutu.add_theme_constant_override("separation", 18)
+	v.add_child(gun_kutu)
+	var ayarlar := _dugme("Ayarlar")
+	ayarlar.pressed.connect(_ayarlari_ac)
+	v.add_child(ayarlar)
+	var kapat := _dugme("Kapat")
+	kapat.pressed.connect(_hepsini_kapat)
+	v.add_child(kapat)
+
+
+func _gun_doldur() -> void:
+	for c in gun_kutu.get_children():
+		c.queue_free()
+	var k := gun_karti()
+	gun_kutu.add_child(_etiket("%d dakika oynadı, %d kelime duydu." % [bugun_dk.call(), k["adet"]], 36))
+	for cift in k["kelimeler"]:
+		gun_kutu.add_child(_etiket("%s  –  %s" % cift, 44))
+	if k["adet"] > k["kelimeler"].size():
+		gun_kutu.add_child(_etiket("... ve %d kelime daha (hepsi albümde)." % (k["adet"] - k["kelimeler"].size()), 30))
+	var oneri := _etiket("Birlikte deneyin: " + k["oneri"], 38)
+	oneri.add_theme_color_override("font_color", Color(0.1, 0.38, 0.2))
+	gun_kutu.add_child(oneri)
+
+
+func _ayarlari_ac() -> void:
+	gun_panel.visible = false
+	ayar_panel.visible = true
+	sure_etiket.text = "Bugün %d dakika oynandı. Süre dolunca Pıtır uyur, ertesi gün yeniden uyanır. Süreyi uzatırsanız hemen uyandırılabilir." % bugun_dk.call()
+	sifirla_onay = false
+	sifirla_dugme.text = "İlerlemeyi sıfırla"
+
+
+## {"adet": bugün duyulan kelime sayısı, "kelimeler": son altısı [tr, en], "oneri": evde denenecek şey}
+func gun_karti() -> Dictionary:
+	var b: Dictionary = OyunDurumu.veri.get("bugun", {})
+	var l: Array = b.get("kelimeler", []) if b.get("gun", "") == Time.get_date_string_from_system() else []
+	l = l.filter(func(a): return Kelimeler.KELIMELER.has(a))
+	var son: Array = l.slice(maxi(0, l.size() - 6))
+	son.reverse()
+	return {"adet": l.size(), "oneri": _oneri(l),
+		"kelimeler": son.map(func(a): return [Kelimeler.KELIMELER[a]["tr"], Kelimeler.KELIMELER[a]["en"]])}
+
+
+## Bugünün kelimelerinden biriyle ekransız bir etkinlik. Hangi türden başlanacağı günden güne değişir.
+func _oneri(l: Array) -> String:
+	if l.is_empty():
+		return "Bugün henüz kelime duymadı. Birlikte bir odayı gezin; Pıtır dokunulan her şeyin adını söyler."
+	var R := preload("res://scriptler/kelime_resmi.gd")
+	var turler := ["renk", "sayi", "duygu", "nesne"]
+	var kayma: int = Time.get_date_dict_from_system()["day"] % turler.size()
+	for i in turler.size():
+		var tur: String = turler[(i + kayma) % turler.size()]
+		for j in range(l.size() - 1, -1, -1):             # en son duyulandan geriye
+			var a: String = l[j]
+			var tr: String = Kelimeler.KELIMELER[a]["tr"]
+			var en: String = Kelimeler.KELIMELER[a]["en"]
+			match tur:
+				"renk":
+					if R.RENK.has(a):
+						return "Evde %s (%s) bir şey bulup getirmesini isteyin." % [tr, en]
+				"sayi":
+					if Kelimeler.SAYILAR.find(a) >= 1:
+						return "Birlikte %s (%s) tane şey sayın: kaşık, çorap, oyuncak." % [tr, en]
+				"duygu":
+					if R.DUYGU.has(a):
+						return "Ona en son ne zaman %s (%s) olduğunu sorun; siz de bir örnek verin." % [tr, en]
+				"nesne":
+					if R.NESNE.has(a):
+						return "Evde ya da bir kitapta birlikte %s arayın; İngilizcesini sorun: %s." % [tr, en]
+	return "Bugün duyduğu kelimelerden birini sorun: %s İngilizce nasıl söylenir? (%s)" % [Kelimeler.KELIMELER[l[-1]]["tr"], Kelimeler.KELIMELER[l[-1]]["en"]]
 
 
 func _sifirla() -> void:
@@ -314,6 +399,7 @@ func _hepsini_kapat() -> void:
 	perde.visible = false
 	kapi_panel.visible = false
 	ayar_panel.visible = false
+	gun_panel.visible = false
 	if acikti:
 		kapandi.emit()
 

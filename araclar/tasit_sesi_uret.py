@@ -1,8 +1,8 @@
-"""Taşıt sesleri: korna, düdük, vınlama. Bütün sesler kodla üretilir (örnek ses yok), müzik gibi.
+"""Taşıt sesleri (korna, düdük, vınlama) ve baykuş ötüşü. Bütün sesler kodla üretilir (örnek ses yok), müzik gibi.
 
     python araclar/tasit_sesi_uret.py            (proje klasöründe; gerekenler: numpy, scipy, ffmpeg)
 
-ses/efekt/tasit_araba.ogg, tasit_otobus.ogg, tasit_tren.ogg, tasit_ucak.ogg, tasit_gemi.ogg yazılır.
+ses/efekt/tasit_araba.ogg, tasit_otobus.ogg, tasit_tren.ogg, tasit_ucak.ogg, tasit_gemi.ogg ve vuu.ogg (baykuş) yazılır.
 Oyuncak gibi yumuşak tutuldu: sert korna ya da gerçek motor sesi küçük çocuğu ürkütür.
 """
 import subprocess
@@ -81,9 +81,21 @@ def gemi():
     return korna([146.83, 220.0], 0.75, 0.25, 0.002)
 
 
-def yaz(ad, s):
+def baykus():
+    # "hu ... hu-huu": üç yumuşak, hafif alçalan ötüş; üst sesi az, biraz nefesli
+    def otus(sure, f0):
+        n = int(sure * HZ)
+        t = np.arange(n) / HZ
+        f = f0 * (1.0 - 0.07 * t / sure) * (1 + 0.006 * np.sin(2 * np.pi * 6 * t))
+        faz = 2 * np.pi * np.cumsum(f) / HZ
+        s = np.sin(faz) + 0.12 * np.sin(2 * faz)
+        return (s + 0.05 * gurultu(sure, 300, 900)[:n]) * zarf(n, 0.05, sure * 0.45)
+    return np.concatenate([otus(0.22, 392.0), sessizlik(0.16), otus(0.16, 392.0), sessizlik(0.05), otus(0.5, 370.0)])
+
+
+def yaz(ad, s, yol=None):
     s = s / np.max(np.abs(s)) * 0.36          # öteki efektlerle aynı tepe seviyesi; süren ses daha yüksek duyulur
-    yol = "ses/efekt/tasit_%s.ogg" % ad
+    yol = yol or "ses/efekt/tasit_%s.ogg" % ad
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(HZ), "-ac", "1", "-i", "-",
                     "-c:a", "libvorbis", "-q:a", "4", yol], input=s.astype(np.float32).tobytes(), check=True)
     print("%-22s %.2f sn" % (yol, len(s) / HZ))
@@ -92,3 +104,4 @@ def yaz(ad, s):
 if __name__ == "__main__":
     for ad, fn in (("araba", araba), ("otobus", otobus), ("tren", tren), ("ucak", ucak), ("gemi", gemi)):
         yaz(ad, fn())
+    yaz("baykus", baykus(), "ses/efekt/vuu.ogg")

@@ -108,6 +108,8 @@ const KOZMETIK := {
 	"kasket": ["sapka", 0.68], "davulcu_sapkasi": ["sapka", 0.68], "asci_sapkasi": ["sapka", 0.68],
 	"cicek_taci": ["sapka", 0.68], "tac": ["sapka", 0.68], "kurbaga_sapka": ["sapka", 0.68], "kis_beresi": ["sapka", 0.68],
 	"yagmur_sapkasi": ["sapka", 0.68],
+	"korsan_sapkasi": ["sapka", 0.68], "sihirbaz_sapkasi": ["sapka", 0.68], "parti_kulahi": ["sapka", 0.68],
+	"gozluk_gunes": ["gozluk", 0.98], "gozluk_kalp": ["gozluk", 0.98], "madalya": ["boyun", 0.5],
 	"gozluk_yuvarlak": ["gozluk", 0.98], "gozluk_yildiz": ["gozluk", 0.98],
 	"papyon": ["boyun", 0.42], "atki": ["boyun", 0.62], "can_tasma": ["boyun", 0.5],
 }
