@@ -159,6 +159,10 @@ const KELIMELER := {
 	"isik": {"en": "light", "tr": "ışık"},
 	"nefes": {"en": "breathe", "tr": "nefes"},
 	"yatak": {"en": "bed", "tr": "yatak"},
+	# Pıtır'a öğret, paylaş
+	"evet": {"en": "yes", "tr": "evet"},
+	"hayir": {"en": "no", "tr": "hayır"},
+	"paylas": {"en": "share", "tr": "paylaş"},
 }
 const SAYILAR := ["bir", "iki", "uc", "dort", "bes", "alti", "yedi", "sekiz", "dokuz", "on"]
 const YOL := "res://ses/kelime/%s/%s.ogg"

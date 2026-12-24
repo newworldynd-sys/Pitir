@@ -63,6 +63,8 @@ var muzik                    # ksilofon
 var yaz                      # harf ve rakam yazma
 var dusun                    # farklı olan, örüntü, kaç tane
 var duygu                    # iyi gel: Pıtır'ın derdine çare
+var ogret                    # Pıtır'a öğret: evet / hayır
+var paylas                   # eşit paylaştırma
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
 var gok                      # pencerelerde ve açık havada gece, gündüz, yağmur (gok.gd)
@@ -164,7 +166,11 @@ func _ready() -> void:
 	add_child(dusun)
 	duygu = preload("res://scriptler/duygu.gd").new()
 	add_child(duygu)
-	oyunlar = [bul, esle, golge, dusun, duygu, yaz, resim, muzik]
+	ogret = preload("res://scriptler/ogret.gd").new()
+	add_child(ogret)
+	paylas = preload("res://scriptler/paylas.gd").new()
+	add_child(paylas)
+	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yaz, resim, muzik]
 	gun_dugumu = preload("res://scriptler/gun.gd").new()
 	gun_dugumu.ana = self
 	add_child(gun_dugumu)
@@ -399,6 +405,9 @@ func _oyun_acik() -> bool:
 
 
 ## Sol üstteki menü düğmesi: dört renkli kare. Dokununca oyun düğmeleri altına dizilir.
+const MENU_SUTUNU := 5
+
+
 func _menu_kur() -> void:
 	menu_dugme = Button.new()
 	menu_dugme.position = Vector2(24, 158)
@@ -429,7 +438,7 @@ func _menu_kur() -> void:
 	menu_dugme.pressed.connect(_menu_degistir)
 	ui.add_child(menu_dugme)
 	for i in oyunlar.size():
-		oyunlar[i].dugme.position = Vector2(24, 158 + 138 * (i + 1))
+		oyunlar[i].dugme.position = Vector2(24 + 138 * (i / MENU_SUTUNU), 158 + 138 * (i % MENU_SUTUNU + 1))   # beşerli sütunlar
 		oyunlar[i].dugme.pivot_offset = Vector2(62, 62)
 
 

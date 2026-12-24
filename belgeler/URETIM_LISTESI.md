@@ -341,6 +341,13 @@ EN: scared [short pause] hug [short pause] light [short pause] breathe [short pa
 TR: korkmuş [short pause] sarıl [short pause] ışık [short pause] nefes [short pause] yatak
 ```
 
+**Öğret ve paylaş kelimeleri (3 yeni) — ÜRETİLECEK.** Gelene kadar oyun bu kelimelerde sessiz geçer. Sıra önemlidir. Yöntem aynı (Bella, v4, `[short pause]`); iki dil tek mp3'te de gelebilir, ortadan bölünür.
+
+```
+EN: yes [short pause] no [short pause] share
+TR: evet [short pause] hayır [short pause] paylaş
+```
+
 **Taşıt sesleri (5)** — 23.12'de kodla üretildi (`python araclar/tasit_sesi_uret.py`) ve oyunda; kulakla dinlenmedi. Aşağıdaki promptlar ElevenLabs'te daha iyisini üretmek istenirse diye duruyor: aynı dosya adıyla `ses/efekt/` içine konması yeter. Her promptun sonuna `, clean, no background noise, no music, no speech` ekle. Dosya adıyla kaydet (tasit_araba.mp3 ...), sonra `python araclar/kelime_uret.py efekt klasor/`; yeni adlar için `EFEKT_AYAR` tablosuna satır eklenir.
 
 | Dosya | Prompt | Süre |

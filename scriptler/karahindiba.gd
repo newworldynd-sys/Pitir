@@ -63,6 +63,7 @@ func _process(delta: float) -> void:
 	kalan -= delta
 	if dolu and pitir and pitir.mikrofon_acik:
 		var esik := ufleme_esigi(pitir.zemin_db, Ayarlar.ufleme)
+		esik = maxf(esik, pitir.yanki_esik)        # oyunun kendi sesi üfleme sayılmasın
 		ses_sn = ses_sn + delta if pitir.mik_db > esik else 0.0
 		if ses_sn >= SUREKLI_SN:
 			uflendi()

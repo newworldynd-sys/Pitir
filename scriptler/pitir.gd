@@ -19,6 +19,8 @@ signal beslendi(ad: String)         # bir yiyecek ya da içecek yendi (açlık i
 @export_group("Ses algılama")
 @export var esik_db: float = -35.0
 @export var gurultu_payi_db: float = 14.0
+## Oyunun kendi sesi hoparlörden mikrofona döner; çocuğun sesi bu yankıyı en az bu kadar aşmalıdır.
+@export var yanki_payi_db: float = 8.0
 @export var sessizlik_suresi: float = 0.8
 @export var max_konusma: float = 6.0
 @export var bekleme_yenileme: float = 5.0
@@ -136,6 +138,9 @@ var kayit_bas_zamani := 0.0
 var konusma_bas := 0.0
 var son_ses := 0.0
 var zemin_db := -60.0
+var cikis_db := -80.0                  # oyunun kendi sesinin (müzik, efekt, kelime) tutulmuş tepe düzeyi
+var yanki_esik := -80.0                # üfleme anında geçerli ek eşik (karahindiba okur)
+var yanki_farki := 6.0                 # mikrofona dönen yankı eksi çıkış düzeyi; cihazda dinlerken öğrenilir
 
 # animasyon
 var temel_olcek := Vector2.ONE
@@ -429,6 +434,7 @@ func _devam_et() -> void:
 func _process(delta: float) -> void:
 	if ufleme:
 		mik_db = _seviye_db() if mikrofon_acik and not duraklatildi_mi else -80.0
+		yanki_esik = yanki_esigi(mik_db, _cikis_tepesi(), delta, true)
 	match durum:
 		Durum.DINLIYOR, Durum.KAYDEDIYOR:
 			if mikrofon_acik and not dinleme_engeli and not ufleme and not Kelimeler.konusuyor():   # kendi sesini taklit etmesin
@@ -505,7 +511,8 @@ func _dinlemeye_basla() -> void:
 func _dinle() -> void:
 	var t := _simdi() - kayit_bas_zamani
 	var seviye := _seviye_db()
-	var esik := maxf(esik_db, zemin_db + gurultu_payi_db)
+	var esik := maxf(maxf(esik_db, zemin_db + gurultu_payi_db),
+		yanki_esigi(seviye, _cikis_tepesi(), get_process_delta_time(), durum == Durum.DINLIYOR))
 	var yuksek := seviye > esik
 
 	if durum == Durum.DINLIYOR:
@@ -524,6 +531,24 @@ func _dinle() -> void:
 			son_ses = t
 		if t - son_ses > sessizlik_suresi or t - konusma_bas > max_konusma:
 			_tekrar_et()
+
+
+## Pıtır oyunun kendi sesini (müzik, efekt, kelime) çocuk sanıp taklit etmesin diye ek eşik.
+## tepe: ana çıkışın o anki tepe düzeyi. Yankı mikrofona gecikmeli döndüğü için düzey bir süre tutulur.
+## Çıkış ile mikrofona dönen yankı arasındaki fark cihaza ve ses ayarına göre değişir; dinlerken
+## eşiğin altında kalan en yüksek düzeyden öğrenilir. Oyun sessizken -80 döner (ek eşik yok).
+func yanki_esigi(seviye: float, tepe: float, dt: float, ogren: bool) -> float:
+	cikis_db = maxf(tepe, cikis_db - 40.0 * dt)
+	if cikis_db < -55.0:
+		return -80.0
+	var fark := seviye - cikis_db
+	if ogren and seviye > -79.0 and fark < yanki_farki + yanki_payi_db:
+		yanki_farki = clampf(maxf(yanki_farki - 8.0 * dt, fark), -40.0, 12.0)
+	return cikis_db + yanki_farki + yanki_payi_db
+
+
+func _cikis_tepesi() -> float:
+	return maxf(AudioServer.get_bus_peak_volume_left_db(0, 0), AudioServer.get_bus_peak_volume_right_db(0, 0))
 
 
 func _tekrar_et() -> void:

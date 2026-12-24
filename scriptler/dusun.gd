@@ -4,6 +4,8 @@ extends CanvasLayer
 ## - oruntu: bir sıra yinelenir (elma, muz, elma, muz, elma, ?); çocuk boşluğa geleni seçer.
 ## - sirala: aynı nesnenin üç (sonra dört) boyu karışık durur; çocuk küçükten büyüğe sırayla dokunur, her biri basamağına uçar.
 ##   Üç setten sonra kimi zaman rakamlar sıralanır (2, 3, 4): her dokunuşta sayı söylenir.
+##   Tek sayılı setlerde sıralama bir önce–sonra hikâyesidir (tohum, filiz, çiçek; yumurta, çatlak yumurta, civciv):
+##   çocuk olanları sırasıyla dizer, bitince resimler sırayla hoplar.
 ## - kac: ekranda bir ile beş arası nesne durur; çocuk doğru rakama dokunur. Üç setten sonra (sesleri hazırsa) ona kadar.
 ## - boyut: aynı nesnenin üç boyu durur; Pıtır "büyük" ya da "küçük" der (sesleri hazırsa setin son sorusu).
 ## - zit: zıt anlamlı iki resim durur (sıcak–soğuk, dolu–boş, açık–kapalı, hızlı–yavaş, gündüz–gece); Pıtır birini söyler.
@@ -23,6 +25,13 @@ const R := preload("res://scriptler/kelime_resmi.gd")
 const SET_TURU := 5
 const SIRA := ["farkli", "oruntu", "kac", "sirala", "farkli"]
 const ORUNTULER := [[[0, 1]], [[0, 1], [0, 0, 1], [0, 1, 1]], [[0, 0, 1], [0, 1, 1], [0, 1, 2]]]
+## Önce–sonra hikâyeleri: [resim, söylenecek kelime ("" = sessiz)] üçlüleri, olduğu sırayla.
+const HIKAYELER := [
+	[["bahce/tohum", "tohum"], ["bahce/filiz_1", ""], ["bahce/cicek", "cicek"]],
+	[["civciv/yumurta", "yumurta"], ["civciv/yumurta_catlak", ""], ["civciv/civciv", "civciv"]],
+	[["civciv/yumurta", "yumurta"], ["civciv/civciv", "civciv"], ["civciv/tavuk", "tavuk"]],
+	[["agac/agac_1", ""], ["agac/agac_3", ""], ["agac/agac_5", "agac"]],
+]
 const ORUNTU_BOYU := 6                 # son yuva soru işaretidir
 const SORU_Y := 690.0                  # soru alanının ortası
 const SECENEK_Y := 1130.0
@@ -40,6 +49,7 @@ var yuva: Control                      # örüntüdeki boş yer
 var basamaklar: Array[Control] = []    # sıralamanın yuvaları, küçükten büyüğe
 var sira_sozleri: Array = []           # sıralamada her dokunuşta söylenen kelime ("" = sessiz)
 var sira_adim := 0
+var hikaye := false                    # sıralama sorusu bir önce–sonra hikâyesi mi
 var tur_no := 0
 var kilitli := true
 var sira := 0
@@ -270,6 +280,10 @@ func _oruntu_kur() -> void:
 
 ## Küçükten büyüğe sıralama: üstte yükselen basamaklar, altta karışık kartlar.
 func _sirala_kur() -> void:
+	hikaye = _biten_set() % 2 == 1 and not hazir_hikayeler().is_empty()
+	if hikaye:
+		_hikaye_kur()
+		return
 	var adet := 3 if _biten_set() < 2 else 4
 	var rakam := _biten_set() >= 3 and randf() < 0.4
 	var ad: String = _nesneler(1)[0]
@@ -311,6 +325,44 @@ func _sirala_kur() -> void:
 		kartlar[i].position.x = sol + i * (gen + ara)
 	cevap = "s0"
 	soylenecek = sira_sozleri[adet - 1]
+
+
+## Bütün resimleri hazır hikâyeler.
+func hazir_hikayeler() -> Array:
+	return HIKAYELER.filter(func(h): return h.all(func(a): return ResourceLoader.exists("res://gorseller/%s.png" % a[0])))
+
+
+## Önce–sonra: üç eş yuva (içlerinde bir, iki, üç nokta), altta karışık üç resim.
+func _hikaye_kur() -> void:
+	var h: Array = hazir_hikayeler().pick_random()
+	var gen := 300.0
+	var ara := 34.0
+	var sol := (SAHNE.x - 3 * gen - 2 * ara) / 2.0
+	sira_sozleri.clear()
+	sira_adim = 0
+	var liste: Array = []
+	for i in 3:
+		var p := Panel.new()
+		p.size = Vector2(gen, gen)
+		p.position = Vector2(sol + i * (gen + ara), SORU_Y + 150.0 - gen)
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_theme_stylebox_override("panel", _stil(Color(1, 1, 1, 0.6), 42, 6))
+		for yer in kac_yerleri(i + 1):
+			var n := _resim_renkli("balon/yuvarlak_dolgu", 30.0, Color(0.31, 0.11, 0.02, 0.3))
+			n.position = p.size / 2.0 + yer * 0.42 - Vector2(15, 15)
+			p.add_child(n)
+		kutu.add_child(p)
+		basamaklar.append(p)
+		liste.append([_resim(h[i][0], gen - 70.0), "s%d" % i])
+		sira_sozleri.append(h[i][1])
+	var karisik := liste.duplicate()
+	while karisik == liste:
+		karisik.shuffle()
+	_secenekleri_diz(karisik, gen)
+	for i in kartlar.size():
+		kartlar[i].position.x = sol + i * (gen + ara)
+	cevap = "s0"
+	soylenecek = sira_sozleri[2]
 
 
 ## Sıradaki kart basamağına uçar; sonuncusu soruyu bitirir.
@@ -446,6 +498,15 @@ func _dogru(k: Button) -> void:
 		var tw := k.create_tween()
 		tw.tween_property(k, "scale", Vector2(1.15, 1.15), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(k, "scale", Vector2.ONE, 0.2)
+	if tur == "sirala" and hikaye:                    # hikâye baştan sona bir kez canlanır
+		for i in basamaklar.size():
+			var kk: Button = kartlar.filter(func(c): return c.get_meta("ad") == "s%d" % i)[0]
+			var p := basamaklar[i]
+			var y0: float = p.position.y + (p.size.y - kk.size.y) / 2.0
+			var th := kk.create_tween()
+			th.tween_interval(0.4 + 0.25 * i)
+			th.tween_property(kk, "position:y", y0 - 46.0, 0.14).set_ease(Tween.EASE_OUT)
+			th.tween_property(kk, "position:y", y0, 0.18).set_ease(Tween.EASE_IN)
 	for d in kartlar:
 		if d != k and tur not in ["farkli", "sirala"]:
 			d.create_tween().tween_property(d, "modulate:a", 0.0, 0.25)

@@ -201,6 +201,106 @@ func _initialize() -> void:
 	iy.kapat()
 	denetle(not iy.acik_mi() and iy.dugme.visible, "iyi gel kapanıyor")
 
+	print("Önce–sonra hikâyesi")
+	sayac_yaz("dusun", 1)
+	d.ac()
+	d.tur_no = 3
+	d._tur_basla()
+	await bekle(1.0)
+	denetle(d.tur == "sirala" and d.hikaye and d.kartlar.size() == 3 and d.basamaklar.size() == 3, "tek sayılı sette sıralama bir hikâye, üç resim")
+	denetle(d.kartlar.map(func(k): return k.get_meta("ad")) != ["s0", "s1", "s2"], "resimler karışık geliyor")
+	await dusun_cevapla(d)
+	await bekle(0.5)
+	denetle(d.sira_adim == 3 and d.kilitli, "üç resim sırayla yerine oturuyor")
+	d.kapat()
+	sayac_yaz("dusun", 0)
+
+	print("Pıtır'a öğret")
+	var og = sahne.ogret
+	denetle(kelimeler.KELIMELER.has("evet") and kelimeler.KELIMELER.has("hayir"), "evet ve hayır kelimeleri var")
+	sayac_yaz("ogret", 0)
+	og.zorla_yanlis = 1
+	og.ac()
+	for i in 80:
+		if not og.kilitli:
+			break
+		await bekle(0.1)
+	denetle(not og.hakli_mi() and og.adim == 0, "Pıtır yanılıyor (söylediği resimdekinden farklı)")
+	og.karar(true)
+	await bekle(0.4)
+	denetle(og.adim == 0 and og.tur_no == 0 and not og.kilitli, "yanılmışken evet turu geçirmiyor")
+	og.karar(false)
+	for i in 80:
+		if og.adim == 1 and not og.kilitli:
+			break
+		await bekle(0.1)
+	denetle(og.adim == 1 and og.kartlar.size() == 2 and og.kartlar.filter(func(k): return k.get_meta("ad") == og.hedef).size() == 1, "hayır deyince iki kartla doğrusunu gösterme adımı")
+	og._secildi(og.kartlar.filter(func(k): return k.get_meta("ad") != og.hedef)[0])
+	await bekle(0.4)
+	denetle(og.tur_no == 0, "yanlış kart turu geçirmiyor")
+	og._secildi(og.kartlar.filter(func(k): return k.get_meta("ad") == og.hedef)[0])
+	og.zorla_yanlis = 0                # sonraki sorular kurulmadan: Pıtır haklı olsun
+	for i in 100:
+		if og.tur_no == 1:
+			break
+		await bekle(0.1)
+	denetle(og.tur_no == 1, "doğrusu gösterilince tur bitiyor")
+	og.zorla_yanlis = 0
+	var og_hakli := true
+	for t in og.SET_TURU - 1:
+		for i in 80:
+			if not og.kilitli:
+				break
+			await bekle(0.1)
+		og_hakli = og_hakli and og.hakli_mi()
+		if t == 0:
+			og.karar(false)
+			await bekle(0.4)
+			og_hakli = og_hakli and og.adim == 0 and og.tur_no == 1
+		var og_once: int = og.tur_no
+		og.karar(true)
+		for i in 100:
+			if og.tur_no != og_once:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(og_hakli, "Pıtır haklıyken hayır geçirmiyor, evet geçiriyor")
+	denetle(sayac("ogret") == 1, "beş soru bir set sayılıyor")
+	og.zorla_yanlis = -1
+	og.kapat()
+
+	print("Paylaş")
+	var pa = sahne.paylas
+	sayac_yaz("paylas", 0)
+	pa.ac()
+	for i in 60:
+		if not pa.kilitli:
+			break
+		await bekle(0.1)
+	var pa_toplam: int = pa.yigin.size()
+	denetle(pa.tabaklar.size() == 2 and pa_toplam == 2 * pa.pay, "iki arkadaş, meyve sayısı eşit bölünür")
+	for i in pa_toplam:
+		pa.ver(0)
+	denetle(pa.sayilar[0].text == str(pa_toplam), "tabağın rakamı meyve sayısını gösteriyor")
+	await bekle(2.8)
+	denetle(pa.tur_no == 0 and pa.paylar[0].size() == pa.pay and pa.yigin.size() == pa.pay and not pa.kilitli, "eşit değilse fazlalar yığına dönüyor, tur bitmiyor")
+	for t in pa.SET_TURU:
+		for i in 60:
+			if not pa.kilitli:
+				break
+			await bekle(0.1)
+		var pa_once: int = pa.tur_no
+		for i in pa.tabaklar.size():
+			while pa.paylar[i].size() < pa.pay:
+				pa.ver(i)
+		for i in 100:
+			if pa.tur_no != pa_once or sayac("paylas") == 1:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("paylas") == 1, "dört eşit paylaştırma bir set sayılıyor")
+	pa.kapat()
+
 	print("Müzik")
 	var m = sahne.muzik
 	m.ac()
@@ -309,6 +409,11 @@ func _initialize() -> void:
 	await bekle(0.5)
 	denetle(kh.onde and sahne.pitir.ufleme, "karahindiba öne geliyor, taklit duruyor")
 	sahne.pitir.set_process(false)          # başsız kipte mikrofon yok: seviye elle verilir
+	sahne.pitir.yanki_esik = 0.0            # oyunun kendi sesi yüksekken
+	sahne.pitir.mik_db = -6.0
+	await bekle(0.4)
+	denetle(kh.dolu, "oyunun kendi sesinin yankısı üfleme sayılmıyor")
+	sahne.pitir.yanki_esik = -80.0
 	sahne.pitir.mik_db = -40.0
 	await bekle(0.4)
 	denetle(kh.dolu, "alçak ses üfleme sayılmıyor")
@@ -529,6 +634,26 @@ func _initialize() -> void:
 	rt.gun_zorla = ""
 	gok.mevsim_zorla = ""
 	gok.durum_zorla("")
+
+	print("Kendi sesini taklit etmeme")
+	var pt = sahne.pitir
+	var eski_fark: float = pt.yanki_farki
+	pt.cikis_db = -80.0
+	pt.yanki_farki = 6.0
+	denetle(pt.yanki_esigi(-30.0, -80.0, 0.1, true) < -79.0, "oyun sessizken ek eşik yok")
+	var ye := 0.0
+	var tetik := false
+	for i in 60:                       # müzik -20 dB çalıyor, mikrofona -30 dB dönüyor
+		ye = pt.yanki_esigi(-30.0, -20.0, 0.1, true)
+		tetik = tetik or -30.0 > ye
+	denetle(not tetik, "oyunun kendi sesi eşiği hiç aşmıyor")
+	denetle(ye < -18.0 and ye > -30.0, "eşik yankının biraz üstüne oturuyor (%.1f dB)" % ye)
+	denetle(-15.0 > pt.yanki_esigi(-15.0, -20.0, 0.1, true), "müzik çalarken çocuğun sesi eşiği aşıyor")
+	for i in 20:
+		ye = pt.yanki_esigi(-60.0, -80.0, 0.1, true)
+	denetle(ye < -79.0, "müzik susunca ek eşik kalkıyor")
+	pt.yanki_farki = eski_fark
+	pt.cikis_db = -80.0
 
 	print("Ebeveyn ayarları")
 	var ay = root.get_node("Ayarlar")
