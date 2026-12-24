@@ -230,6 +230,7 @@ func karar(evet_mi: bool) -> void:
 		return
 	var d := evet if evet_mi else hayir
 	if evet_mi != hakli_mi():                         # yanlış düğme: sallanır, Pıtır yineler
+		OyunDurumu.zor_isaretle(Kelimeler.SAYILAR[int(gercek) - 1] if gercek.is_valid_int() else gercek)
 		SesYoneticisi.efekt("boing", 0.1, -6.0)
 		var x := d.position.x
 		var tw := d.create_tween()

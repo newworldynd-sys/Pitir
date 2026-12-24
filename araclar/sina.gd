@@ -61,7 +61,7 @@ func _initialize() -> void:
 	print("Menü")
 	denetle(sahne.menu_dugme.visible and not sahne.oyunlar[0].dugme.visible, "menü kapalıyken oyun düğmeleri gizli")
 	sahne._menu_degistir()
-	denetle(sahne.oyunlar.all(func(o): return o.dugme.visible), "menü açılınca oyun düğmeleri görünür")
+	denetle(sahne.oyunlar.all(func(o): return o.dugme.visible or (o.has_method("gizli_mi") and o.gizli_mi())), "menü açılınca oyun düğmeleri görünür")
 	for o in sahne.oyunlar:
 		o.ac()
 		await bekle(0.1)
@@ -654,6 +654,111 @@ func _initialize() -> void:
 	denetle(ye < -79.0, "müzik susunca ek eşik kalkıyor")
 	pt.yanki_farki = eski_fark
 	pt.cikis_db = -80.0
+
+	print("Akıllı tekrar")
+	var ODz = root.get_node("OyunDurumu")
+	ODz.veri["zor"] = {}
+	denetle(ODz.zor_sec(["elma", "muz"], 1.0) == "", "zor kelime yokken seçim boş")
+	ODz.zor_isaretle("muz")
+	ODz.zor_isaretle("yedi")
+	denetle(ODz.zorlar().has("muz") and ODz.zor_sec(["elma", "muz"], 1.0) == "muz", "yanılınan kelime öne alınıyor")
+	denetle(ODz.zor_sec(["elma", "top"], 1.0) == "", "havuzda olmayan zor kelime seçilmiyor")
+	ODz.zor_bildi("muz")
+	denetle(ODz.zorlar().has("muz"), "bir kez bilmek yetmiyor")
+	ODz.zor_bildi("muz")
+	denetle(not ODz.zorlar().has("muz"), "iki kez bilince listeden çıkıyor")
+	var bl = sahne.bul
+	sayac_yaz("bul", 0)
+	bl.ac()
+	for i in 60:
+		if not bl.kilitli:
+			break
+		await bekle(0.1)
+	var bl_hedef: String = bl.hedef
+	var bl_yanlis = bl.kartlar.filter(func(k): return not k.disabled)
+	bl._secildi(bl_yanlis.filter(func(k): return k != bl.kartlar[0] or true)[0], "__yok__")
+	await bekle(0.3)
+	denetle(ODz.zorlar().has(bl_hedef), "Bul bakalım'da yanılınan kelime işaretleniyor (%s)" % bl_hedef)
+	bl.kapat()
+	denetle(sahne.ebeveyn.gun_karti()["zor"].size() >= 1, "ebeveyn kartında zorlandıkları görünüyor")
+	ODz.veri["zor"] = {}
+
+	print("Söyle")
+	var sy = sahne.soyle
+	denetle(not sy.gizli_mi(), "mikrofon açıkken oyun menüde")
+	sahne.pitir.mikrofon_acik = false
+	denetle(sy.gizli_mi(), "mikrofon kapalıyken oyun gizli")
+	sahne.pitir.mikrofon_acik = true
+	sayac_yaz("soyle", 0)
+	sy.dinleme_sn = 1.0
+	sy.ac()
+	for i in 80:
+		if sy.asama == "dinliyor":
+			break
+		await bekle(0.1)
+	denetle(sy.asama == "dinliyor" and sahne.pitir.ufleme and sy.deneme == 1, "Pıtır kelimeyi söyleyip dinlemeye geçiyor")
+	sahne.pitir.set_process(false)          # başsız kipte mikrofon yok: seviye elle verilir
+	sahne.pitir.yanki_esik = -80.0
+	sahne.pitir.mik_db = -80.0
+	var sy_kelime: String = sy.kelime
+	for i in 80:
+		if sy.deneme == 2 and sy.asama == "dinliyor":
+			break
+		await bekle(0.1)
+	denetle(sy.deneme == 2 and sy.kelime == sy_kelime and sy.tur_no == 0, "ses gelmeyince aynı kelimeyi bir kez daha söylüyor")
+	sahne.pitir.mik_db = -5.0
+	await bekle(0.5)
+	sahne.pitir.mik_db = -80.0
+	for i in 80:
+		if sy.tur_no == 1:
+			break
+		await bekle(0.1)
+	denetle(sy.tur_no == 1 and sy.konusulan == 1, "çocuk söyleyince tur ilerliyor")
+	for i in 80:
+		if sy.deneme == 2 and sy.asama == "dinliyor":
+			break
+		await bekle(0.1)
+	for i in 60:
+		if sy.tur_no == 2:
+			break
+		await bekle(0.1)
+	denetle(sy.tur_no == 2 and sy.konusulan == 1, "iki kez ses gelmezse sıradaki kelimeye geçiyor")
+	sy.kapat()
+	sahne.pitir.set_process(true)
+	denetle(not sahne.pitir.ufleme and not sy.acik_mi(), "kapanınca Pıtır'ın taklidi geri geliyor")
+	sy.dinleme_sn = 5.0
+
+	print("Rüya")
+	var ry = sahne.ruya
+	ODz.veri["bugun"] = {"gun": Time.get_date_string_from_system(), "kelimeler": ["elma", "kirmizi", "top", "evet", "ay", "muz"]}
+	denetle(ry.adaylar() == ["muz", "ay", "top"], "rüya: bugünün resimli son üç kelimesi")
+	sahne.oda_degistir(0)
+	await bekle(3.5)
+	sahne.pitir.uyu()
+	await bekle(0.3)
+	denetle(ry.liste.size() == 3 and not ry.balon.visible, "uyuyunca rüya hazırlanıyor")
+	ry.bekleme = 0.05
+	await bekle(0.5)
+	denetle(ry.balon.visible, "rüya balonu beliriyor")
+	sayac_yaz("ruya", 0)
+	ry.dokun()
+	denetle(sahne.pitir.durum == sahne.pitir.Durum.UYKU and ry.gorulen.size() == 1, "balona dokununca Pıtır uyanmıyor")
+	for n in 2:
+		ry.bekleme = 0.05
+		await bekle(0.4)
+		ry.dokun()
+	denetle(sayac("ruya") == 1 and not ry.balon.visible, "üç resim görülünce rüya bitiyor")
+	sahne.pitir.uyu()
+	await bekle(0.2)
+	sahne.pitir.uyan()
+	await bekle(0.4)
+	denetle(ry.liste.is_empty() and not ry.balon.visible, "uyanınca rüya kalkıyor")
+	ODz.veri["bugun"] = {}
+	sahne.pitir.uyu()
+	await bekle(0.2)
+	denetle(ry.liste.is_empty(), "bugün kelime yoksa rüya yok")
+	sahne.pitir.uyan()
+	await bekle(1.5)
 
 	print("Dükkân")
 	var dk = sahne.dukkan

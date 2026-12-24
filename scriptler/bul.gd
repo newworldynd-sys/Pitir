@@ -199,7 +199,8 @@ func _secenekler(tur: String, adet: int) -> Array:
 	var adaylar: Array = havuz.filter(func(a): return not son_hedefler.has(a))
 	if adaylar.is_empty():
 		adaylar = havuz
-	var secilen: Array = [adaylar.pick_random()]
+	var zor: String = OyunDurumu.zor_sec(adaylar) if tur != "harf" else ""     # zorlanılan kelime daha sık sorulur
+	var secilen: Array = [zor if zor != "" else adaylar.pick_random()]
 	havuz.shuffle()
 	for a in havuz:
 		if secilen.size() >= adet:
@@ -258,8 +259,12 @@ func _secildi(k: Button, ad: String) -> void:
 	if kilitli or k.disabled:
 		return
 	if ad == hedef:
+		if yanlis == 0 and tur_turu != "harf":
+			OyunDurumu.zor_bildi(hedef)
 		_dogru(k)
 	else:
+		if yanlis == 0 and tur_turu != "harf":
+			OyunDurumu.zor_isaretle(hedef)
 		_yanlis(k)
 
 

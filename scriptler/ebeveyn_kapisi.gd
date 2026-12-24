@@ -331,6 +331,8 @@ func _gun_doldur() -> void:
 		gun_kutu.add_child(_etiket("%s  –  %s" % cift, 44))
 	if k["adet"] > k["kelimeler"].size():
 		gun_kutu.add_child(_etiket("... ve %d kelime daha (hepsi albümde)." % (k["adet"] - k["kelimeler"].size()), 30))
+	if not k["zor"].is_empty():
+		gun_kutu.add_child(_etiket("Zorlandıkları: " + ",  ".join(k["zor"].map(func(c): return "%s – %s" % c)), 32))
 	var oneri := _etiket("Birlikte deneyin: " + k["oneri"], 38)
 	oneri.add_theme_color_override("font_color", Color(0.1, 0.38, 0.2))
 	gun_kutu.add_child(oneri)
@@ -344,14 +346,17 @@ func _ayarlari_ac() -> void:
 	sifirla_dugme.text = "İlerlemeyi sıfırla"
 
 
-## {"adet": bugün duyulan kelime sayısı, "kelimeler": son altısı [tr, en], "oneri": evde denenecek şey}
+## {"adet": bugün duyulan kelime sayısı, "kelimeler": son altısı [tr, en], "oneri": evde denenecek şey,
+##  "zor": oyunlarda yanıldığı en çok dört kelime [tr, en] (akıllı tekrar bunları daha sık sorar)}
 func gun_karti() -> Dictionary:
 	var b: Dictionary = OyunDurumu.veri.get("bugun", {})
 	var l: Array = b.get("kelimeler", []) if b.get("gun", "") == Time.get_date_string_from_system() else []
 	l = l.filter(func(a): return Kelimeler.KELIMELER.has(a))
 	var son: Array = l.slice(maxi(0, l.size() - 6))
 	son.reverse()
+	var zor: Array = OyunDurumu.zorlar().filter(func(a): return Kelimeler.KELIMELER.has(a)).slice(0, 4)
 	return {"adet": l.size(), "oneri": _oneri(l),
+		"zor": zor.map(func(a): return [Kelimeler.KELIMELER[a]["tr"], Kelimeler.KELIMELER[a]["en"]]),
 		"kelimeler": son.map(func(a): return [Kelimeler.KELIMELER[a]["tr"], Kelimeler.KELIMELER[a]["en"]])}
 
 

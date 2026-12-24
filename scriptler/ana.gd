@@ -66,6 +66,8 @@ var duygu                    # iyi gel: Pıtır'ın derdine çare
 var ogret                    # Pıtır'a öğret: evet / hayır
 var paylas                   # eşit paylaştırma
 var dukkan                   # yıldızla alışveriş
+var soyle                    # söyle, Pıtır tekrar etsin
+var ruya                     # uyurken günün kelimeleri
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
 var gok                      # pencerelerde ve açık havada gece, gündüz, yağmur (gok.gd)
@@ -171,7 +173,10 @@ func _ready() -> void:
 	add_child(ogret)
 	paylas = preload("res://scriptler/paylas.gd").new()
 	add_child(paylas)
-	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yaz, resim, muzik]
+	soyle = preload("res://scriptler/soyle.gd").new()
+	soyle.pitir = pitir
+	add_child(soyle)
+	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yaz, resim, muzik, soyle]
 	dukkan = preload("res://scriptler/dukkan.gd").new()
 	add_child(dukkan)
 	dukkan.alindi.connect(_dukkandan_alindi)
@@ -191,6 +196,12 @@ func _ready() -> void:
 	giyin.ana = self
 	giyin.pitir = pitir
 	add_child(giyin)
+	ruya = preload("res://scriptler/ruya.gd").new()
+	ruya.ana = self
+	ruya.pitir = pitir
+	add_child(ruya)
+	pitir.uyudu.connect(ruya.basla)
+	pitir.uyandi.connect(ruya.bitir)
 	rutin = preload("res://scriptler/rutin.gd").new()
 	rutin.ana = self
 	rutin.pitir = pitir
@@ -482,7 +493,7 @@ func _oyun_dugmeleri() -> void:
 	menu_dugme.visible = g
 	dukkan.dugme.visible = g
 	for o in oyunlar:
-		o.dugme.visible = g and menu_acik
+		o.dugme.visible = g and menu_acik and not (o.has_method("gizli_mi") and o.gizli_mi())
 
 
 func _oda_arayuzu() -> void:

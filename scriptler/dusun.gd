@@ -49,6 +49,7 @@ var yuva: Control                      # örüntüdeki boş yer
 var basamaklar: Array[Control] = []    # sıralamanın yuvaları, küçükten büyüğe
 var sira_sozleri: Array = []           # sıralamada her dokunuşta söylenen kelime ("" = sessiz)
 var sira_adim := 0
+var yanildi := false                   # bu soruda yanlış karta dokunuldu (akıllı tekrar)
 var hikaye := false                    # sıralama sorusu bir önce–sonra hikâyesi mi
 var tur_no := 0
 var kilitli := true
@@ -157,6 +158,7 @@ func _tur_basla() -> void:
 	kartlar.clear()
 	yuva = null
 	basamaklar.clear()
+	yanildi = false
 	tur = SIRA[tur_no % SIRA.size()]
 	if tur_no == SET_TURU - 1:         # son soru: sesleri hazırsa büyük–küçük ya da bir zıt çift, setten sete dönüşümlü
 		var boyut_hazir: bool = Kelimeler.sesi_var("buyuk") and Kelimeler.sesi_var("kucuk")
@@ -389,6 +391,9 @@ func _sirala_adim(k: Button) -> void:
 func _kac_kur() -> void:
 	var ust := kac_ust_siniri()
 	var n := randi_range(1, 5) if ust <= 5 or randf() < 0.4 else randi_range(6, ust)
+	var zor: String = OyunDurumu.zor_sec(Kelimeler.SAYILAR.slice(0, ust))
+	if zor != "":                                   # zorlanılan sayı daha sık sorulur
+		n = Kelimeler.SAYILAR.find(zor) + 1
 	var ad: String = _nesneler(1)[0]
 	cevap = str(n)
 	soylenecek = Kelimeler.SAYILAR[n - 1]
@@ -461,11 +466,16 @@ func _secildi(k: Button) -> void:
 	if kilitli or k.disabled:
 		return
 	if k.get_meta("ad") == cevap:
+		if not yanildi and tur != "sirala":
+			OyunDurumu.zor_bildi(soylenecek)
 		if tur == "sirala":
 			_sirala_adim(k)
 		else:
 			_dogru(k)
 	else:
+		if not yanildi and tur != "sirala":
+			OyunDurumu.zor_isaretle(soylenecek)       # sonra daha sık sorulur
+		yanildi = true
 		SesYoneticisi.efekt("boing", 0.1, -6.0)
 		_poz("yan_bak")
 		var x := k.position.x

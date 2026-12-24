@@ -19,7 +19,7 @@ const BASTA_ACIK := ["kasket", "papyon", "gozluk_yuvarlak"]
 const KAYIT_GECIKME := 2.0
 ## Dükkânın parası: bitirilen her etkinlik şu kadar yıldız kazandırır. Yıldız yalnız oynayarak kazanılır.
 const YILDIZ_KAZANCI := {
-	"bul": 3, "esle": 3, "dusun": 3, "ogret": 3, "duygu": 3, "paylas": 3, "golge": 2, "yaz": 2,
+	"bul": 3, "esle": 3, "dusun": 3, "ogret": 3, "duygu": 3, "paylas": 3, "soyle": 3, "golge": 2, "yaz": 2,
 	"dis": 2, "hareket": 2, "ritim": 2, "resim": 1, "ezgi": 1, "rutin": 1, "bakim": 1, "giyin": 1,
 }
 const BASLANGIC_YILDIZI := 5
@@ -158,6 +158,48 @@ func etkinlik_say(ad: String) -> void:
 	kaydet()
 	if YILDIZ_KAZANCI.has(ad):
 		yildiz_ekle(YILDIZ_KAZANCI[ad])
+
+
+# --- Akıllı tekrar: çocuğun yanıldığı kelime ve sayılar puan alır, bildikçe puan düşer.
+# Oyunlar soru seçerken zor olanları daha sık getirir (zor_sec); ebeveyn kartında da görünür.
+
+const ZOR_TAVAN := 6
+
+
+func zor_isaretle(anahtar: String) -> void:
+	if anahtar == "":
+		return
+	var z: Dictionary = veri.get("zor", {})
+	z[anahtar] = mini(int(z.get(anahtar, 0)) + 2, ZOR_TAVAN)
+	veri["zor"] = z
+	kaydet()
+
+
+func zor_bildi(anahtar: String) -> void:
+	var z: Dictionary = veri.get("zor", {})
+	if not z.has(anahtar):
+		return
+	z[anahtar] = int(z[anahtar]) - 1
+	if int(z[anahtar]) <= 0:
+		z.erase(anahtar)
+	veri["zor"] = z
+	kaydet()
+
+
+## Zorlanılanlar, en zoru başta.
+func zorlar() -> Array:
+	var z: Dictionary = veri.get("zor", {})
+	var l: Array = z.keys()
+	l.sort_custom(func(a, b): return int(z[a]) > int(z[b]))
+	return l
+
+
+## Havuzda zorlanılan bir öğe varsa verilen olasılıkla onu döndürür, yoksa "".
+func zor_sec(havuz: Array, olasilik: float = 0.5) -> String:
+	var l: Array = zorlar().filter(func(a): return havuz.has(a))
+	if l.is_empty() or randf() >= olasilik:
+		return ""
+	return l[0] if randf() < 0.6 else l.pick_random()
 
 
 func yildiz() -> int:

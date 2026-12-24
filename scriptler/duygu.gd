@@ -226,6 +226,7 @@ func _secildi(k: Button) -> void:
 		_dogru(k)
 		return
 	k.disabled = true
+	OyunDurumu.zor_isaretle(dert["duygu"])
 	SesYoneticisi.efekt("boing", 0.1, -6.0)
 	var x := k.position.x
 	var tw := k.create_tween()
