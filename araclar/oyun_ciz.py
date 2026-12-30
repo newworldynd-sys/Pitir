@@ -185,3 +185,62 @@ for j in range(9):
 c.restore()
 elips(c, 150, 150, 136, 136); c.set_source_rgb(*K); c.set_line_width(10); c.stroke()
 kaydet(s, "duygu/disko_topu")
+
+# --- pizza: hamur, fırın ve malzemeler
+s, c = yeni(700, 700)
+elips(c, 350, 350, 335, 335); boya(c, "#EDB868", 12)
+elips(c, 350, 350, 286, 286); c.set_source_rgb(*rgb("#FBE3AE")); c.fill()
+c.set_source_rgba(1, 1, 1, 0.45); c.set_line_width(16); c.arc(350, 350, 310, 3.6, 4.4); c.stroke()
+c.set_source_rgba(*rgb("#B9713A"), 0.4)
+for i in range(14):
+    a = i * 2 * math.pi / 14
+    elips(c, 350 + 311 * math.cos(a), 350 + 311 * math.sin(a), 13, 8); c.fill()
+kaydet(s, "pizza/hamur")
+
+s, c = yeni(150, 150)
+elips(c, 75, 75, 65, 65); boya(c, "#F2564B", 7)
+elips(c, 75, 75, 50, 50); c.set_source_rgb(*rgb("#FF8A75")); c.fill()
+for i in range(5):
+    a = i * 2 * math.pi / 5
+    c.save(); c.translate(75 + 27 * math.cos(a), 75 + 27 * math.sin(a)); c.rotate(a); elips(c, 0, 0, 14, 9); c.restore(); c.set_source_rgb(*rgb("#FFE0A3")); c.fill()
+kaydet(s, "pizza/domates")
+
+s, c = yeni(150, 150)
+c.move_to(58, 82); c.line_to(60, 136); c.line_to(90, 136); c.line_to(92, 82); c.close_path(); boya(c, "#FFF1DC", 7)
+c.move_to(12, 84); c.curve_to(10, 0, 140, 0, 138, 84); c.curve_to(110, 98, 40, 98, 12, 84); c.close_path(); boya(c, "#E8CBA4", 7)
+c.set_source_rgba(1, 1, 1, 0.6); elips(c, 52, 44, 16, 9); c.fill()
+kaydet(s, "pizza/mantar")
+
+s, c = yeni(150, 150)
+def biber(r):
+    for i in range(41):
+        a = i * 2 * math.pi / 40
+        q = r * (1 + 0.13 * math.cos(4 * a)); (c.move_to if i == 0 else c.line_to)(75 + q * math.cos(a), 75 + q * math.sin(a))
+    c.close_path()
+c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); biber(57); c.new_sub_path(); biber(33); boya(c, "#63BE4F", 7)
+kaydet(s, "pizza/biber")
+
+s, c = yeni(150, 150)
+c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); elips(c, 75, 75, 50, 50); elips(c, 75, 75, 20, 20); boya(c, "#5B4A78", 7)
+c.set_source_rgba(1, 1, 1, 0.5); c.set_line_width(8); c.arc(75, 75, 36, 3.5, 4.6); c.stroke()
+kaydet(s, "pizza/zeytin")
+
+s, c = yeni(150, 150)
+c.move_to(14, 104); c.line_to(100, 26); c.line_to(136, 96); c.line_to(120, 128); c.line_to(26, 128); c.close_path(); boya(c, "#FFD24D", 7)
+c.set_source_rgb(*rgb("#F0B02E"))
+for x, y, r in ((62, 104, 10), (96, 74, 12), (106, 110, 8)):
+    elips(c, x, y, r, r); c.fill()
+kaydet(s, "pizza/peynir")
+
+s, c = yeni(900, 820)                                  # fırın; cam (130, 250)-(770, 650) içi boş
+yuvarlak(c, 20, 20, 860, 770, 60); boya(c, "#FF8A80", 14)
+yuvarlak(c, 60, 60, 780, 120, 34); boya(c, "#FFF7EA", 10)
+for i, r in enumerate(("#F2564B", "#FFC93C", "#6CC35A", "#4C9BF5")):
+    elips(c, 170 + i * 187, 120, 36, 36); boya(c, r, 9)
+    c.set_source_rgb(1, 1, 1); c.set_line_width(8); c.move_to(170 + i * 187, 120); c.line_to(170 + i * 187, 96); c.stroke()
+yuvarlak(c, 80, 205, 740, 520, 44); boya(c, "#E4574F", 12)
+yuvarlak(c, 220, 220, 460, 26, 13); boya(c, "#FFF7EA", 7)
+yuvarlak(c, 130, 270, 640, 400, 40); c.set_operator(cairo.OPERATOR_CLEAR); c.fill(); c.set_operator(cairo.OPERATOR_OVER)
+yuvarlak(c, 130, 270, 640, 400, 40); c.set_source_rgb(*K); c.set_line_width(12); c.stroke()
+c.set_source_rgba(1, 1, 1, 0.35); c.set_line_width(26); c.move_to(190, 420); c.line_to(300, 310); c.stroke(); c.set_line_width(12); c.move_to(200, 480); c.line_to(350, 330); c.stroke()
+kaydet(s, "pizza/firin")

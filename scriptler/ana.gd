@@ -85,6 +85,9 @@ var uzay                     # roketle yıldız topla
 var ucurtma                  # renkli kurdele yakala
 var meyve_suyu               # blender
 var dalis                    # denizaltıyla canlı ara
+var yikama                   # oto yıkama
+var pizza                    # pizza yap, pişir, ye
+var kesif                    # keşfedilmemiş yerlerin parıltısı
 var disko                    # yatak odasında dans partisi
 var yatak                    # Pıtır'ın yattığı yer
 var su                       # dere ve denizin dalgası
@@ -236,7 +239,11 @@ func _ready() -> void:
 	add_child(meyve_suyu)
 	dalis = preload("res://scriptler/dalis.gd").new()
 	add_child(dalis)
-	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, labirent, ses_treni, sayi_boya, ayikla, karistir, yaz, resim, muzik, havai, pasta, kardan_adam, uzay, ucurtma, meyve_suyu, dalis, soyle]
+	yikama = preload("res://scriptler/yikama.gd").new()
+	add_child(yikama)
+	pizza = preload("res://scriptler/pizza.gd").new()
+	add_child(pizza)
+	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, labirent, ses_treni, sayi_boya, ayikla, karistir, yaz, resim, muzik, havai, pasta, kardan_adam, uzay, ucurtma, meyve_suyu, dalis, yikama, pizza, soyle]
 	dukkan = preload("res://scriptler/dukkan.gd").new()
 	add_child(dukkan)
 	dukkan.alindi.connect(_dukkandan_alindi)
@@ -311,6 +318,9 @@ func _ready() -> void:
 	egim.canlilik = canlilik
 	yakala.egim_dugumu = egim
 	add_child(egim)
+	kesif = preload("res://scriptler/kesif.gd").new()
+	kesif.ana = self
+	add_child(kesif)
 	dis.kok.visibility_changed.connect(_oyun_dugmeleri)
 	for panel in [ebeveyn, album, gardrop, dukkan] + oyunlar:
 		panel.acildi.connect(_panel_degisti)

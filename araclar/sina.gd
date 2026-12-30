@@ -73,7 +73,10 @@ func _initialize() -> void:
 	var prk_adlar: Array = prk.adlar()
 	denetle(prk_adlar.size() == sahne.oyunlar.size() and sahne.oyunlar.all(func(o): return prk_adlar.any(func(a): return sahne.get(a) == o)), "her oyun parkta bir kez duruyor")
 	denetle(prk.kok.visible and sahne.pitir.dinleme_engeli, "oyun kapanınca parka dönülüyor, parkta mikrofon dinlemiyor")
-	var prk_yer: Array = prk_adlar.filter(func(a): return not prk.gizli(sahne.get(a))).map(func(a): return Rect2(sahne.get(a).dugme.position + Vector2(62, 62) - Vector2(93, 93), Vector2(186, 186)))
+	var prk_yer: Array = prk_adlar.filter(func(a): return not prk.gizli(sahne.get(a))).map(func(a):
+		var dgm: Button = sahne.get(a).dugme
+		var yari: float = 62.0 * dgm.get_meta("olcek")
+		return Rect2(dgm.position + Vector2(62 - yari, 62 - yari), Vector2(yari, yari) * 2.0))
 	var prk_cakisma := false
 	for i in prk_yer.size():
 		for j in i:
@@ -1319,6 +1322,85 @@ func _initialize() -> void:
 	abc.bitir()
 	await bekle(1.4)
 	denetle(abc.guc == 0.0, "gün geri geliyor")
+
+	print("Oto yıkama")
+	var ykm = sahne.yikama
+	sayac_yaz("yikama", 0)
+	ykm.ac()
+	for t in ykm.set_turu:
+		for a in 3:
+			for i in 80:
+				if not ykm.kilitli and ykm.tur_no == t and ykm.asama == a and ykm.lekeler.size() == ykm.LEKE:
+					break
+				await bekle(0.1)
+			denetle(ykm.lekeler.size() == ykm.LEKE and not ykm.kilitli, "%s: dokuz yer işlenecek" % ykm.ARACLAR[a])
+			if a == 0 and t == 0:
+				ykm.sur(Vector2(540, 1900))
+				denetle(ykm.lekeler.size() == ykm.LEKE, "uzaktan silinmiyor")
+			for p in ykm.noktalar:
+				ykm.sur(ykm.YER + p + (Vector2(20, -90) if a == 1 else Vector2.ZERO))
+			denetle(ykm.lekeler.is_empty() and ykm.kilitli, "%s işi bitti" % ykm.ARACLAR[a])
+	for i in 80:
+		if sayac("yikama") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("yikama") == 1, "üç taşıt bir set sayılıyor")
+	ykm.kapat()
+
+	print("Pizza")
+	var pzz = sahne.pizza
+	sayac_yaz("pizza", 0)
+	pzz.ac()
+	for t in pzz.set_turu:
+		for i in 80:
+			if pzz.asama == "sos" and pzz.tur_no == t and not pzz.kilitli:
+				break
+			await bekle(0.1)
+		pzz.koy("mantar")
+		denetle(pzz.konan == 0, "sos sürülmeden malzeme konmuyor")
+		for p in pzz.sos_noktalari:
+			pzz.sos_sur(pzz.ORTA + p)
+		denetle(pzz.asama == "malzeme", "sos her yere sürüldü")
+		for i in pzz.KAC + 1:
+			pzz.koy(pzz.MALZEMELER[i % 5])
+		denetle(pzz.konan == pzz.KAC, "sekiz malzeme")
+		for i in 90:
+			if pzz.asama == "ye" and not pzz.kilitli:
+				break
+			await bekle(0.1)
+		denetle(pzz.asama == "ye" and pzz.pisti == 1.0, "fırında pişiyor")
+		if t == 0:
+			denetle(pzz._dilim_no(pzz.ORTA + Vector2(30, -200)) == 0 and pzz._dilim_no(pzz.ORTA + Vector2(-30, -200)) == 5 and pzz._dilim_no(Vector2(20, 20)) == -1, "dokunulan dilim bulunuyor")
+		pzz.dilim_ye(2)
+		pzz.dilim_ye(2)
+		denetle(pzz.yenen == 1, "yenen dilim bir daha yenmiyor")
+		for i in 6:
+			pzz.dilim_ye(i)
+	for i in 80:
+		if sayac("pizza") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("pizza") == 1, "üç pizza bir set sayılıyor")
+	pzz.kapat()
+
+	print("Keşif parıltısı")
+	var ksf = sahne.kesif
+	while sahne.gecis:
+		await bekle(0.1)
+	if sahne.oda != 6:
+		sahne.oda_degistir(6)
+	await bekle(0.3)
+	while sahne.gecis:
+		await bekle(0.1)
+	od.veri["kesif"] = []
+	ksf.durgun = 99.0
+	await bekle(1.2)
+	denetle(ksf.guc == 1.0 and ksf.simdi[0] == "dalis", "bilinmeyen yer ışıldıyor")
+	ksf.dokunuldu(Vector2(400, 1500))
+	denetle(ksf.siradaki(6).size() == 2, "başka yere dokunmak keşif sayılmıyor")
+	ksf.dokunuldu(Vector2(410, 760))
+	await bekle(0.8)
+	denetle(ksf.siradaki(6).is_empty() and ksf.guc == 0.0, "dokunulan yer bir daha ışıldamıyor")
 
 	print("Yatak")
 	var ytk = sahne.yatak

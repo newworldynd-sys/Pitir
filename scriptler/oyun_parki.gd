@@ -11,6 +11,7 @@ const TABAN := preload("res://scriptler/oyun_tabani.gd")
 const CIZGI := Color(0.31, 0.11, 0.02)
 const OLCEK := 1.5                     # 124 piksellik düğme burada 186 piksel
 const ADIM := 204.0
+const DAR := 0.835                     # altılı satırda düğmeler bu oranda küçülür
 const SATIR := 206.0
 const UST := 366.0
 ## [renk, satırlar]; satırdaki adlar ana.gd değişkenleridir.
@@ -18,7 +19,7 @@ const SERITLER := [
 	[Color(1.0, 0.78, 0.72), [["bul", "ogret", "yaz", "ses_treni", "soyle"]]],
 	[Color(0.7, 0.86, 1.0), [["yakala", "balik", "seksek", "terazi", "paylas"]]],
 	[Color(0.76, 0.91, 0.68), [["golge", "esle", "ayikla", "yapboz"], ["dusun", "eksik", "labirent", "uzay", "dalis"]]],
-	[Color(0.87, 0.78, 0.97), [["resim", "sayi_boya", "karistir", "pasta", "meyve_suyu"], ["muzik", "duygu", "havai", "kardan_adam", "ucurtma"]]],
+	[Color(0.87, 0.78, 0.97), [["resim", "sayi_boya", "karistir", "pasta", "meyve_suyu", "pizza"], ["muzik", "duygu", "havai", "kardan_adam", "ucurtma", "yikama"]]],
 ]
 const SAYAC_ADI := {"muzik": "ezgi"}   # etkinlik sayacı adından farklı olanlar
 
@@ -121,8 +122,10 @@ func _yerlestir() -> void:
 			for i in l.size():
 				var d: Button = ana.get(l[i]).dugme
 				d.pivot_offset = Vector2(62, 62)
-				d.scale = Vector2.ONE * OLCEK
-				d.position = Vector2(540.0 + (i - (l.size() - 1) / 2.0) * ADIM, y + 15.0 + SATIR / 2.0) - Vector2(62, 62)
+				var oran := DAR if l.size() > 5 else 1.0
+				d.set_meta("olcek", OLCEK * oran)
+				d.scale = Vector2.ONE * OLCEK * oran
+				d.position = Vector2(540.0 + (i - (l.size() - 1) / 2.0) * ADIM * oran, y + 15.0 + SATIR / 2.0) - Vector2(62, 62)
 			y += SATIR
 		y += 64.0
 	var gun := int(Time.get_unix_time_from_datetime_string(Time.get_date_string_from_system()) / 86400.0)
@@ -153,7 +156,7 @@ func canlandir() -> void:
 		d.scale = Vector2.ZERO
 		var tw := d.create_tween()
 		tw.tween_interval(0.02 * i)
-		tw.tween_property(d, "scale", Vector2.ONE * OLCEK, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(d, "scale", Vector2.ONE * float(d.get_meta("olcek", OLCEK)), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	balon.scale = Vector2.ZERO
 	var tb := balon.create_tween()
 	tb.tween_interval(0.55)
