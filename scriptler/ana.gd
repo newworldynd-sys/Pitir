@@ -81,6 +81,9 @@ var karistir                 # iki boyadan yeni renk
 var havai                    # gece göğünde havai fişek
 var pasta                    # doğum günü pastası, mum üfleme
 var kardan_adam              # kartopu yuvarla, giydir
+var uzay                     # roketle yıldız topla
+var ucurtma                  # renkli kurdele yakala
+var meyve_suyu               # blender
 var yatak                    # Pıtır'ın yattığı yer
 var su                       # dere ve denizin dalgası
 var fiskiye                  # bahçede renkli su ve gökkuşağı
@@ -223,7 +226,13 @@ func _ready() -> void:
 	add_child(pasta)
 	kardan_adam = preload("res://scriptler/kardan_adam.gd").new()
 	add_child(kardan_adam)
-	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, labirent, ses_treni, sayi_boya, ayikla, karistir, yaz, resim, muzik, havai, pasta, kardan_adam, soyle]
+	uzay = preload("res://scriptler/uzay.gd").new()
+	add_child(uzay)
+	ucurtma = preload("res://scriptler/ucurtma.gd").new()
+	add_child(ucurtma)
+	meyve_suyu = preload("res://scriptler/meyve_suyu.gd").new()
+	add_child(meyve_suyu)
+	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, labirent, ses_treni, sayi_boya, ayikla, karistir, yaz, resim, muzik, havai, pasta, kardan_adam, uzay, ucurtma, meyve_suyu, soyle]
 	dukkan = preload("res://scriptler/dukkan.gd").new()
 	add_child(dukkan)
 	dukkan.alindi.connect(_dukkandan_alindi)

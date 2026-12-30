@@ -458,6 +458,7 @@ func _initialize() -> void:
 	print("Arkadaş")
 	var olay := []
 	kelimeler.arkadas_konusuyor.connect(func(acik): olay.append([acik, kelimeler.oynatici.pitch_scale]))
+	await bekle(0.2)
 	denetle(sahne.arkadas.govde.visible, "iki dilde papağan görünür")
 	kelimeler.hemen("elma")
 	denetle(is_equal_approx(kelimeler.oynatici.pitch_scale, 1.0), "ilk dili Pıtır söylüyor")
@@ -1143,6 +1144,92 @@ func _initialize() -> void:
 	denetle(sayac("kardan_adam") == 1, "üç kardan adam bir set sayılıyor")
 	kda.kapat()
 
+	print("Uzay yolculuğu")
+	var uzy = sahne.uzay
+	sayac_yaz("uzay", 0)
+	uzy.ac()
+	for t in uzy.set_turu:
+		for i in 80:
+			if uzy.asama == "ucus" and uzy.tur_no == t:
+				break
+			await bekle(0.1)
+		if t == 0:
+			uzy.yonel(Vector2(300, 1000))
+			uzy.roket.position = Vector2(300, 870) - uzy.ROKET / 2.0
+			var uzy_c = uzy._cisim("yildiz")
+			uzy_c["n"].position = Vector2(300, 860) - uzy_c["n"].size / 2.0
+			await bekle(0.15)
+			denetle(uzy.toplanan == 1, "rokete değen yıldız toplanıyor")
+			var uzy_t = uzy._cisim("tas")
+			uzy_t["n"].position = Vector2(300, 860) - uzy_t["n"].size / 2.0
+			await bekle(0.15)
+			denetle(uzy_t["carpti"] and uzy.asama == "ucus", "göktaşı yalnız sallıyor")
+		while uzy.asama == "ucus":
+			uzy.topla(uzy._cisim("yildiz"))
+		denetle(uzy.toplanan == uzy.istenen and uzy.gezegen != null, "yeterli yıldızla gezegene varılıyor")
+	denetle(uzy.duraklar[2] == "ay", "son durak Ay")
+	for i in 80:
+		if sayac("uzay") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("uzay") == 1, "üç durak bir set sayılıyor")
+	uzy.kapat()
+
+	print("Uçurtma")
+	var ucr = sahne.ucurtma
+	sayac_yaz("ucurtma", 0)
+	ucr.ac()
+	for t in ucr.set_turu:
+		for i in 60:
+			if ucr.tur_no == t and not ucr.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			ucr.deg(ucr.kurdele_yolla("turuncu"))
+			denetle(ucr.yakalanan == 0 and ucr.kuyruk.is_empty(), "başka renk kuyruğa eklenmiyor")
+			ucr.kurdele_yolla(ucr.istenen_renk)["p"] = ucr.yer
+			await bekle(0.15)
+			denetle(ucr.yakalanan >= 1, "uçurtmaya değen kurdele yakalanıyor")
+		while not ucr.kilitli:
+			ucr.deg(ucr.kurdele_yolla(ucr.istenen_renk))
+		denetle(ucr.kuyruk.size() == 3 * (t + 1), "kuyruk uzuyor (%d)" % ucr.kuyruk.size())
+	for i in 60:
+		if sayac("ucurtma") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("ucurtma") == 1, "üç renk bir set sayılıyor")
+	ucr.kapat()
+
+	print("Meyve suyu oyunu")
+	var mys = sahne.meyve_suyu
+	sayac_yaz("meyve_suyu", 0)
+	mys.ac()
+	for t in mys.set_turu:
+		for i in 120:
+			if mys.asama == "meyve" and mys.tur_no == t and not mys.kilitli:
+				break
+			await bekle(0.1)
+		mys.blendera_dokun()
+		denetle(mys.asama == "meyve", "meyvesiz çalışmıyor")
+		for a in ["muz", "cilek", "muz", "elma"]:
+			mys.meyve_at(a)
+		denetle(mys.secilen.size() == 3, "üç meyve yetiyor")
+		for i in 60:
+			if mys.asama == "hazir":
+				break
+			await bekle(0.1)
+		mys.blendera_dokun()
+		denetle(mys.asama == "karisiyor", "dokununca karışıyor")
+		if t == 0:
+			await bekle(2.0)
+			denetle(mys.seviye > 0.9 and mys.renk.is_equal_approx(mys.karisim(["muz", "muz", "cilek"])), "su meyvelerin renginde")
+	for i in 120:
+		if sayac("meyve_suyu") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("meyve_suyu") == 1, "üç bardak bir set sayılıyor")
+	mys.kapat()
+
 	print("Yatak")
 	var ytk = sahne.yatak
 	var ptr = sahne.pitir
@@ -1419,6 +1506,8 @@ func _initialize() -> void:
 	var yl = sahne.odalar[7]
 	if yl.tasit["araba"].texture != null:
 		ay.egme = true
+		while sahne.gecis:
+			await bekle(0.1)
 		sahne.oda_degistir(7)
 		await bekle(7.0)
 		denetle(sahne.oda == 7 and yl.acik and yl.yesil, "yola girildi, ışık yeşil")
