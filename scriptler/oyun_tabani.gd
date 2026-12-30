@@ -16,6 +16,7 @@ const R := preload("res://scriptler/kelime_resmi.gd")
 var etkinlik := ""                     # OyunDurumu sayacının adı
 var set_turu := 5
 var zemin_rengi := Color(0.88, 0.95, 0.98)
+var zemin_odasi := ""                  # verilirse o odanın resmi zeminde silik durur (gorseller/odalar)
 var pitir_boy := 300.0
 var pitir_yeri := Vector2(390, 40)
 
@@ -27,6 +28,7 @@ var yildizlar: Array[TextureRect] = []
 var tur_no := 0
 var kilitli := true
 var sira := 0
+var arka: TextureRect                  # zemin_odasi resmi
 
 
 func _ready() -> void:
@@ -50,6 +52,10 @@ func _ready() -> void:
 	zemin.size = SAHNE + TASMA * 2.0
 	zemin.mouse_filter = Control.MOUSE_FILTER_STOP
 	kok.add_child(zemin)
+	if zemin_odasi != "":                  # zeminin çocuğu: oyunların kok içindeki katman sırası bozulmaz
+		arka = oda_zemini(zemin_odasi)
+		arka.position = TASMA
+		zemin.add_child(arka)
 	pitir_resmi = _resim("karakter/merak_yana", pitir_boy)
 	pitir_resmi.position = pitir_yeri
 	kok.add_child(pitir_resmi)
@@ -89,6 +95,47 @@ func _kapandi() -> void:
 	pass
 
 
+## Silik oda resmi: çizgili ve sıcak bir zemin verir ama öndeki kartlarla yarışmaz.
+static func oda_zemini(oda: String, gorunurluk: float = 0.32) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = load("res://gorseller/odalar/%s.png" % oda)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	r.size = SAHNE
+	r.modulate.a = gorunurluk
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+## Resmi ekranın boyuna yayar: uzun telefonda üstte ve altta düz şerit kalmasın.
+static func zemini_yay(r: TextureRect, ofs: Vector2 = Vector2.ZERO) -> void:
+	var boy := maxf(r.get_viewport().get_visible_rect().size.y, SAHNE.y)
+	r.size = Vector2(SAHNE.x, boy)
+	r.position = ofs + Vector2(0, (SAHNE.y - boy) / 2.0)
+
+
+## Gökte ağır ağır süzülen bulutlar; ebeveyn üstüne eklenir (gök şeridi ya da zemin).
+func _bulutlar(ust: Control, yerler: Array) -> void:
+	for y in yerler:                          # [yer, boy]
+		var b := _resim("efektler/bulut", y[1], Color(1, 1, 1, 0.85))
+		b.position = y[0]
+		ust.add_child(b)
+		var tw := b.create_tween().set_loops()
+		tw.tween_property(b, "position:x", y[0].x + 60.0, 7.0 + y[1] * 0.01).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(b, "position:x", y[0].x, 7.0 + y[1] * 0.01).set_trans(Tween.TRANS_SINE)
+
+
+## Suyun üstünde gidip gelen açık renkli çizgiler.
+func _dalgalar(ust: Control, yerler: Array) -> void:
+	for i in yerler.size():
+		var d := _panel(yerler[i], Vector2(130 + (i % 3) * 50, 14), Color(1, 1, 1, 0.35), 7, 0)
+		(d.get_theme_stylebox("panel") as StyleBoxFlat).shadow_size = 0
+		ust.add_child(d)
+		var tw := d.create_tween().set_loops()
+		tw.tween_property(d, "position:x", yerler[i].x + 70.0, 2.6 + 0.3 * (i % 4)).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(d, "position:x", yerler[i].x, 2.6 + 0.3 * (i % 4)).set_trans(Tween.TRANS_SINE)
+
+
 func acik_mi() -> bool:
 	return kok.visible
 
@@ -100,6 +147,8 @@ func ac() -> void:
 	Kelimeler.sus()
 	SesYoneticisi.pitir_sus()
 	kok.visible = true
+	if arka:
+		zemini_yay(arka, TASMA)
 	kok.modulate.a = 0.0
 	kok.create_tween().tween_property(kok, "modulate:a", 1.0, 0.2)
 	dugme.visible = false

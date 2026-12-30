@@ -23,6 +23,7 @@ const KUVET := Vector2(745, 1130)          # Pıtır'ın küvetteki ayak noktas�
 
 var pitir
 var ordek: Sprite2D
+var su                      # kuvet_suyu.gd
 var birikim := 0.0
 var durula_sayac := 0.0
 var damla_sayac := 0.0
@@ -44,11 +45,17 @@ var ordek_tw: Tween
 
 func _ready() -> void:
 	pitir = get_node(pitir_yolu)
+	su = preload("res://scriptler/kuvet_suyu.gd").new()
+	add_child(su)
 
 
 func girildi() -> void:
 	saklandi = false
 	iceride = true
+	su.doldur()
+	get_tree().create_timer(0.62).timeout.connect(func():
+		if iceride:
+			su.sicrat(KUVET.x, 18))
 	pitir.atla(to_global(KUVET), 0.6, func():
 		$KuvetOn.z_index = 3
 		pitir.sapkayi_gizle(true))
@@ -56,6 +63,7 @@ func girildi() -> void:
 
 func cikildi() -> void:
 	iceride = false
+	su.bosalt()
 	ufleme_hakki = false
 	_kopukleri_kaldir()
 	oto = ""
@@ -354,6 +362,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_kopugu_patlat(s)
 			return
+	if (ordek == null or ordek.global_position.distance_to(d) >= 95.0) and su.dokun(to_local(d)):
+		get_viewport().set_input_as_handled()
+		pitir.ilgilen()
+		return
 	if ordek and not saklambac and ordek.global_position.distance_to(d) < 95.0:
 		get_viewport().set_input_as_handled()
 		SesYoneticisi.efekt("vik", 0.15)

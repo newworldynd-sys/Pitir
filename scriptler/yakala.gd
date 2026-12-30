@@ -50,6 +50,7 @@ func _kuruldu() -> void:
 	cim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kok.add_child(cim)
 	kok.move_child(cim, 1)
+	_bulutlar(kok.get_child(0), [[TASMA + Vector2(40, 330), 260.0], [TASMA + Vector2(720, 520), 220.0], [TASMA + Vector2(330, 760), 180.0]])
 	balon = _panel(Vector2(520, 70), Vector2(230, 230), Color.WHITE, 115)
 	kok.add_child(balon)
 	sayac = _etiket("", 150)

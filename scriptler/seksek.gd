@@ -42,6 +42,8 @@ func _kuruldu() -> void:
 	kiyi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kok.add_child(kiyi)
 	kok.move_child(kiyi, 1)
+	_dalgalar(kok.get_child(0), [Vector2(420, 300), Vector2(60, 420), Vector2(860, 520), Vector2(470, 760), Vector2(80, 900),
+			Vector2(850, 1010), Vector2(430, 1220), Vector2(60, 1400)].map(func(v): return v + TASMA))
 
 
 func adet() -> int:
