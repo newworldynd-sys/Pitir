@@ -23,6 +23,7 @@ func _init() -> void:
 	etkinlik = "labirent"
 	set_turu = 3
 	zemin_rengi = Color(0.86, 0.93, 0.8)
+	zemin_odasi = "orman"
 	pitir_boy = 200.0
 	pitir_yeri = Vector2(440, 120)
 

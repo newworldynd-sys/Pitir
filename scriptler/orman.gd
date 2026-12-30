@@ -22,6 +22,7 @@ const YAPRAK_ARA := Vector2(2.2, 4.5)
 var ana
 var pitir
 var acik := false
+var bocekler                # güneşe dokununca akşam ve ateş böcekleri
 var agac                     # gün gün büyüyen elma ağacı (agac.gd)
 var hayvanlar := []          # {"ad", "dugum": Sprite2D, "disarida": bool, "kalan": float}
 var yapraklar: Array[Sprite2D] = []
@@ -60,6 +61,10 @@ func _ready() -> void:
 	agac.ana = ana
 	agac.pitir = pitir
 	add_child(agac)
+	bocekler = preload("res://scriptler/ates_bocegi.gd").new()
+	bocekler.ana = ana
+	bocekler.pitir = pitir
+	add_child(bocekler)
 
 
 func girildi() -> void:

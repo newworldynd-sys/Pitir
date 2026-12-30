@@ -69,6 +69,28 @@ func _initialize() -> void:
 		o.kapat()
 		await bekle(0.1)
 		denetle(acik and not o.acik_mi() and sahne.menu_dugme.visible, "%s açılıp kapanıyor" % o.get_script().resource_path.get_file())
+	var prk = sahne.park
+	var prk_adlar: Array = prk.adlar()
+	denetle(prk_adlar.size() == sahne.oyunlar.size() and sahne.oyunlar.all(func(o): return prk_adlar.any(func(a): return sahne.get(a) == o)), "her oyun parkta bir kez duruyor")
+	denetle(prk.kok.visible and sahne.pitir.dinleme_engeli, "oyun kapanınca parka dönülüyor, parkta mikrofon dinlemiyor")
+	var prk_yer: Array = prk_adlar.filter(func(a): return not prk.gizli(sahne.get(a))).map(func(a):
+		var dgm: Button = sahne.get(a).dugme
+		var yari: float = 62.0 * dgm.get_meta("olcek")
+		return Rect2(dgm.position + Vector2(62 - yari, 62 - yari), Vector2(yari, yari) * 2.0))
+	var prk_cakisma := false
+	for i in prk_yer.size():
+		for j in i:
+			prk_cakisma = prk_cakisma or prk_yer[i].intersects(prk_yer[j])
+	denetle(not prk_cakisma and prk_yer.all(func(y): return Rect2(0, 330, 1080, 1590).encloses(y)), "düğmeler ekranda ve çakışmıyor")
+	for a in prk_adlar:
+		sayac_yaz(prk.SAYAC_ADI.get(a, a), 0 if a == "terazi" else 4)
+	denetle(prk.oneri_sec(3) == "terazi" and prk.oneri_sec(20000) == "terazi", "Pıtır en az oynananı öneriyor")
+	prk._oneriyi_ac()
+	denetle(sahne.get(prk.oneri).acik_mi(), "Pıtır'a dokununca önerilen oyun açılıyor")
+	sahne.get(prk.oneri).kapat()
+	od.veri["etkinlik"] = yedek.get("etkinlik", {}).duplicate(true)
+	sahne._menu_degistir()
+	denetle(not prk.kok.visible and not sahne.oyunlar[0].dugme.visible and sahne.dukkan.dugme.visible and not sahne.pitir.dinleme_engeli, "park kapanıyor, Pıtır yeniden dinliyor")
 
 	print("Bul bakalım")
 	var b = sahne.bul
@@ -184,10 +206,10 @@ func _initialize() -> void:
 		gorulen[iy.dert["duygu"]] = true
 		iy_tek = iy_tek and iy.kartlar.size() == 3 and iy.kartlar.filter(func(k): return k.get_meta("ad") == iy.dert["resim"]).size() == 1
 		if t == 0:
-			var yk = iy.kartlar.filter(func(k): return k.get_meta("ad") != iy.dert["resim"])[0]
-			iy._secildi(yk)
+			var iy_yanlis = iy.kartlar.filter(func(k): return k.get_meta("ad") != iy.dert["resim"])[0]
+			iy._secildi(iy_yanlis)
 			await bekle(0.4)
-			denetle(yk.disabled and iy.tur_no == 0, "yanlış çare turu geçirmiyor")
+			denetle(iy_yanlis.disabled and iy.tur_no == 0, "yanlış çare turu geçirmiyor")
 		var once: int = iy.tur_no
 		iy._secildi(iy.kartlar.filter(func(k): return k.get_meta("ad") == iy.dert["resim"])[0])
 		for i in 120:
@@ -199,7 +221,7 @@ func _initialize() -> void:
 	denetle(gorulen.size() >= 2, "art arda aynı dert gelmiyor")
 	denetle(sayac("duygu") == 2, "dört dert bir set sayılıyor")
 	iy.kapat()
-	denetle(not iy.acik_mi() and iy.dugme.visible, "iyi gel kapanıyor")
+	denetle(not iy.acik_mi() and sahne.menu_dugme.visible, "iyi gel kapanıyor")
 
 	print("Önce–sonra hikâyesi")
 	sayac_yaz("dusun", 1)
@@ -439,6 +461,7 @@ func _initialize() -> void:
 	print("Arkadaş")
 	var olay := []
 	kelimeler.arkadas_konusuyor.connect(func(acik): olay.append([acik, kelimeler.oynatici.pitch_scale]))
+	await bekle(0.2)
 	denetle(sahne.arkadas.govde.visible, "iki dilde papağan görünür")
 	kelimeler.hemen("elma")
 	denetle(is_equal_approx(kelimeler.oynatici.pitch_scale, 1.0), "ilk dili Pıtır söylüyor")
@@ -945,6 +968,498 @@ func _initialize() -> void:
 	denetle(sayac("sayi_boya") == 1, "üç resim bir set sayılıyor")
 	syb.kapat()
 
+	print("Ayıkla")
+	var ayk = sahne.ayikla
+	sayac_yaz("ayikla", 0)
+	ayk.ac()
+	for t in ayk.set_turu:
+		for i in 80:
+			if not ayk.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			denetle(ayk.sepetler.size() == 2 and ayk.parcalar.size() == 4 and ayk.oturan == 1, "iki sepet, dört nesne; ilkini Pıtır koyuyor")
+			var ayk_y = ayk.parcalar.filter(func(p): return not p.get_meta("oturdu"))[0]
+			var ayk_s = ayk.sepetler[1 - ayk_y.get_meta("sepet")]
+			ayk_y.position = ayk_s.position + ayk_s.size / 2.0 - ayk_y.size / 2.0
+			ayk.birak(ayk_y)
+			await bekle(0.5)
+			denetle(not ayk_y.get_meta("oturdu") and ayk_y.position.distance_to(ayk_y.get_meta("ev")) < 2.0, "yanlış sepette nesne yerine dönüyor")
+		denetle(ayk.tur == ["renk", "boyut", "yer"][t], "%s turu" % ayk.tur)
+		var ayk_once: int = ayk.tur_no
+		for p in ayk.parcalar.filter(func(q): return not q.get_meta("oturdu")):
+			var s = ayk.sepetler[p.get_meta("sepet")]
+			p.position = s.position + s.size / 2.0 - p.size / 2.0
+			ayk.birak(p)
+		denetle(ayk.kilitli and ayk.oturan == ayk.parcalar.size(), "hepsi sepetinde, tur bitiyor")
+		for i in 80:
+			if ayk.tur_no != ayk_once or sayac("ayikla") == 1:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("ayikla") == 1, "üç ayıklama bir set sayılıyor")
+	ayk.kapat()
+
+	print("Renk karıştır")
+	var krs = sahne.karistir
+	denetle(krs.karisim("sari", "kirmizi") == "turuncu" and krs.karisim("mavi", "sari") == "yesil" and krs.karisim("kirmizi", "kirmizi") == "" and krs.karisim("sari", "beyaz") == "", "karışım tablosu")
+	sayac_yaz("karistir", 0)
+	krs.ac()
+	for t in krs.set_turu:
+		for i in 80:
+			if not krs.kilitli:
+				break
+			await bekle(0.1)
+		var krs_boya := func(ad): return krs.boyalar.filter(func(k): return k.get_meta("ad") == ad)[0]
+		if t == 0:
+			denetle(krs.boyalar.size() == 3, "ilk sette üç ana renk")
+			var krs_y: Array = krs.TARIF[["turuncu", "yesil", "mor"].filter(func(a): return a != krs.hedef)[0]]
+			krs._secildi(krs_boya.call(krs_y[0]))
+			krs._secildi(krs_boya.call(krs_y[0]))
+			denetle(krs.secilen.size() == 1, "aynı boya iki kez katılmıyor")
+			krs._secildi(krs_boya.call(krs_y[1]))
+			for i in 100:
+				if not krs.kilitli:
+					break
+				await bekle(0.1)
+			denetle(krs.tur_no == 0 and krs.secilen.is_empty() and krs.deneme == 1, "başka renk çıkınca palet temizleniyor")
+		var krs_once: int = krs.tur_no
+		for a in krs.TARIF[krs.hedef]:
+			krs._secildi(krs_boya.call(a))
+		for i in 100:
+			if krs.tur_no != krs_once or sayac("karistir") == 1:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("karistir") == 1, "üç renk bir set sayılıyor")
+	krs.kapat()
+
+	print("Havai fişek")
+	var hvi = sahne.havai
+	sayac_yaz("havai", 0)
+	hvi.ac()
+	hvi.at(Vector2(300, 500))
+	await bekle(0.7)
+	denetle(hvi.fisekler.size() == 1 and hvi.fisekler[0]["acildi"] and hvi.sayi == 1, "dokununca fişek çıkıp açılıyor")
+	denetle(hvi.SEKILLER.all(func(s): return hvi.sekil_noktasi(s, 0.0).length() <= 1.05 and hvi.sekil_noktasi(s, 0.999).distance_to(hvi.sekil_noktasi(s, 0.0)) < 0.1), "şekiller kapalı")
+	for t in hvi.set_turu:
+		for i in 60:
+			if not hvi.kilitli:
+				break
+			await bekle(0.1)
+		while not hvi.kilitli:
+			hvi.at(Vector2(540, 600))
+			await bekle(0.05)
+		if t == 0:
+			var hvi_n: int = hvi.fisekler.size()
+			hvi.at(Vector2(200, 400))
+			denetle(hvi.fisekler.size() == hvi_n + 1, "yıldız yanarken de fişek atılıyor")
+	denetle(hvi.gosteri > 0.0, "beşinci yıldızda büyük gösteri")
+	for i in 90:
+		if sayac("havai") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("havai") == 1, "beş yıldız bir set sayılıyor")
+	hvi.kapat()
+
+	print("Doğum günü pastası")
+	var pst = sahne.pasta
+	sayac_yaz("pasta", 0)
+	pst.ac()
+	for t in pst.set_turu:
+		for i in 60:
+			if pst.asama == "krema" and not pst.kilitli:
+				break
+			await bekle(0.1)
+		pst.mum_dik()
+		pst._krema_sec("mavi")
+		for i in 60:
+			if pst.asama == "sus" and not pst.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			denetle(pst.mumlar.is_empty() and pst.asama == "sus" and pst.krema.modulate.a > 0.9, "krema seçilince süslemeye geçiyor")
+		for i in pst.SUS_ADET + 2:
+			pst._sus_koy(pst.SUSLER[i % 4])
+		for i in 60:
+			if pst.asama == "mum" and not pst.kilitli:
+				break
+			await bekle(0.1)
+		denetle(pst.susler == pst.SUS_ADET and pst.asama == "mum", "altı süsten sonra mumlar")
+		for i in pst.mum_hedef + 1:
+			pst.mum_dik()
+		for i in 60:
+			if pst.asama == "ufle":
+				break
+			await bekle(0.1)
+		denetle(pst.mumlar.size() == pst.mum_hedef and sahne.pitir.ufleme, "istenen sayıda mum yanıyor, üfleme dinleniyor")
+		if t == 0:
+			pst.sondur(0)
+			denetle(pst.asama == "ufle" and pst.mumlar[0]["alev"] == null, "dokunulan mum sönüyor")
+			sahne.pitir.set_process(false)
+			var pst_mik: bool = sahne.pitir.mikrofon_acik
+			sahne.pitir.mikrofon_acik = true
+			sahne.pitir.mik_db = 0.0
+			sahne.pitir.yanki_esik = -80.0
+			await bekle(0.5)
+			sahne.pitir.mikrofon_acik = pst_mik
+			sahne.pitir.set_process(true)
+			denetle(pst.asama == "bitti" and not sahne.pitir.ufleme, "üfleyince hepsi sönüyor")
+		else:
+			pst.uflendi()
+		await bekle(0.2)
+	for i in 60:
+		if sayac("pasta") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("pasta") == 1, "üç pasta bir set sayılıyor")
+	pst.kapat()
+
+	print("Kardan adam")
+	var kda = sahne.kardan_adam
+	sayac_yaz("kardan_adam", 0)
+	kda.ac()
+	for t in kda.set_turu:
+		for n in 3:
+			for i in 80:
+				if kda.top and not kda.kilitli and kda.no == n:
+					break
+				await bekle(0.1)
+			for i in 12:
+				kda.yuvarla(200.0 if i % 2 == 0 else -200.0)
+			denetle(kda.no == n + 1 and kda.top == null, "%d. top büyüyüp yerine geçiyor" % (n + 1))
+		for i in 80:
+			if not kda.kilitli and not kda.tepsi.is_empty():
+				break
+			await bekle(0.1)
+		kda.tak("bas", "kozmetik/kasket")
+		kda.tak("bas", "kozmetik/tac")
+		denetle(kda.takilan.size() == 1 and not kda.kilitli, "yeni şapka eskisinin yerine geçiyor")
+		kda.tak("burun", "yiyecek/havuc")
+		kda.tak("boyun", "kozmetik/atki")
+		denetle(kda.kilitli, "burun, şapka, atkı tamam: kardan adam bitti")
+		var kda_once: int = kda.tur_no
+		for i in 80:
+			if kda.tur_no != kda_once or sayac("kardan_adam") == 1:
+				break
+			await bekle(0.1)
+	await bekle(0.5)
+	denetle(sayac("kardan_adam") == 1, "üç kardan adam bir set sayılıyor")
+	kda.kapat()
+
+	print("Uzay yolculuğu")
+	var uzy = sahne.uzay
+	sayac_yaz("uzay", 0)
+	uzy.ac()
+	for t in uzy.set_turu:
+		for i in 80:
+			if uzy.asama == "ucus" and uzy.tur_no == t:
+				break
+			await bekle(0.1)
+		if t == 0:
+			uzy.yonel(Vector2(300, 1000))
+			uzy.roket.position = Vector2(300, 870) - uzy.ROKET / 2.0
+			var uzy_c = uzy._cisim("yildiz")
+			uzy_c["n"].position = Vector2(300, 860) - uzy_c["n"].size / 2.0
+			await bekle(0.15)
+			denetle(uzy.toplanan == 1, "rokete değen yıldız toplanıyor")
+			var uzy_t = uzy._cisim("tas")
+			uzy_t["n"].position = Vector2(300, 860) - uzy_t["n"].size / 2.0
+			await bekle(0.15)
+			denetle(uzy_t["carpti"] and uzy.asama == "ucus", "göktaşı yalnız sallıyor")
+		while uzy.asama == "ucus":
+			uzy.topla(uzy._cisim("yildiz"))
+		denetle(uzy.toplanan == uzy.istenen and uzy.gezegen != null, "yeterli yıldızla gezegene varılıyor")
+	denetle(uzy.duraklar[2] == "ay", "son durak Ay")
+	for i in 80:
+		if sayac("uzay") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("uzay") == 1, "üç durak bir set sayılıyor")
+	uzy.kapat()
+
+	print("Uçurtma")
+	var ucr = sahne.ucurtma
+	sayac_yaz("ucurtma", 0)
+	ucr.ac()
+	for t in ucr.set_turu:
+		for i in 60:
+			if ucr.tur_no == t and not ucr.kilitli:
+				break
+			await bekle(0.1)
+		if t == 0:
+			ucr.deg(ucr.kurdele_yolla("turuncu"))
+			denetle(ucr.yakalanan == 0 and ucr.kuyruk.is_empty(), "başka renk kuyruğa eklenmiyor")
+			ucr.kurdele_yolla(ucr.istenen_renk)["p"] = ucr.yer
+			await bekle(0.15)
+			denetle(ucr.yakalanan >= 1, "uçurtmaya değen kurdele yakalanıyor")
+		while not ucr.kilitli:
+			ucr.deg(ucr.kurdele_yolla(ucr.istenen_renk))
+		denetle(ucr.kuyruk.size() == 3 * (t + 1), "kuyruk uzuyor (%d)" % ucr.kuyruk.size())
+	for i in 60:
+		if sayac("ucurtma") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("ucurtma") == 1, "üç renk bir set sayılıyor")
+	ucr.kapat()
+
+	print("Meyve suyu oyunu")
+	var mys = sahne.meyve_suyu
+	sayac_yaz("meyve_suyu", 0)
+	mys.ac()
+	for t in mys.set_turu:
+		for i in 120:
+			if mys.asama == "meyve" and mys.tur_no == t and not mys.kilitli:
+				break
+			await bekle(0.1)
+		mys.blendera_dokun()
+		denetle(mys.asama == "meyve", "meyvesiz çalışmıyor")
+		for a in ["muz", "cilek", "muz", "elma"]:
+			mys.meyve_at(a)
+		denetle(mys.secilen.size() == 3, "üç meyve yetiyor")
+		for i in 60:
+			if mys.asama == "hazir":
+				break
+			await bekle(0.1)
+		mys.blendera_dokun()
+		denetle(mys.asama == "karisiyor", "dokununca karışıyor")
+		if t == 0:
+			await bekle(2.0)
+			denetle(mys.seviye > 0.9 and mys.renk.is_equal_approx(mys.karisim(["muz", "muz", "cilek"])), "su meyvelerin renginde")
+	for i in 120:
+		if sayac("meyve_suyu") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("meyve_suyu") == 1, "üç bardak bir set sayılıyor")
+	mys.kapat()
+
+	print("Dalış")
+	var dls = sahne.dalis
+	sayac_yaz("dalis", 0)
+	dls.ac()
+	for t in dls.set_turu:
+		for i in 60:
+			if dls.tur_no == t and not dls.kilitli:
+				break
+			await bekle(0.1)
+		denetle(kelimeler.sesi_var(dls.aranan), "aranan canlının sesi var: " + dls.aranan)
+		if t == 0:
+			dls.deg(dls.CANLILAR.filter(func(a): return a != dls.aranan)[0])
+			denetle(not dls.kilitli and dls.tur_no == 0, "başka canlı turu bitirmiyor")
+			if dls.canlilar[dls.aranan]["p"].x > 1080.0:
+				dls.gecen = 99.0
+				await bekle(0.1)
+				denetle(dls.ok.visible and not dls.ok.flip_h, "aranan uzaktaysa ok gösteriyor")
+			dls.yer = dls.canlilar[dls.aranan]["p"] + Vector2(-60, -60)
+			await bekle(0.2)
+			denetle(dls.kilitli and dls.kamera > 0.0, "denizaltı değince bulunuyor, kamera kayıyor")
+		else:
+			dls.deg(dls.aranan)
+	for i in 60:
+		if sayac("dalis") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("dalis") == 1, "dört canlı bir set sayılıyor")
+	dls.kapat()
+
+	print("Dans partisi")
+	var dsk = sahne.disko
+	var dpt = sahne.pitir
+	while sahne.gecis:
+		await bekle(0.1)
+	if sahne.oda != 0:
+		sahne.oda_degistir(0)
+	for i in 80:
+		if not sahne.gecis and dpt.durum == dpt.Durum.DINLIYOR:
+			break
+		await bekle(0.1)
+	sayac_yaz("disko", 0)
+	dsk.dokun()
+	await bekle(1.5)
+	denetle(dsk.acik and dpt.durum == dpt.Durum.OYUN and dsk.guc == 1.0 and dsk.adim >= 1, "lambaya dokununca parti başlıyor, Pıtır dans ediyor")
+	dsk.coss()
+	denetle(dsk.istek != "" and dpt.durum == dpt.Durum.OYUN, "Pıtır'a dokunmak partiyi bozmuyor")
+	dsk.dokun()
+	await bekle(1.2)
+	denetle(not dsk.acik and dsk.guc == 0.0 and dpt.durum != dpt.Durum.OYUN, "ikinci dokunuşta bitiyor")
+	for i in 40:
+		if dpt.durum == dpt.Durum.DINLIYOR:
+			break
+		await bekle(0.1)
+	dsk.dokun()
+	sahne.hareket.basla()
+	await bekle(0.2)
+	denetle(not dsk.acik and sahne.hareket.calisiyor, "Hareket başlayınca parti ona yer veriyor")
+	sahne.hareket.dur()
+	for i in 40:
+		if dpt.durum == dpt.Durum.DINLIYOR:
+			break
+		await bekle(0.1)
+	dsk.dokun()
+	dsk.kalan = 0.3
+	await bekle(0.8)
+	denetle(sayac("disko") == 1 and not dsk.acik, "sonuna kadar süren parti sayılıyor")
+
+	print("Ateş böcekleri")
+	while sahne.gecis:
+		await bekle(0.1)
+	sahne.oda_degistir(5)
+	await bekle(0.3)
+	while sahne.gecis:
+		await bekle(0.1)
+	var abc = sahne.odalar[5].bocekler
+	sayac_yaz("ates_bocegi", 0)
+	abc.basla()
+	await bekle(1.4)
+	denetle(abc.guc == 1.0 and abc.bocekler.size() == 7, "akşam oluyor, yedi böcek çıkıyor")
+	abc.yak(0)
+	abc.yak(0)
+	denetle(abc.yanan == 1, "aynı böcek iki kez sayılmıyor")
+	for i in 7:
+		abc.yak(i)
+	await bekle(1.6)
+	denetle(abc.kalp == 1.0 and sayac("ates_bocegi") == 1, "hepsi yanınca kalp çiziyorlar")
+	abc.bitir()
+	await bekle(1.4)
+	denetle(abc.guc == 0.0, "gün geri geliyor")
+
+	print("Oto yıkama")
+	var ykm = sahne.yikama
+	sayac_yaz("yikama", 0)
+	ykm.ac()
+	for t in ykm.set_turu:
+		for a in 3:
+			for i in 80:
+				if not ykm.kilitli and ykm.tur_no == t and ykm.asama == a and ykm.lekeler.size() == ykm.LEKE:
+					break
+				await bekle(0.1)
+			denetle(ykm.lekeler.size() == ykm.LEKE and not ykm.kilitli, "%s: dokuz yer işlenecek" % ykm.ARACLAR[a])
+			if a == 0 and t == 0:
+				ykm.sur(Vector2(540, 1900))
+				denetle(ykm.lekeler.size() == ykm.LEKE, "uzaktan silinmiyor")
+			for p in ykm.noktalar:
+				ykm.sur(ykm.YER + p + (Vector2(20, -90) if a == 1 else Vector2.ZERO))
+			denetle(ykm.lekeler.is_empty() and ykm.kilitli, "%s işi bitti" % ykm.ARACLAR[a])
+	for i in 80:
+		if sayac("yikama") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("yikama") == 1, "üç taşıt bir set sayılıyor")
+	ykm.kapat()
+
+	print("Pizza")
+	var pzz = sahne.pizza
+	sayac_yaz("pizza", 0)
+	pzz.ac()
+	for t in pzz.set_turu:
+		for i in 80:
+			if pzz.asama == "sos" and pzz.tur_no == t and not pzz.kilitli:
+				break
+			await bekle(0.1)
+		pzz.koy("mantar")
+		denetle(pzz.konan == 0, "sos sürülmeden malzeme konmuyor")
+		for p in pzz.sos_noktalari:
+			pzz.sos_sur(pzz.ORTA + p)
+		denetle(pzz.asama == "malzeme", "sos her yere sürüldü")
+		for i in pzz.KAC + 1:
+			pzz.koy(pzz.MALZEMELER[i % 5])
+		denetle(pzz.konan == pzz.KAC, "sekiz malzeme")
+		for i in 90:
+			if pzz.asama == "ye" and not pzz.kilitli:
+				break
+			await bekle(0.1)
+		denetle(pzz.asama == "ye" and pzz.pisti == 1.0, "fırında pişiyor")
+		if t == 0:
+			denetle(pzz._dilim_no(pzz.ORTA + Vector2(30, -200)) == 0 and pzz._dilim_no(pzz.ORTA + Vector2(-30, -200)) == 5 and pzz._dilim_no(Vector2(20, 20)) == -1, "dokunulan dilim bulunuyor")
+		pzz.dilim_ye(2)
+		pzz.dilim_ye(2)
+		denetle(pzz.yenen == 1, "yenen dilim bir daha yenmiyor")
+		for i in 6:
+			pzz.dilim_ye(i)
+	for i in 80:
+		if sayac("pizza") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("pizza") == 1, "üç pizza bir set sayılıyor")
+	pzz.kapat()
+
+	print("Keşif parıltısı")
+	var ksf = sahne.kesif
+	while sahne.gecis:
+		await bekle(0.1)
+	if sahne.oda != 6:
+		sahne.oda_degistir(6)
+	await bekle(0.3)
+	while sahne.gecis:
+		await bekle(0.1)
+	od.veri["kesif"] = []
+	ksf.durgun = 99.0
+	await bekle(1.2)
+	denetle(ksf.guc == 1.0 and ksf.simdi[0] == "dalis", "bilinmeyen yer ışıldıyor")
+	ksf.dokunuldu(Vector2(400, 1500))
+	denetle(ksf.siradaki(6).size() == 2, "başka yere dokunmak keşif sayılmıyor")
+	ksf.dokunuldu(Vector2(410, 760))
+	await bekle(0.8)
+	denetle(ksf.siradaki(6).is_empty() and ksf.guc == 0.0, "dokunulan yer bir daha ışıldamıyor")
+
+	print("Yatak")
+	var ytk = sahne.yatak
+	var ptr = sahne.pitir
+	if sahne.oda != 0:
+		sahne.oda_degistir(0)
+	for i in 80:
+		if not sahne.gecis and ptr.durum == ptr.Durum.DINLIYOR:
+			break
+		await bekle(0.1)
+	ptr.uyku_dugmesi()
+	denetle(ptr.durum == ptr.Durum.UYKU and not ytk.isikli, "yat deyince önce yatağa yürüyor")
+	await bekle(3.5)
+	denetle(ptr.position.distance_to(ytk.PITIR_YERI) < 2.0 and ytk.on.z_index == 3 and absf(sahne.kamera.position.x) < 2.0, "yatakta, yorganın altında, kamera yatakta")
+	await bekle(2.5)
+	ytk.yildiza_dokun(0)
+	denetle(ytk.isikli and ytk.yildizlar.all(func(s): return s.scale.x > 0.0) and ptr.durum == ptr.Durum.UYKU, "tavanda yıldızlar yanıyor, dokununca Pıtır uyanmıyor")
+	ptr.uyku_dugmesi()
+	await bekle(1.5)
+	denetle(ptr.position == Vector2(540, ptr.ZEMIN_Y) and ptr.scale == Vector2.ONE and ytk.on.z_index == 0 and not ytk.isikli and absf(sahne.kamera.position.x - 540.0) < 2.0, "uyanınca yerine dönüyor")
+	ptr.uyu()
+	await bekle(1.0)
+	ptr.uyan()
+	await bekle(2.5)
+	denetle(ptr.durum != ptr.Durum.UYKU and ptr.scale == Vector2.ONE and ptr.position.y == ptr.ZEMIN_Y and not ytk.isikli, "yolda uyandırılınca yatağa geçmiyor")
+	ptr.uyu()
+	await bekle(3.5)
+	ptr.uyan()
+	await bekle(0.2)
+	sahne.oda_degistir(2)
+	await bekle(0.1)
+	denetle(ptr.scale == Vector2.ONE and ytk.on.z_index == 0, "yataktan inerken oda değişirse boyu düzeliyor")
+
+	print("Su")
+	if sahne.oda != 2:
+		sahne.oda_degistir(2)
+	await bekle(4.5)
+	var kvs = sahne.banyo.su
+	denetle(kvs.doluluk == 1.0, "Pıtır girince küvet doluyor")
+	kvs.dokun(kvs.MUSLUK)
+	denetle(kvs.renk_no == 1 and kvs.akan > 0.0, "musluğa dokununca suyun rengi değişiyor")
+	denetle(kvs.dokun(kvs.ORTA) and not kvs.damlalar.is_empty() and not kvs.dokun(Vector2(200, 1500)), "suya dokununca sıçrıyor")
+	denetle(sahne.su.yuzeyler.size() == 3 and sahne.su.suda_mi(6, Vector2(540, 760)) and not sahne.su.suda_mi(6, Vector2(980, 900)) and sahne.su.suda_mi(5, Vector2(780, 830)), "deniz ve dere maskeden tanınıyor, kaya su değil")
+	var ayn = sahne.banyo.ayna
+	denetle(not ayn.dokun(Vector2(700, 600)) and ayn.dokun(ayn.CAM.get_center()) and ayn.no == 0 and ayn.yuz.texture != null, "aynaya dokununca komik yüz")
+	ayn.dokun(ayn.CAM.get_center())
+	denetle(ayn.no == 1, "her dokunuşta sıradaki yüz")
+	sahne.oda_degistir(3)
+	await bekle(2.5)
+	denetle(kvs.doluluk == 0.0, "çıkınca küvet boşalıyor")
+	sayac_yaz("fiskiye", 0)
+	sahne.fiskiye.dokun()
+	await bekle(1.5)
+	denetle(sahne.fiskiye.gokkusagi == 1.0 and sayac("fiskiye") == 1, "fıskiye açılıyor, gökkuşağı beliriyor")
+	sahne.fiskiye.kalan = 0.1
+	await bekle(2.5)
+	denetle(sahne.fiskiye.gokkusagi == 0.0 and sahne.fiskiye.guc == 0.0, "fıskiye kendiliğinden kapanıyor")
+	denetle(["otobus", "tren", "ucak"].all(func(a): return not sahne.odalar[7].tasit[a].visible), "bekleyen taşıtlar plajda görünmüyor")
+
 	print("Akıllı tekrar")
 	var ODz = root.get_node("OyunDurumu")
 	ODz.veri["zor"] = {}
@@ -1163,6 +1678,8 @@ func _initialize() -> void:
 	var yl = sahne.odalar[7]
 	if yl.tasit["araba"].texture != null:
 		ay.egme = true
+		while sahne.gecis:
+			await bekle(0.1)
 		sahne.oda_degistir(7)
 		await bekle(7.0)
 		denetle(sahne.oda == 7 and yl.acik and yl.yesil, "yola girildi, ışık yeşil")
@@ -1181,6 +1698,7 @@ func _initialize() -> void:
 			eg.oku(Vector3(7.0, -7.0, 0.0), 0.016)
 			await bekle(0.016)
 		denetle(yl.tasit["araba"].position.x > ax + 30.0, "telefon eğilince araba yuvarlanıyor")
+		yl.tren_yolda = false                      # kendiliğinden geçen tren çıkmak üzere olabilir
 		yl.tren_gelsin()
 		var tx: float = yl.tasit["tren"].position.x
 		await bekle(0.6)

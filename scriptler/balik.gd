@@ -38,6 +38,8 @@ func _kuruldu() -> void:
 	gok.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kok.add_child(gok)
 	kok.move_child(gok, 1)
+	_dalgalar(kok.get_child(0), [Vector2(80, 420), Vector2(480, 440), Vector2(820, 410), Vector2(180, 760), Vector2(700, 900),
+			Vector2(90, 1180), Vector2(560, 1330), Vector2(250, 1560)].map(func(v): return v + TASMA))
 	balon = _panel(Vector2(500, 60), Vector2(420, 250), Color.WHITE, 60)
 	kok.add_child(balon)
 	kova = _resim("plaj/kova", 230.0)

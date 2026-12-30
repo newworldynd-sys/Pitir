@@ -20,6 +20,7 @@ func _init() -> void:
 	etkinlik = "eksik"
 	set_turu = 5
 	zemin_rengi = Color(1.0, 0.93, 0.86)
+	zemin_odasi = "yatak_odasi"
 
 
 func _dugme_ikonu() -> void:

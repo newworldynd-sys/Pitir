@@ -123,7 +123,14 @@ func cikildi() -> void:
 	yer_alacak = false
 
 
+## Ekran dışında bekleyen taşıt soldaki odanın (plaj) içinde görünmesin.
+func _bekleyenleri_gizle() -> void:
+	for ad in tasit:
+		tasit[ad].visible = acik or tasit[ad].position.x > BOY[ad] / 2.0
+
+
 func _process(delta: float) -> void:
+	_bekleyenleri_gizle()
 	if not acik:
 		return
 	if yer_alacak and pitir and ana and not ana.gecis and pitir.durum == pitir.Durum.DINLIYOR:

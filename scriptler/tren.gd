@@ -51,6 +51,7 @@ func _kuruldu() -> void:
 	cim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kok.add_child(cim)
 	kok.move_child(cim, 1)
+	_bulutlar(kok.get_child(0), [[TASMA + Vector2(60, 230), 260.0], [TASMA + Vector2(760, 260), 230.0]])
 	var ray := _panel(Vector2(-TASMA.x, RAY_Y), Vector2(SAHNE.x + TASMA.x * 2.0, 22), Color(0.5, 0.36, 0.26), 0, 0)
 	kok.add_child(ray)
 	kok.move_child(ray, 2)

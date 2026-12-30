@@ -28,6 +28,7 @@ func _init() -> void:
 	etkinlik = "terazi"
 	set_turu = 5
 	zemin_rengi = Color(0.9, 0.96, 0.9)
+	zemin_odasi = "mutfak"
 
 
 func _dugme_ikonu() -> void:

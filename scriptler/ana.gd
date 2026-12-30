@@ -76,6 +76,22 @@ var yapboz                   # parçaları yerine sürükle
 var labirent                 # Pıtır'ı hedefe götür
 var ses_treni                # harfle başlayan resim vagona biner
 var sayi_boya                # rakama göre boya
+var ayikla                   # sepetlere ayırma (renk, boyut, yer)
+var karistir                 # iki boyadan yeni renk
+var havai                    # gece göğünde havai fişek
+var pasta                    # doğum günü pastası, mum üfleme
+var kardan_adam              # kartopu yuvarla, giydir
+var uzay                     # roketle yıldız topla
+var ucurtma                  # renkli kurdele yakala
+var meyve_suyu               # blender
+var dalis                    # denizaltıyla canlı ara
+var yikama                   # oto yıkama
+var pizza                    # pizza yap, pişir, ye
+var kesif                    # keşfedilmemiş yerlerin parıltısı
+var disko                    # yatak odasında dans partisi
+var yatak                    # Pıtır'ın yattığı yer
+var su                       # dere ve denizin dalgası
+var fiskiye                  # bahçede renkli su ve gökkuşağı
 var ruya                     # uyurken günün kelimeleri
 var oyunlar: Array = []      # menüdeki sırayla
 var gun_dugumu               # gün ışığı ve günün sürprizi
@@ -87,6 +103,7 @@ var arkadas                  # ikinci dili söyleyen papağan
 var egim                     # telefonu eğme ve sallama
 var menu_dugme: Button       # oyun düğmelerini açıp kapatan tek düğme
 var menu_acik := false
+var park                     # oyun seçme ekranı
 var oturum_sn := 0.0
 var gunluk_sn := 0.0         # bugün oyunun açık kaldığı süre; kapatıp açınca sürer, gece yarısı sıfırlanır
 var gun := ""
@@ -203,7 +220,30 @@ func _ready() -> void:
 	add_child(ses_treni)
 	sayi_boya = preload("res://scriptler/boya.gd").new()
 	add_child(sayi_boya)
-	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, labirent, ses_treni, sayi_boya, yaz, resim, muzik, soyle]
+	ayikla = preload("res://scriptler/ayikla.gd").new()
+	add_child(ayikla)
+	karistir = preload("res://scriptler/karistir.gd").new()
+	add_child(karistir)
+	havai = preload("res://scriptler/havai.gd").new()
+	add_child(havai)
+	pasta = preload("res://scriptler/pasta.gd").new()
+	pasta.pitir = pitir
+	add_child(pasta)
+	kardan_adam = preload("res://scriptler/kardan_adam.gd").new()
+	add_child(kardan_adam)
+	uzay = preload("res://scriptler/uzay.gd").new()
+	add_child(uzay)
+	ucurtma = preload("res://scriptler/ucurtma.gd").new()
+	add_child(ucurtma)
+	meyve_suyu = preload("res://scriptler/meyve_suyu.gd").new()
+	add_child(meyve_suyu)
+	dalis = preload("res://scriptler/dalis.gd").new()
+	add_child(dalis)
+	yikama = preload("res://scriptler/yikama.gd").new()
+	add_child(yikama)
+	pizza = preload("res://scriptler/pizza.gd").new()
+	add_child(pizza)
+	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, labirent, ses_treni, sayi_boya, ayikla, karistir, yaz, resim, muzik, havai, pasta, kardan_adam, uzay, ucurtma, meyve_suyu, dalis, yikama, pizza, soyle]
 	dukkan = preload("res://scriptler/dukkan.gd").new()
 	add_child(dukkan)
 	dukkan.alindi.connect(_dukkandan_alindi)
@@ -223,6 +263,25 @@ func _ready() -> void:
 	giyin.ana = self
 	giyin.pitir = pitir
 	add_child(giyin)
+	su = preload("res://scriptler/su.gd").new()
+	su.ana = self
+	add_child(su)
+	yatak = preload("res://scriptler/yatak.gd").new()
+	yatak.ana = self
+	yatak.pitir = pitir
+	yatak.position = -SAHNE / 2.0
+	yatak_odasi.add_child(yatak)
+	yatak_odasi.move_child(yatak, 0)
+	pitir.yatak = yatak
+	disko = preload("res://scriptler/disko.gd").new()
+	disko.ana = self
+	disko.pitir = pitir
+	disko.position = -SAHNE / 2.0
+	yatak_odasi.add_child(disko)
+	fiskiye = preload("res://scriptler/fiskiye.gd").new()
+	fiskiye.ana = self
+	fiskiye.pitir = pitir
+	bahce.add_child(fiskiye)
 	ruya = preload("res://scriptler/ruya.gd").new()
 	ruya.ana = self
 	ruya.pitir = pitir
@@ -259,6 +318,9 @@ func _ready() -> void:
 	egim.canlilik = canlilik
 	yakala.egim_dugumu = egim
 	add_child(egim)
+	kesif = preload("res://scriptler/kesif.gd").new()
+	kesif.ana = self
+	add_child(kesif)
 	dis.kok.visibility_changed.connect(_oyun_dugmeleri)
 	for panel in [ebeveyn, album, gardrop, dukkan] + oyunlar:
 		panel.acildi.connect(_panel_degisti)
@@ -284,7 +346,7 @@ func _ready() -> void:
 func _yerlesim() -> void:
 	var g: Vector2 = get_viewport().get_visible_rect().size
 	kayma = ((g - SAHNE) / 2.0).max(Vector2.ZERO)
-	for k in [ui, gardrop, dis, album, dukkan, ebeveyn, arkadas] + oyunlar:
+	for k in [ui, gardrop, dis, album, dukkan, ebeveyn, arkadas, park] + oyunlar:
 		k.offset = kayma
 	yan_perde[0].size = Vector2(kayma.x, g.y)
 	yan_perde[1].position.x = kayma.x + SAHNE.x
@@ -341,8 +403,12 @@ func _dunya_ui(p: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform() * p - kayma
 
 
+func _dinleme_guncelle() -> void:
+	pitir.dinleme_engeli = ebeveyn.acik_mi() or album.acik_mi() or gardrop.acik_mi() or dukkan.acik_mi() or _oyun_acik() or menu_acik
+
+
 func _panel_degisti() -> void:
-	pitir.dinleme_engeli = ebeveyn.acik_mi() or album.acik_mi() or gardrop.acik_mi() or dukkan.acik_mi() or _oyun_acik()
+	_dinleme_guncelle()
 	if not gecis:
 		_oda_arayuzu()
 
@@ -398,6 +464,8 @@ func oda_degistir(yeni: int) -> void:
 	sol_ok.visible = false
 	yatak_butonlari.visible = false
 	menu_acik = false
+	park.goster(false)
+	_dinleme_guncelle()
 	menu_dugme.visible = false
 	for o in oyunlar:
 		o.dugme.visible = false
@@ -462,10 +530,7 @@ func _oyun_acik() -> bool:
 	return oyunlar.any(func(o): return o.acik_mi())
 
 
-## Sol üstteki menü düğmesi: dört renkli kare. Dokununca oyun düğmeleri altına dizilir.
-const MENU_SUTUNU := 5
-
-
+## Sol üstteki menü düğmesi: dört renkli kare. Dokununca oyun parkı (oyun seçme ekranı) açılır.
 func _menu_kur() -> void:
 	menu_dugme = Button.new()
 	menu_dugme.position = Vector2(24, 158)
@@ -495,23 +560,19 @@ func _menu_kur() -> void:
 		menu_dugme.add_child(k)
 	menu_dugme.pressed.connect(_menu_degistir)
 	ui.add_child(menu_dugme)
-	for i in oyunlar.size():
-		oyunlar[i].dugme.position = Vector2(24 + 138 * (i / MENU_SUTUNU), 158 + 138 * (i % MENU_SUTUNU + 1))   # beşerli sütunlar
-		oyunlar[i].dugme.pivot_offset = Vector2(62, 62)
+	park = preload("res://scriptler/oyun_parki.gd").new()
+	park.ana = self
+	park.kapat_istendi.connect(_menu_degistir)
+	add_child(park)
 
 
 func _menu_degistir() -> void:
 	SesYoneticisi.efekt("tik", 0.05)
 	_bas_animasyonu(menu_dugme)
 	menu_acik = not menu_acik
-	_oyun_dugmeleri()
+	_panel_degisti()                      # park açıkken Pıtır görünmez: mikrofon da dinlemesin
 	if menu_acik:
-		for i in oyunlar.size():
-			var d: Button = oyunlar[i].dugme
-			d.scale = Vector2.ZERO
-			var tw := d.create_tween()
-			tw.tween_interval(0.04 * i)
-			tw.tween_property(d, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		park.canlandir()
 
 
 ## Menü ve oyun düğmeleri: uyku, geçiş ve açık panel sırasında görünmez.
@@ -519,7 +580,8 @@ func _oyun_dugmeleri() -> void:
 	var g: bool = pitir.durum != pitir.Durum.UYKU and not gecis and not _oyun_acik() \
 		and not album.acik_mi() and not ebeveyn.acik_mi() and not dis.acik_mi() and not dukkan.acik_mi()
 	menu_dugme.visible = g
-	dukkan.dugme.visible = g
+	dukkan.dugme.visible = g and not menu_acik
+	park.goster(menu_acik and (g or _oyun_acik()))      # oyun kapanınca yeniden parka dönülür
 	for o in oyunlar:
 		o.dugme.visible = g and menu_acik and not (o.has_method("gizli_mi") and o.gizli_mi())
 
@@ -567,6 +629,8 @@ func _balon_ikonu() -> void:
 
 
 func _uyudu() -> void:
+	menu_acik = false
+	_dinleme_guncelle()
 	gardrop.kapat()
 	uyku_ipucu = false
 	_parilti_durdur(uyku_buton)
@@ -594,6 +658,8 @@ func _beslendi(_ad: String) -> void:
 
 func _sure_doldu() -> void:
 	sinir_doldu = true
+	menu_acik = false
+	_panel_degisti()
 	for o in oyunlar:
 		o.kapat()
 	if oda != 0:

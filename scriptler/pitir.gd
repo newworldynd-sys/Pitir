@@ -172,6 +172,8 @@ var saklaniyor := false       # ce-e: gözlerini kapattı, çocuk bekleniyor
 var ce_hakki := 0
 var son_bosta := ""
 var eli_dolu := false          # saksı taşıyor (esyalar.gd)
+var yatak                       # yatak.gd: varsa uyumak için yatağa gider
+var kalkiyor := false           # yataktan inerken: yürüme komutu beklemez, yok sayılır
 var dinlenme_kilidi := false    # süre sınırı doldu: Pıtır uyur ve uyanmaz
 
 # dokunma / okşama
@@ -844,6 +846,7 @@ func yuru(hedef_x: float, sure: float) -> void:
 	kopuk_sapkasi = false
 	islak = false
 	_konumu_birak()
+	_yataktan_ayril()
 	saklaniyor = false
 	yon = signf(hedef_x - position.x) if hedef_x != position.x else 1.0
 	konum_tw = create_tween().set_parallel()
@@ -878,7 +881,7 @@ func agiz_ac(acik: bool) -> void:
 ## Araya giren her tepki yürüyüşü keser; o zaman sonra() hiç çağrılmaz.
 func git(hedef_x: float, sonra: Callable = Callable()) -> void:
 	etkilesim()
-	if durum in [Durum.UYKU, Durum.OYUN, Durum.RITIM]:
+	if kalkiyor or durum in [Durum.UYKU, Durum.OYUN, Durum.RITIM]:
 		return
 	if sapka_yerde and sapka_macerasi:   # çocuk başka bir şey istedi: macera kısaca kapanır
 		_sapkayi_tak()
@@ -964,6 +967,7 @@ func atla(hedef: Vector2, sure: float, tepede: Callable) -> void:
 	_konumu_birak()
 	_tepki(kare("sevinc", konusuyor_tex), sure + 0.35, _zipla, "atlama")
 	SesYoneticisi.pitir_sesi("hoop")
+	_yataktan_ayril()
 	var bas := position
 	var tepe := Vector2(lerpf(bas.x, hedef.x, 0.5), minf(bas.y, hedef.y) - 330.0)
 	konum_tw = create_tween()
@@ -1284,6 +1288,76 @@ func uyu() -> void:
 	kayit.set_recording_active(false)
 	durum = Durum.UYKU
 	_hareketi_sifirla()
+	uyudu.emit()
+	if yatak and position.x < 1080.0 and position != yatak.PITIR_YERI:
+		_yataga_gec()
+	else:
+		_uykuya_dal()
+
+
+## Yatağa yürür, atlar, yorganın altına girer; sonra uykuya dalar. Uyanınca zincir yarıda kesilir.
+func _yataga_gec() -> void:
+	_konumu_birak()
+	kalkiyor = false
+	zzz_sayac = 6.0
+	yatak.kamerayi_getir(true)
+	_gorsel(kare("esneme", goz_kapali_tex))
+	if not SesYoneticisi.pitir_sesi("esneme"):
+		SesYoneticisi.efekt("mirlama", 0.0, -6.0)
+	var kenar := Vector2(yatak.KENAR_X, ZEMIN_Y)
+	var sure := clampf(position.distance_to(kenar) / 520.0, 0.1, 1.6)
+	var adim := maxi(1, roundi(sure / 0.2))
+	yon = signf(kenar.x - position.x)
+	konum_tw = create_tween()
+	konum_tw.tween_interval(0.7)
+	for i in adim:
+		konum_tw.tween_callback(_adim.bind(i))
+		konum_tw.tween_property(self, "position", position.lerp(kenar, (i + 1.0) / adim), sure / adim)
+	konum_tw.tween_callback(func():
+		_gorsel(kare("ziplama", konusuyor_tex))
+		SesYoneticisi.pitir_sesi("hoop"))
+	_kavisli_git(kenar, yatak.PITIR_YERI, yatak.PITIR_OLCEK, 0.55, true)
+	konum_tw.tween_callback(func():
+		SesYoneticisi.efekt("boing", 0.05, -10.0)
+		yatak.yatti()
+		_uykuya_dal())
+
+
+## konum_tw'ye kavisli bir atlayış ekler; yarı yolda yorgan öne (ya da arkaya) geçer.
+func _kavisli_git(bas: Vector2, hedef: Vector2, olcek: float, sure: float, one: bool) -> void:
+	var ilk := scale.x
+	var tepe := Vector2((bas.x + hedef.x) / 2.0, minf(bas.y, hedef.y) - 420.0)
+	var ilerle := func(t: float):
+		position = bas.lerp(tepe, t).lerp(tepe.lerp(hedef, t), t)
+		scale = Vector2.ONE * lerpf(ilk, olcek, t)
+	konum_tw.tween_method(ilerle, 0.0, 0.5, sure * 0.5)
+	konum_tw.tween_callback(yatak.one_al.bind(one))
+	konum_tw.tween_method(ilerle, 0.5, 1.0, sure * 0.5)
+
+
+func _yataktan_kalk() -> void:
+	_konumu_birak()
+	kalkiyor = true
+	yatak.kalkti()
+	yatak.kamerayi_getir(false)
+	konum_tw = create_tween()
+	_kavisli_git(position, Vector2(540, ZEMIN_Y), 1.0, 0.7, false)
+	konum_tw.tween_callback(func():
+		kalkiyor = false
+		SesYoneticisi.efekt("adim", 0.1))
+
+
+## Oda değişimi gibi kesintide yatakla ilişkisi hemen biter (ölçek ve katman eski haline döner).
+func _yataktan_ayril() -> void:
+	if yatak == null:
+		return
+	kalkiyor = false
+	scale = Vector2.ONE
+	yatak.one_al(false)
+	yatak.kalkti()
+
+
+func _uykuya_dal() -> void:
 	_gorsel(uyku_tex)
 	_karart(true)
 	_nefes_baslat(0.5)
@@ -1291,7 +1365,6 @@ func uyu() -> void:
 	SesYoneticisi.efekt("isik", 0.0)
 	SesYoneticisi.muzigi_kis(false)
 	SesYoneticisi.muzik("muzik_ninni", 1.5)
-	uyudu.emit()
 	var benim := sira
 	await get_tree().create_timer(1.5).timeout
 	if benim == sira and durum == Durum.UYKU and horlama.stream and not duraklatildi_mi:
@@ -1311,8 +1384,13 @@ func uyan() -> void:
 	SesYoneticisi.efekt("ding", 0.0, -3.0)
 	SesYoneticisi.muzik("muzik_ana", 1.0)
 	_patlama("yildiz", 6, Vector2(512, 330), 280.0, 0.8, 0.3)
-	_tepki(normal_tex, 0.9, _zipla, "uyanma")
+	_tepki(kare("sevinc", normal_tex) if scale != Vector2.ONE else normal_tex, 0.9, _zipla, "uyanma")
 	SesYoneticisi.pitir_sesi("selam")
+	if yatak and (position.y != ZEMIN_Y or scale != Vector2.ONE):
+		_yataktan_kalk()
+	elif yatak and position.x < 1080.0:            # daha yatağa varmadan uyandı
+		_konumu_birak()
+		yatak.kamerayi_getir(false)
 	uyandi.emit()
 	OyunDurumu.kozmetik_ac("atki")
 

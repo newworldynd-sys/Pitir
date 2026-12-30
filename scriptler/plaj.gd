@@ -33,6 +33,9 @@ const TOP_IVME := 1500.0
 const IZ_SAYISI := 24
 const IZ_RENGI := Color(0.72, 0.5, 0.26, 0.55)
 
+const DENIZALTI_YERI := Vector2(400, 750)
+
+var denizalti: Sprite2D
 var ana
 var pitir
 var acik := false
@@ -69,6 +72,11 @@ func _ready() -> void:
 	marti.scale = Vector2.ZERO
 	yildiz = _sprite("deniz_yildizi", YILDIZ_YERI, 0.34)
 	yengec = _sprite("yengec", Vector2(YENGEC_X.x, KIYI_Y), 0.34)
+	denizalti = Sprite2D.new()                 # "Dalış" oyununu açar
+	denizalti.texture = load("res://gorseller/dalis/denizalti.png")
+	denizalti.position = DENIZALTI_YERI
+	denizalti.scale = Vector2.ONE * 0.42
+	add_child(denizalti)
 	kova = _sprite("kova", KOVA_YERI, 0.42)
 	top = Sprite2D.new()
 	top.texture = load("res://gorseller/bahce/top.png")
@@ -132,6 +140,9 @@ func _topu_yurut(delta: float) -> void:
 func _process(delta: float) -> void:
 	if not acik:
 		return
+	var an := Time.get_ticks_msec() / 1000.0
+	denizalti.position.y = DENIZALTI_YERI.y + sin(an * 1.6) * 9.0
+	denizalti.rotation = sin(an * 1.1) * 0.05
 	_topu_yurut(delta)
 	# yengeç kıyı boyunca yan yan yürür, arada durur
 	if yengec_dur > 0.0:
@@ -328,6 +339,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_hopla(k)
 			Kelimeler.soyle("kum_kalesi", 0.1)
 			return
+	if p.distance_to(denizalti.position) < 105.0 and pitir.durum != pitir.Durum.UYKU:
+		get_viewport().set_input_as_handled()
+		ana.dalis.ac()
+		return
 	if DENIZ.has_point(p):
 		get_viewport().set_input_as_handled()
 		SesYoneticisi.efekt_ya("su", "pop", 0.15, -4.0)
