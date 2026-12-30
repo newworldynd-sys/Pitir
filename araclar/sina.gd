@@ -1526,6 +1526,7 @@ func _initialize() -> void:
 			eg.oku(Vector3(7.0, -7.0, 0.0), 0.016)
 			await bekle(0.016)
 		denetle(yl.tasit["araba"].position.x > ax + 30.0, "telefon eğilince araba yuvarlanıyor")
+		yl.tren_yolda = false                      # kendiliğinden geçen tren çıkmak üzere olabilir
 		yl.tren_gelsin()
 		var tx: float = yl.tasit["tren"].position.x
 		await bekle(0.6)
