@@ -18,7 +18,7 @@ const SERITLER := [
 	[Color(1.0, 0.78, 0.72), [["bul", "ogret", "yaz", "ses_treni", "soyle"]]],
 	[Color(0.7, 0.86, 1.0), [["yakala", "balik", "seksek", "terazi", "paylas"]]],
 	[Color(0.76, 0.91, 0.68), [["golge", "esle", "ayikla", "yapboz"], ["dusun", "eksik", "labirent"]]],
-	[Color(0.87, 0.78, 0.97), [["resim", "sayi_boya", "karistir"], ["muzik", "duygu", "havai"]]],
+	[Color(0.87, 0.78, 0.97), [["resim", "sayi_boya", "karistir", "pasta"], ["muzik", "duygu", "havai", "kardan_adam"]]],
 ]
 const SAYAC_ADI := {"muzik": "ezgi"}   # etkinlik sayacı adından farklı olanlar
 

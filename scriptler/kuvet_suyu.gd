@@ -73,7 +73,7 @@ func _draw() -> void:
 		for i in 48:
 			var a := TAU * i / 48.0
 			var x := cos(a) * yari.x
-			n.append(orta + Vector2(x, sin(a) * yari.y + (_dalga(x) * 0.5 if sin(a) < 0.0 else 0.0)))
+			n.append(orta + Vector2(x, sin(a) * yari.y + _dalga(x) * 0.5 * doluluk * maxf(0.0, -sin(a))))
 		draw_colored_polygon(n, renk)
 		for i in 5:                              # açık renkli dalga çizgileri
 			var y := -0.6 + 0.3 * i

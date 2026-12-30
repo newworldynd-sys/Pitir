@@ -24,6 +24,7 @@ const KUVET := Vector2(745, 1130)          # Pıtır'ın küvetteki ayak noktas�
 var pitir
 var ordek: Sprite2D
 var su                      # kuvet_suyu.gd
+var ayna                    # komik yüzler
 var birikim := 0.0
 var durula_sayac := 0.0
 var damla_sayac := 0.0
@@ -47,6 +48,9 @@ func _ready() -> void:
 	pitir = get_node(pitir_yolu)
 	su = preload("res://scriptler/kuvet_suyu.gd").new()
 	add_child(su)
+	ayna = preload("res://scriptler/ayna.gd").new()
+	ayna.pitir = pitir
+	add_child(ayna)
 
 
 func girildi() -> void:
@@ -64,6 +68,7 @@ func girildi() -> void:
 func cikildi() -> void:
 	iceride = false
 	su.bosalt()
+	ayna.kapat()
 	ufleme_hakki = false
 	_kopukleri_kaldir()
 	oto = ""
@@ -365,6 +370,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if (ordek == null or ordek.global_position.distance_to(d) >= 95.0) and su.dokun(to_local(d)):
 		get_viewport().set_input_as_handled()
 		pitir.ilgilen()
+		return
+	if iceride and pitir.durum != pitir.Durum.UYKU and ayna.dokun(to_local(d)):
+		get_viewport().set_input_as_handled()
 		return
 	if ordek and not saklambac and ordek.global_position.distance_to(d) < 95.0:
 		get_viewport().set_input_as_handled()
