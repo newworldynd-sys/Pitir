@@ -84,6 +84,8 @@ var kardan_adam              # kartopu yuvarla, giydir
 var uzay                     # roketle yıldız topla
 var ucurtma                  # renkli kurdele yakala
 var meyve_suyu               # blender
+var dalis                    # denizaltıyla canlı ara
+var disko                    # yatak odasında dans partisi
 var yatak                    # Pıtır'ın yattığı yer
 var su                       # dere ve denizin dalgası
 var fiskiye                  # bahçede renkli su ve gökkuşağı
@@ -232,7 +234,9 @@ func _ready() -> void:
 	add_child(ucurtma)
 	meyve_suyu = preload("res://scriptler/meyve_suyu.gd").new()
 	add_child(meyve_suyu)
-	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, labirent, ses_treni, sayi_boya, ayikla, karistir, yaz, resim, muzik, havai, pasta, kardan_adam, uzay, ucurtma, meyve_suyu, soyle]
+	dalis = preload("res://scriptler/dalis.gd").new()
+	add_child(dalis)
+	oyunlar = [bul, esle, golge, dusun, ogret, duygu, paylas, yakala, eksik, terazi, seksek, balik, yapboz, labirent, ses_treni, sayi_boya, ayikla, karistir, yaz, resim, muzik, havai, pasta, kardan_adam, uzay, ucurtma, meyve_suyu, dalis, soyle]
 	dukkan = preload("res://scriptler/dukkan.gd").new()
 	add_child(dukkan)
 	dukkan.alindi.connect(_dukkandan_alindi)
@@ -262,6 +266,11 @@ func _ready() -> void:
 	yatak_odasi.add_child(yatak)
 	yatak_odasi.move_child(yatak, 0)
 	pitir.yatak = yatak
+	disko = preload("res://scriptler/disko.gd").new()
+	disko.ana = self
+	disko.pitir = pitir
+	disko.position = -SAHNE / 2.0
+	yatak_odasi.add_child(disko)
 	fiskiye = preload("res://scriptler/fiskiye.gd").new()
 	fiskiye.ana = self
 	fiskiye.pitir = pitir

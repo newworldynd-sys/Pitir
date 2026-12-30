@@ -1230,6 +1230,96 @@ func _initialize() -> void:
 	denetle(sayac("meyve_suyu") == 1, "üç bardak bir set sayılıyor")
 	mys.kapat()
 
+	print("Dalış")
+	var dls = sahne.dalis
+	sayac_yaz("dalis", 0)
+	dls.ac()
+	for t in dls.set_turu:
+		for i in 60:
+			if dls.tur_no == t and not dls.kilitli:
+				break
+			await bekle(0.1)
+		denetle(kelimeler.sesi_var(dls.aranan), "aranan canlının sesi var: " + dls.aranan)
+		if t == 0:
+			dls.deg(dls.CANLILAR.filter(func(a): return a != dls.aranan)[0])
+			denetle(not dls.kilitli and dls.tur_no == 0, "başka canlı turu bitirmiyor")
+			if dls.canlilar[dls.aranan]["p"].x > 1080.0:
+				dls.gecen = 99.0
+				await bekle(0.1)
+				denetle(dls.ok.visible and not dls.ok.flip_h, "aranan uzaktaysa ok gösteriyor")
+			dls.yer = dls.canlilar[dls.aranan]["p"] + Vector2(-60, -60)
+			await bekle(0.2)
+			denetle(dls.kilitli and dls.kamera > 0.0, "denizaltı değince bulunuyor, kamera kayıyor")
+		else:
+			dls.deg(dls.aranan)
+	for i in 60:
+		if sayac("dalis") == 1:
+			break
+		await bekle(0.1)
+	denetle(sayac("dalis") == 1, "dört canlı bir set sayılıyor")
+	dls.kapat()
+
+	print("Dans partisi")
+	var dsk = sahne.disko
+	var dpt = sahne.pitir
+	while sahne.gecis:
+		await bekle(0.1)
+	if sahne.oda != 0:
+		sahne.oda_degistir(0)
+	for i in 80:
+		if not sahne.gecis and dpt.durum == dpt.Durum.DINLIYOR:
+			break
+		await bekle(0.1)
+	sayac_yaz("disko", 0)
+	dsk.dokun()
+	await bekle(1.5)
+	denetle(dsk.acik and dpt.durum == dpt.Durum.OYUN and dsk.guc == 1.0 and dsk.adim >= 1, "lambaya dokununca parti başlıyor, Pıtır dans ediyor")
+	dsk.coss()
+	denetle(dsk.istek != "" and dpt.durum == dpt.Durum.OYUN, "Pıtır'a dokunmak partiyi bozmuyor")
+	dsk.dokun()
+	await bekle(1.2)
+	denetle(not dsk.acik and dsk.guc == 0.0 and dpt.durum != dpt.Durum.OYUN, "ikinci dokunuşta bitiyor")
+	for i in 40:
+		if dpt.durum == dpt.Durum.DINLIYOR:
+			break
+		await bekle(0.1)
+	dsk.dokun()
+	sahne.hareket.basla()
+	await bekle(0.2)
+	denetle(not dsk.acik and sahne.hareket.calisiyor, "Hareket başlayınca parti ona yer veriyor")
+	sahne.hareket.dur()
+	for i in 40:
+		if dpt.durum == dpt.Durum.DINLIYOR:
+			break
+		await bekle(0.1)
+	dsk.dokun()
+	dsk.kalan = 0.3
+	await bekle(0.8)
+	denetle(sayac("disko") == 1 and not dsk.acik, "sonuna kadar süren parti sayılıyor")
+
+	print("Ateş böcekleri")
+	while sahne.gecis:
+		await bekle(0.1)
+	sahne.oda_degistir(5)
+	await bekle(0.3)
+	while sahne.gecis:
+		await bekle(0.1)
+	var abc = sahne.odalar[5].bocekler
+	sayac_yaz("ates_bocegi", 0)
+	abc.basla()
+	await bekle(1.4)
+	denetle(abc.guc == 1.0 and abc.bocekler.size() == 7, "akşam oluyor, yedi böcek çıkıyor")
+	abc.yak(0)
+	abc.yak(0)
+	denetle(abc.yanan == 1, "aynı böcek iki kez sayılmıyor")
+	for i in 7:
+		abc.yak(i)
+	await bekle(1.6)
+	denetle(abc.kalp == 1.0 and sayac("ates_bocegi") == 1, "hepsi yanınca kalp çiziyorlar")
+	abc.bitir()
+	await bekle(1.4)
+	denetle(abc.guc == 0.0, "gün geri geliyor")
+
 	print("Yatak")
 	var ytk = sahne.yatak
 	var ptr = sahne.pitir

@@ -1,4 +1,4 @@
-"""Uzay, uçurtma ve meyve suyu oyunlarının parçaları (cairocffi). Beyaz olanlar oyunda renklendirilir.
+"""Uzay, uçurtma, meyve suyu, dalış ve dans partisi oyunlarının parçaları (cairocffi). Beyaz olanlar oyunda renklendirilir.
 Kullanım: python3 araclar/oyun_ciz.py gorseller
 """
 import math
@@ -137,3 +137,51 @@ s, c = yeni(480, 110)
 yuvarlak(c, 190, 10, 100, 46, 18); boya(c, "#FFC93C")
 yuvarlak(c, 62, 48, 356, 50, 22); boya(c, "#FF8A80", 10)
 kaydet(s, "mutfak/blender_kapak")
+
+# --- dalış: denizaltı (pencere (215, 175) yarıçap 72, içi boş), mercan ve yosun (beyaz)
+s, c = yeni(460, 320)
+c.move_to(170, 84); c.line_to(182, 34); c.line_to(258, 34); c.line_to(270, 84); c.close_path(); boya(c, "#FF9A2E")
+c.move_to(222, 34); c.line_to(222, 12); c.line_to(262, 12); c.set_source_rgb(*K); c.set_line_width(24); c.stroke_preserve(); c.set_source_rgb(*rgb("#8C97A8")); c.set_line_width(9); c.stroke()
+for y in (-1, 1):
+    elips(c, 36, 180 + y * 38, 17, 38); boya(c, "#F2564B", 8)
+yuvarlak(c, 34, 160, 50, 40, 12); boya(c, "#8C97A8", 8)
+GOV = lambda: elips(c, 246, 180, 188, 112)
+GOV(); boya(c, "#FFC93C", 10)
+c.save(); GOV(); c.clip()
+c.rectangle(0, 244, 460, 90); boya(c, "#FF9A2E", 8)
+c.set_source_rgba(1, 1, 1, 0.5); c.set_line_width(16); c.arc(246, 190, 168, 3.75, 4.3); c.stroke()
+c.restore(); GOV(); c.set_source_rgb(*K); c.set_line_width(10); c.stroke()
+elips(c, 215, 172, 86, 86); boya(c, "#FFF7EA")
+elips(c, 215, 172, 70, 70); c.set_operator(cairo.OPERATOR_CLEAR); c.fill(); c.set_operator(cairo.OPERATOR_OVER)
+elips(c, 215, 172, 70, 70); c.set_source_rgb(*K); c.set_line_width(8); c.stroke()
+elips(c, 358, 172, 32, 32); boya(c, "#9FDDF7", 8)
+kaydet(s, "dalis/denizalti")
+
+s, c = yeni(300, 320)
+DAL = [((150, 310), (150, 220), (150, 150), (150, 60)), ((150, 240), (90, 230), (70, 180), (66, 120)), ((150, 200), (220, 190), (236, 150), (238, 90)), ((68, 170), (30, 160), (26, 130), (24, 100))]
+for kal, r in ((62, K), (44, (1, 1, 1))):
+    for a, b, d, e in DAL:
+        c.move_to(*a); c.curve_to(*b, *d, *e)
+    c.set_source_rgb(*r); c.set_line_width(kal); c.stroke()
+c.set_source_rgba(0, 0, 0, 0.12)
+for x, y in ((150, 90), (150, 160), (72, 150), (236, 120), (150, 270), (110, 226)):
+    elips(c, x, y, 8, 8); c.fill()
+kaydet(s, "dalis/mercan")
+
+# --- disko topu
+s, c = yeni(300, 300)
+elips(c, 150, 150, 136, 136); c.set_source_rgb(*rgb("#D9E2F2")); c.fill()
+c.save(); elips(c, 150, 150, 136, 136); c.clip()
+import random
+random.seed(4)
+for j in range(9):
+    y0, y1 = 14 + j * 30.3, 14 + (j + 1) * 30.3
+    for i in range(12):
+        def x(k, y):
+            return 150 + math.sqrt(max(0, 136 ** 2 - (y - 150) ** 2)) * math.sin((k - 6) / 6 * math.pi / 2)
+        c.move_to(x(i, y0), y0); c.line_to(x(i + 1, y0), y0); c.line_to(x(i + 1, y1), y1); c.line_to(x(i, y1), y1); c.close_path()
+        c.set_source_rgb(*rgb(random.choice(["#FFFFFF", "#E7EDF9", "#C3D0E8", "#A9B9D8", "#FFD6E8", "#D3F0FF", "#FFF2BF"]))); c.fill_preserve()
+        c.set_source_rgba(*K, 0.35); c.set_line_width(2.5); c.stroke()
+c.restore()
+elips(c, 150, 150, 136, 136); c.set_source_rgb(*K); c.set_line_width(10); c.stroke()
+kaydet(s, "duygu/disko_topu")
